@@ -1,0 +1,184 @@
+# Hive
+
+Hive is a native macOS editor for interactive vector animation. It includes a SwiftUI editor, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player. Projects are versioned JSON files with the `.hive` extension. Files stay local unless you choose a shared folder or distribute an export.
+
+![Hive editor showing the editable Orbit Buddy example](Docs/Editor.png)
+
+## Try the learning app
+
+[Piplo](Examples/Piplo/README.md) uses two Hive state machines on a responsive language-learning home screen. Tap the red panda or coffee cup, try a café lesson and open **Hive live** to watch clip changes. Run `npm ci && npm run dev` in `Examples/Piplo`, or use `npm run offline` there to generate `dist/Piplo.html` in the repository root.
+
+## Play the games
+
+| Game | How to play |
+| --- | --- |
+| [Graveyard Dash](Examples/Dash/Dash.html) | Jump pumpkins and slide under bats. Choose **File → Open Graveyard Dash game** in Hive to [edit the courses](Examples/Dash/README.md), play the game and export your own version. |
+| [Pip Patrol](Examples/PipPatrol/PipPatrol.html) | Find 12 matching badges across nine animated characters. The [web example](Examples/PipPatrol/README.md) uses one shared Hive module. |
+
+Open either HTML file offline. The [game lab](Docs/GameLab.html) compares Hive and two Rive web players in Pip Patrol and four character grids. See [the methods and limitations](Docs/GameLab.md), the [live Wind example](Examples/Wind/Wind.html) and the [updated Rive import results](Docs/InteropChanges.md).
+
+**Horse V2** is a standalone JavaScript game beside Hive in `../horse-v2`. Choose **Settings → Race display → Hive** for the animated starting lights, tachometer and nitro indicators, or **Classic** to compare them with the original display. From Horse V2, run `npm run hive:export` to [export the editable projects](Scripts/export-horse.sh) and `npm run dev` to play. Choose **Settings → Benchmarks** to inspect the full laps, race starts and recorded gauge inputs. Run `npm run benchmark` in Horse V2 to repeat the comparison in the same build. See `horse-v2/docs/hive.md` for the input mapping and test procedure.
+
+To compare the existing production builds in `../redline` and `../horse-v2` on macOS, run the following commands from Hive with Node 24 and Chrome installed. The [benchmark](Scripts/bench-horse.mjs) starts each game server on loopback and runs four short solo races. Results go into a new directory under `.build/horse-compare`.
+
+```sh
+npm install --prefix .build/web-bench --no-save playwright-core@1.65.2
+node Scripts/bench-horse.mjs
+```
+
+## Performance
+
+[Explore web playback results](Docs/WebSpeed.html) or [repeat the tests](Docs/WebSpeed.md). Compare synchronized playback, mixed and independent poses, Pip Patrol, memory use and export sizes. The [earlier performance report](Docs/Performance.html) covers native mesh rendering and Graveyard Dash.
+
+## What’s new in 0.3
+
+[Browse the Rive feature inventory](Docs/Parity.html) or [read the Markdown version](Docs/Coverage.md). All six priority areas have initial implementations and remaining gaps. Keep a Hive project as your editable master. Use 0.3 or later for documents with meshes, layouts or scripts. Older versions can discard these features when saving.
+
+| Workflow | Where to start |
+| --- | --- |
+| [Mesh deformation](Docs/Mesh.md) | Select a vector or image and choose **Mesh → Add mesh**. Bind bones and set weights by vertex. |
+| [Responsive layout](Docs/Layout.md) | On a group, enable **Layout → Arrange children** for a row, column, grid or stack. |
+| [Layer scripting](Docs/Scripting.md) | Choose **Script → Add** in the inspector. Use time, keyframes and machine inputs in bounded numeric expressions. |
+| [Collaboration](Docs/Review.md) | Open **File → Project review** to share revisions and comments through a mounted folder. |
+| [Web](Docs/Web.md) and [iOS](Docs/iOS.md) | Export JavaScript modules or interactive HTML, or use the SwiftUI player on iOS 17+. |
+| [Rive interchange](Docs/Riv.md) | Open a supported v7 runtime file as an editable copy or use **Export → Rive runtime file (experimental)**. |
+
+## Run
+
+Open `dist/Hive.app` on the build Mac. The bundle is signed locally for testing. To build from source, use macOS 14 or later and a Swift 6.2 toolchain with the macOS SDK. Development used Xcode 26.3 on Apple silicon. There are no third-party package dependencies.
+
+```sh
+swift run Hive
+```
+
+For an optimized local application bundle, run the following commands.
+
+```sh
+Scripts/package-app.sh
+open dist/Hive.app
+```
+
+## Use a character in JavaScript
+
+Choose **Export → JavaScript module** to embed an artboard directly in a browser app. Import [Pip.js](Examples/Pip/Pip.js) beside a module script and give the container an explicit size.
+
+```js
+import mountPip from "./Pip.js"
+
+const pip = mountPip(document.querySelector("#character"))
+document.querySelector("#jump").onclick = () => pip.fire("Jump")
+```
+
+The [web starter](Examples/Web/README.md) includes the matching HTML, a React lifecycle example and three playable scenes. Run `python3 Scripts/build-web-demo.py` to generate `dist/Playground.html` and `dist/Hive-Web.zip`.
+
+## Try Midnight Sprint
+
+Choose **File → Open Midnight Sprint example** and press Space. Nia jumps over a pumpkin in the moonlight. Moss, the zombie chasing her, catches a boot on it and goes flying.
+
+[![Nia and Moss on a moonlit road](Examples/Chase/Chase.png)](Examples/Chase/Chase.mp4)
+
+[Open the editable project](Examples/Chase/Chase.hivepack), [play the animation offline](Examples/Chase/Chase.html) or [see the timeline and exports](Examples/Chase/README.md).
+
+The [web benchmark](Docs/Benchmarks.html) compares the same chase in Hive, Rive Canvas Lite and Rive WebGL2. Switch between first visits and cached runtimes to compare download sizes. See the [method and reproduction steps](Docs/Benchmarks.md) for the playback and pixel tests.
+
+The [runtime lab](Docs/Lab.html) extends this comparison to 10, 50 and 100 characters, interactive state machines, animated meshes, live data, phone-sized browser playback, memory stability and independently authored Rive files. [Read the test methods](Docs/Lab.md) or [inspect individual trials](Docs/Lab.json).
+
+## Try Breezy the Kite
+
+Open [Kite.hivepack](Examples/Kite/Kite.hivepack) or choose **File → Open Breezy the Kite example**. Press Space. The turquoise ribbon follows three weighted bones while a script rocks the kite. Widen the artboard to see anchored clouds and a centered kite. The complete project uses **3,859 bytes**. See the [editing walkthrough](Examples/Kite/README.md).
+
+[![Breezy the Kite](Examples/Kite/Kite.png)](Examples/Kite/Kite.gif)
+
+## Try Pip the red panda
+
+Open [Pip.hivepack](Examples/Pip/Pip.hivepack) in Hive or choose **File → Open Pip example**. Press Space for the greeting loop. In **Preview**, hover over Pip to see the ears twitch, click to jump and move away to return to the greeting. The [example folder](Examples/Pip) also contains an editable project, animated SVG and six-second previews.
+
+[![Pip the red panda](Examples/Pip/Pip.gif)](Examples/Pip/Pip.mp4)
+
+Try the [offline interactive page](Examples/Pip/Pip.html) or the [Rive runtime export](Examples/Pip/Pip.riv). The complete compact project is **7,682 bytes**. It contains 97 layers including groups, 48 tracks, 311 keys, three clips and their state machine. There are no bitmap or font assets. The [size report](Examples/Pip/README.md) includes the measured breakdown.
+
+## Try Orbit Buddy
+
+1. Press Space to play Idle. Drag the playhead to inspect a frame. Open the menu beside Idle to switch to Wave or Curious.
+2. Choose **Preview**. Hover over the character to tilt its head, then click it to wave. Exit Preview to resume editing.
+3. Open **State Machine** and choose **Run**. Use the input controls to test the same transitions. Click a transition label to adjust conditions, timing and crossfade. The Listeners tab maps pointer events to inputs. Bindings maps number and Boolean inputs to layer properties with a multiplier and offset.
+4. In **Design**, select the Head group in Layers and change its rotation. In **Animate**, changing a numeric field adds a key at the playhead. A first edit after frame zero also inserts the original value at frame zero. Paint and text edits change the base artwork.
+5. Save a copy with Shift-Command-S. Use Command-N for an empty artboard. The project menu also reopens the original example.
+
+## Controls
+
+| Action | Control |
+| --- | --- |
+| Select, pan, zoom | V, H, trackpad pinch or Command-scroll. Shift-1 resets the view |
+| Draw | R rectangle, O ellipse, Y polygon, S star, B pencil, P pen, T text, J bone |
+| Finish a pen path | Click the first node to close it. Return or double-click leaves it open. Escape cancels |
+| Edit a path | Double-click the path and drag anchors or Bézier handles. Use Layer → Convert to Path for a primitive |
+| Select nested artwork | Command-click or double-click. Shift-click adds to or removes from the selection |
+| Transform | Drag a corner to resize about the center, Shift-drag for proportional scale. Drag the round handle to rotate |
+| Group and reorder | Command-G, Command-[ and Command-]. The Parent control moves a layer into or out of a group or bone |
+| Edit geometry | Select static vector siblings and use Layer → Combine Shapes. The backmost item supplies the paint |
+| Keyframes | Click a diamond to toggle a key. Drag keys to retime, Option-drag to copy, Shift-drag for a selection box. Double-click or use Easing to edit interpolation |
+| Playback | Space, comma and period. Use the sliders button beside the clip name for duration, loop and frame rate |
+| Import and save | Command-I, Command-S. Drop artwork or a Hive project onto the editor |
+| Undo and redo | Command-Z, Shift-Command-Z |
+
+For a rigid rig, draw two bones and set the lower bone's Parent to the upper bone. Add a separate shape as a target. Set the lower bone's Constraint to Two-bone IK and choose that target. Parent artwork to each bone and move the target in Animate mode. Bone guides disappear during interaction preview and export.
+
+The editor keeps up to 80 in-memory changes. A drag is one undo step. A single recovery draft is written after edits settle in `~/Library/Application Support/Hive/Draft.hive`. Use the project menu to open it. Save separate projects explicitly to retain them.
+
+## Outputs
+
+| Format | Contents |
+| --- | --- |
+| Compact Hive project | Lossless `.hivepack` for the player or editor. Opening creates an editable copy. Use Save to create a regular `.hive` file |
+| Hive | All artboards, editable artwork, embedded raster assets, timelines, constraints, meshes, layout, scripts, interactions and bindings |
+| JavaScript module | One self-contained browser ES module per artboard, with a separate playback controller per instance |
+| Interactive web page | Self-contained HTML for one artboard with SVG timelines, JavaScript controls and pointer interactions. Rig and script motion are sampled. |
+| Rive runtime file | Experimental .riv v7 interchange for vector art, standard numeric timelines and simple state machines. Review conversion warnings before sharing. |
+| PNG or SVG | Current artboard pose |
+| Animated SVG | Selected clip with SMIL timing. Rigged transforms are sampled. Long clips and overshooting curves are approximated |
+| GIF | Selected clip, up to 25 fps. Frames stream to a temporary file before replacing the destination |
+| MP4 | Silent H.264 at clip frame rate. Black behind transparency. Dimensions are rounded up to even pixels in the 16–4096 range |
+
+The interactive graph travels in a Hive project. Web and Rive exports support subsets of it. GIF, MP4 and animated SVG play a timeline. Image imports use a single frame. SVG import supports paths, transforms, paint, gradients and common groups. Complex CSS, external resources, some filters and nonrectangular masks have limited or no support. Text uses installed fonts. Convert text to paths for portable artwork.
+
+## Embed in SwiftUI
+
+On macOS 14+ or iOS 17+, add this folder as a local Swift package dependency, link the **HiveKit** product and import its **Hive** module. Pass the bytes of a saved `.hive` or exported `.hivepack` project to the player. The player validates a project before loading it. The view advances playback while visible and dispatches pointer events.
+
+```swift
+import Hive
+import SwiftUI
+
+@MainActor
+struct BuddyView: View {
+    @State private var player: HivePlayer
+
+    init(data: Data) throws {
+        _player = State(initialValue: try HivePlayer(data: data))
+    }
+
+    var body: some View {
+        VStack {
+            HiveView(player: player).aspectRatio(1.6, contentMode: .fit)
+            Button("Wave") { player.fire("Wave") }
+        }
+    }
+}
+```
+
+The example above uses Orbit Buddy. [View the example graph](Docs/StateMachine.png). For Pip, use `player.fire("Jump")` or `player.set("Hover", to: 1)`. Use `HivePlayer(data: data, animation: "Idle")` for a specific Orbit Buddy clip. For interactive playback, `set(_:to:)` accepts a number or 0/1 for a Boolean. `fire(_:)` raises a trigger for the next update. A player belongs to one active view. Hardware, window size, the number of layers and paint effects all affect performance.
+
+## Engineering and verification
+
+- `Sources/HiveEngine` contains the C++ sampler and a C-compatible boundary. The caller owns the contiguous key, range and output buffers. Sampling performs binary search and bracketed cubic time inversion without heap allocation in the C++ loop.
+- `Sources/Hive` contains the document model, validation, editing transactions, renderer and playback. The editor and public player use the same pose sampler, binding logic and constraint solver.
+- `Sources/HiveDesktop` launches the macOS application. `Scripts/package-app.sh` generates the icon, assembles the bundle and verifies its local signature.
+- `Scripts/check.sh` runs strict formatting checks and tests with compiler warnings treated as errors. `HIVE_UI=1 Scripts/check.sh` also hosts an offscreen AppKit window, sends mouse events and writes screenshots into `.build/snapshots`. This needs a logged-in macOS GUI session.
+- `HIVE_BENCHMARK=1 swift test -c release --filter benchmarkAnimation` measures 360 offscreen frames at 960 × 600, including pose, scene construction, drawing and flush. Peak RSS includes the test host. This benchmark excludes the editor UI and display compositing.
+
+- `Scripts/check-ios.sh` builds the shared target for iOS. `Scripts/smoke-ios.sh` checks the public package from a separate simulator host.
+- `xcrun swift Scripts/check-web.swift Examples/Pip/Pip.html` verifies WebKit playback. See the [Rive test instructions](Docs/Riv.md) for independent official runtime checks.
+- `python3 Scripts/build-coverage.py` regenerates the searchable HTML report from the Markdown inventory.
+
+See the [coverage notes](Docs/Coverage.md) for limitations and the documented Rive workflows used as references.

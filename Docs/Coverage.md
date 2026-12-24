@@ -1,0 +1,112 @@
+# Rive feature parity in Hive 0.3
+
+Hive now has a working implementation in each of the six requested areas. **All six are partial.** Use a Hive project or HivePack as the editable master. Rive runtime files and web pages are delivery formats with different limits.
+
+This inventory groups the public [Rive documentation](https://rive.app/docs/llms.txt) by user workflow. It covers editor tools, interaction, scripting, delivery, developers and team features. Related API methods are grouped under their workflows. The links in the first column describe Rive. The other columns describe this build of Hive. See [Rive's platform support](https://rive.app/docs/feature-support) for differences among its runtimes.
+
+Try [Breezy the Kite](../Examples/Kite/README.md) for a combined test of layout, script and mesh animation. The project is 3,859 bytes. Pip demonstrates state machines in [HivePack](../Examples/Pip/Pip.hivepack), [Rive](../Examples/Pip/Pip.riv) and [HTML](../Examples/Pip/Pip.html).
+
+## Six priorities
+
+| Area | What to try now | Next parity check |
+| --- | --- | --- |
+| [Mesh deformation](Mesh.md) | Select a shape or image, add a grid, move a vertex and bind it to a bone. | Draw an arbitrary contour, key individual points and paint weights over a component. |
+| [Advanced layouts](Layout.md) | Arrange a group as a row, column, grid or stack. Change the resize preview and watch the children reflow. | Animate layout parameters, size component instances and scroll clipped content with input. |
+| [Scripting](Scripting.md) | Add a script in the layer inspector and vary a numeric input in a running state machine. | Run a compatibility suite for supported Rive protocols, including pointer events, custom drawing and lifecycle state. |
+| [Collaboration](Review.md) | Start a review, have a second editor join the same mounted folder and publish independent edits. | Synchronize concurrent edits and presence over a network with accounts, permissions and offline recovery. |
+| [More runtimes](Web.md) | Import [Pip.js](../Examples/Pip/Pip.js), open [Pip.html](../Examples/Pip/Pip.html) offline or embed the [native iOS player](iOS.md). | Play the same compact archive in a web loader and Android host. Compare rendered frames, inputs and memory across targets. |
+| [Rive file interchange](Riv.md) | Open [Pip.riv](../Examples/Pip/Pip.riv) in Hive. Export a copy and test it in the official Web runtime. | Extend real file coverage to images, text, nested artboards, rigs, view models and advanced state graphs. |
+
+**Working** means the specific workflow in that row is usable. **Partial** means the implementation has the stated scope. **Planned** identifies a gap in this comparison, without a delivery date. The rows have different weights, so a row count is not a parity percentage.
+
+## Editor and scene structure
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [Editor platforms](https://rive.app/docs/editor/get-rive) and [workspace](https://rive.app/docs/editor/interface-overview/overview) | Partial | SwiftUI editor on macOS 14+, viewport, toolbar, layer tree, inspector and lower editing panel | Browser authoring, other desktop platforms, configurable panel arrangements |
+| [Design and Animate](https://rive.app/docs/editor/fundamentals/design-vs-animate-mode) | Working | Base edits in Design, property keying in Animate, graph editor and Preview | Extend keying as property types grow |
+| [Selection](https://rive.app/docs/editor/interface-overview/selection-and-navigation) and [shortcuts](https://rive.app/docs/editor/keyboard-shortcuts) | Partial | Pan, zoom, fit, snapping, grid, marquee, nested selection, transforms, locking, tool shortcuts | Custom shortcuts, advanced selection filters, [rulers and guides](https://rive.app/docs/editor/design/rulers-and-guides) |
+| [Artboards](https://rive.app/docs/editor/fundamentals/artboards) | Partial | Multiple named boards, dimensions, backgrounds, clips and state machines per project | Simultaneous board layout on an infinite stage |
+| [Hierarchy](https://rive.app/docs/editor/interface-overview/hierarchy), [groups](https://rive.app/docs/editor/fundamentals/groups) and [origins](https://rive.app/docs/editor/fundamentals/origin) | Working | Parent, reorder, search, copy, group, hide, lock, edit pivot and preserve local transforms | Additional batch operations on large hierarchies |
+| [Components](https://rive.app/docs/editor/fundamentals/components) and [instance sizing](https://rive.app/docs/editor/layouts/component-sizing) | Planned | Groups can organize artwork within one board | Reusable nested instances, overrides, sizing modes and instance state |
+| [Solos](https://rive.app/docs/editor/manipulating-shapes/solos), [draw order](https://rive.app/docs/editor/animate-mode/animating-draw-order) and [tags](https://rive.app/docs/editor/tagging) | Planned | Static visibility and stacking order | Animated exclusive visibility, animated depth and searchable tags |
+| [Performance](https://rive.app/docs/getting-started/best-practices), [bitmap cache](https://rive.app/docs/editor/fundamentals/bitmap-cache) and [dependencies](https://rive.app/docs/editor/workflows/dependency-graph) | Partial | Compiled track buffers, image and path caches, offscreen benchmark, constraint cycle detection | Author-controlled subtree caching, dependency viewer and [debug panel](https://rive.app/docs/editor/interface-overview/debug-panel) |
+
+## Drawing, text and assets
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [Shape tools](https://rive.app/docs/editor/fundamentals/procedural-shapes) and [vector paths](https://rive.app/docs/editor/fundamentals/shapes-and-paths-overview) | Working | Rectangles, rounded corners, ellipses, stars, polygons and editable paths | Per-corner radii and further primitive types |
+| [Pen](https://rive.app/docs/editor/fundamentals/pen-tool-overview), [points](https://rive.app/docs/editor/fundamentals/edit-vertices) and [freehand](https://rive.app/docs/editor/design/freehand-drawing) | Partial | Pen, pencil, node and Bézier handle editing | Brush, bucket, eraser, smoothing and [bend tool](https://rive.app/docs/editor/design/shape-bend-tool) |
+| [Shape builder](https://rive.app/docs/editor/design/shape-builder) and [alignment](https://rive.app/docs/editor/fundamentals/align-and-distribute) | Partial | Boolean operations on eligible static siblings, conversion to paths and edge or center alignment | Editable live Boolean stacks, distribution tools and multi-object alignment options |
+| [Paint](https://rive.app/docs/editor/fundamentals/fill-and-stroke) and [gradients](https://rive.app/docs/editor/fundamentals/color-and-gradients) | Partial | One solid or linear/radial fill, solid stroke, joins, caps, opacity and common blends | Multiple paint layers, gradient strokes, shared palettes, [trim and dash](https://rive.app/docs/editor/manipulating-shapes/trim-path) |
+| [Clipping](https://rive.app/docs/editor/manipulating-shapes/clipping), [masks](https://rive.app/docs/editor/manipulating-shapes/masks) and [effects](https://rive.app/docs/editor/manipulating-shapes/effect-groups) | Partial | Rectangular clipping, layer isolation and a soft shadow effect | Arbitrary alpha and luma masks, effect stacks and true [vector feathering](https://rive.app/docs/editor/fundamentals/vector-feathering) |
+| [Text](https://rive.app/docs/editor/text/text-overview), [runs](https://rive.app/docs/editor/text/text-runs) and [styles](https://rive.app/docs/editor/text/text-styles) | Partial | Single-line text with installed fonts, size, weight, color and conversion to outlines | Rich runs, shared styles, variable axes, wrapping, directionality and overflow |
+| [Text effects](https://rive.app/docs/editor/text/text-modifiers) and [input](https://rive.app/docs/editor/text/text-input) | Planned | Transform and animate an entire label | Per-glyph modulation, editable runtime fields, selection and keyboard input |
+| [Asset management](https://rive.app/docs/editor/fundamentals/assets-overview) and [SVG](https://rive.app/docs/editor/assets/svg) | Partial | Embedded raster data, common static SVG paths, groups, transforms, gradients and paints | Linked assets, replacement at runtime, full SVG masks and CSS, layered [PSD](https://rive.app/docs/editor/assets/psd) |
+| [Font](https://rive.app/docs/editor/text/fonts) and [audio](https://rive.app/docs/editor/assets/audio) assets | Planned | System fonts and silent animation exports | Package font resources, audio import, playback, mixing and [audio events](https://rive.app/docs/editor/events/audio-events) |
+| [Libraries](https://rive.app/docs/editor/libraries) | Planned | Copy and paste layers across projects | Shared styles, linked components, versioned library updates and asset permissions |
+
+## Layout, animation and rigging
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [Responsive layouts](https://rive.app/docs/editor/layouts/layouts-overview) and [child arrangement](https://rive.app/docs/editor/layouts/arranging-children) | Partial | Nested row and column flow, wrap, alignment, distribution, margins, padding, two gaps and absolute placement | Runtime container resize policy, more flexible wrapping and overflow behavior |
+| [Sizing and positioning](https://rive.app/docs/editor/layouts/sizing-and-positioning) | Partial | Fixed, fill, percent and hug axes, growth weights, size limits, edge pins, stretch and a local resize preview | Rich text measurement, component sizing and percentage insets |
+| [Grid and stack](https://rive.app/docs/editor/layouts/grid-and-stack) | Partial | Uniform grid cells with configurable columns and overlaid stack children | Spans, variable grid tracks and content-driven cells |
+| [Scrolling](https://rive.app/docs/editor/layouts/scrolling), [scroll constraints](https://rive.app/docs/editor/constraints/scroll-constraint) and [N-slicing](https://rive.app/docs/editor/layouts/n-slicing) | Planned | Clip overflowing content and move layers with keys | Interactive scroll regions, inertia, bounds, scrollbars and stretchable slice regions |
+| [Layout animation](https://rive.app/docs/editor/layouts/layout-animation) | Partial | Animated frame dimensions cause reflow before constraints | Key gap, padding, alignment and sizing rules, animate layout transitions |
+| [Timelines](https://rive.app/docs/editor/animate-mode/timeline) and [keys](https://rive.app/docs/editor/animate-mode/keys) | Working | Multiple named clips, frame rate, duration, loop, once, ping-pong, scrubbing, onion skin, retiming, key selection and clipboard | Work ranges, event tracks and more track types |
+| [Animated properties](https://rive.app/docs/editor/animate-mode/animate-mode-overview) and [paths](https://rive.app/docs/editor/animate-mode/motion-paths) | Partial | 14 numeric properties including translation, scale, rotation, skew, pivots, size, opacity, radius, blur and stroke width | Motion paths, morphs, vertex, color, gradient stop, discrete property and draw-order keys |
+| [Easing](https://rive.app/docs/editor/animate-mode/interpolation-easing), [graph](https://rive.app/docs/editor/animate-mode/graph-editor) and [speed](https://rive.app/docs/editor/animate-mode/speed-graph) | Partial | Hold, linear, easing presets, cubic curves and handle editing | Multitrack value and velocity graphs, spring and custom interpolators |
+| [Bones](https://rive.app/docs/editor/manipulating-shapes/bones) and [rigging](https://rive.app/docs/editor/manipulating-shapes/manipulating-shapes) | Partial | Parent chains, editable pivots, rigid artwork and weighted mesh influences | [Joysticks](https://rive.app/docs/editor/manipulating-shapes/joysticks), automated rigging and longer IK chains |
+| [Meshes](https://rive.app/docs/editor/manipulating-shapes/meshes) | Partial | Up to 8 × 8 grid cells, triangle warping for images and vector outlines, per-point weights for up to 16 bones, rebind and resample | Free topology, contour editing, component textures, weight brushes and direct vertex keying |
+| [Constraints](https://rive.app/docs/editor/constraints/constraints-overview) and [IK](https://rive.app/docs/editor/constraints/ik-constraint) | Partial | Position follow, copy rotation, aim, two-bone IK, strength, bend choice and cycle checks | Distance, scale, full transform, [follow path](https://rive.app/docs/editor/constraints/follow-path-constraint), multi-constraint order and limits |
+
+## Interaction, data and accessibility
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [State machines](https://rive.app/docs/editor/state-machine/state-machine) and [states](https://rive.app/docs/editor/state-machine/states) | Partial | One graph per artboard, clip nodes, entry, graph editing and live input testing | Parallel layers, multiple machines, Any State, Exit, blend states and nested machines |
+| [Transitions](https://rive.app/docs/editor/state-machine/transitions) | Partial | Ordered guards, comparisons, exit timing, duration and native per-property blending | Interruption policies, mix curves, synchronized playheads and scripted transition behavior |
+| [Listeners](https://rive.app/docs/editor/state-machine/listeners) and [actions](https://rive.app/docs/editor/state-machine/actions) | Partial | Click, enter, leave, press and release on artwork, ancestors or the board. Set, toggle or trigger inputs | Drag actions, focus, keys, gestures, gamepad and richer event routing |
+| [Events](https://rive.app/docs/editor/events/overview) | Planned | Internal input changes | Event tracks, host callbacks, payloads and [URL events](https://rive.app/docs/editor/events/open-url-events) |
+| [Data binding](https://rive.app/docs/editor/data-binding/overview) and [control](https://rive.app/docs/editor/data-binding/controlling-data) | Partial | Named number, Boolean and trigger inputs. One-way numeric mappings with multiplier and offset | Nested [view models](https://rive.app/docs/editor/data-binding/view-models), typed instances, two-way updates, strings, colors, images, [enums](https://rive.app/docs/editor/data-binding/enums) and [lists](https://rive.app/docs/editor/data-binding/lists) |
+| [Converters](https://rive.app/docs/editor/data-binding/converters) and [property groups](https://rive.app/docs/editor/data-binding/property-groups) | Planned | Numeric mapping and local expressions | Converter chains, [string templates](https://rive.app/docs/editor/data-binding/string-template), exposed grouped properties and [stateful components](https://rive.app/docs/editor/data-binding/stateful-components) |
+| [Semantics](https://rive.app/docs/editor/accessibility/semantics), [focus](https://rive.app/docs/editor/accessibility/focus) and [reduced motion](https://rive.app/docs/editor/accessibility/reduced-motion) | Planned | Editor controls have native labels and the players have pause controls | Scene semantics tree, focus traversal, keyboard activation and motion preferences |
+
+## Scripting and developer tools
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [Script editing](https://rive.app/docs/scripting/creating-scripts) and [inputs](https://rive.app/docs/scripting/script-inputs) | Partial | Per-layer source, line diagnostics, local numeric variables, functions, conditional selection, time, pose and named inputs | Rive [AnimaScript](https://rive.app/docs/scripting/animascript/api-reference/overview) and Luau source compatibility, stored state, modules and custom property declarations |
+| [Node](https://rive.app/docs/scripting/protocols/node-scripts), [layout](https://rive.app/docs/scripting/protocols/layout-scripts) and [path effects](https://rive.app/docs/scripting/protocols/path-effect-scripts) | Planned | Scripts can set numeric properties before layout | Lifecycle methods, custom shapes, paint and draw calls, asset access and user-defined layout |
+| [Converters](https://rive.app/docs/scripting/protocols/converter-scripts), [conditions](https://rive.app/docs/scripting/protocols/transition-condition-scripts), [transitions](https://rive.app/docs/scripting/protocols/transition-scripts) and [actions](https://rive.app/docs/scripting/protocols/listener-action-scripts) | Planned | Input values can influence the current layer | Scripted graph behavior, pointer callbacks and data-model access |
+| [WGSL](https://rive.app/docs/scripting/wgsl-shaders), GPU and [3D](https://rive.app/docs/getting-started/introduction) | Planned | Core Graphics 2D rendering on Apple platforms | Programmable shaders, geometry buffers, cameras, materials and GPU render passes |
+| [Execution controls](https://rive.app/docs/scripting/security), [debugging](https://rive.app/docs/scripting/debugging/debug-panel) and [testing](https://rive.app/docs/scripting/debugging/unit-testing) | Partial | Fixed expression grammar, bounded token count and nesting, no general-purpose evaluator, native regression tests | Author test runner, debugger, profiling and script diagnostics during playback |
+| [AI agent](https://rive.app/docs/editor/ai-agent/ai-agent), [MCP](https://rive.app/docs/editor/ai/mcp) and [CLI](https://rive.app/docs/cli/overview) | Planned | Swift package, engineering scripts and test fixtures | Editor agent, authoring command interface, tool protocol and project publishing automation |
+
+## Formats, runtimes and collaboration
+
+| Rive workflow | Status | In Hive | Remaining work |
+| --- | --- | --- | --- |
+| [Runtime export](https://rive.app/docs/editor/exporting/exporting-for-runtime) and [binary format](https://rive.app/docs/runtimes/advanced-topic/format) | Partial | Hive JSON, lossless HivePack, experimental Rive v7 import/export for common vector art, clips and one graph layer | Complete object coverage, asset and rig transfer, cross-version fixtures, [RML](https://rive.app/docs/runtimes/advanced-topic/rml) and [backup](https://rive.app/docs/editor/exporting/exporting-for-backup) interchange |
+| [Images and video](https://rive.app/docs/editor/exporting/exporting-for-video-and-static-design) | Partial | PNG, still and animated SVG, GIF and silent H.264 MP4 | Frame sequences, other codecs, transparent video, audio and cloud rendering |
+| [Apple runtimes](https://rive.app/docs/runtimes/getting-started) | Partial | SwiftUI player for macOS 14+ and iOS 17+, compact archives, pointer listeners, controls and native scene solving | Device testing, runtime asset replacement, more fit modes and accessibility |
+| [Web](https://rive.app/docs/runtimes/web/web-js) and [embeds](https://rive.app/docs/editor/embed-urls/overview) | Partial | Self-contained JavaScript modules and offline HTML with SVG timelines, a JavaScript graph, pointer handling, simple numeric bindings and a host API | Load HivePack directly, solve rigs and scripts live, native-equivalent blending, hosted links and framework components |
+| [Additional integrations](https://rive.app/docs/feature-support) | Planned | Compatible exported files can be tried in official Rive runtimes | Dedicated Hive Android, Flutter, React, React Native, Unity, Unreal, cross-platform C++ and community integrations |
+| [File browser](https://rive.app/docs/editor/interface-overview/file-browser) and [history](https://rive.app/docs/editor/fundamentals/revision-history) | Partial | Save As, recovery draft, 80-step local undo, shared compact versions, revision history and restoration | Project folders in the editor, periodic shared checkpoints, cloud history and visual revision comparison |
+| [Workspaces](https://rive.app/docs/account-admin/workspaces/workspaces-overview) and [members](https://rive.app/docs/account-admin/workspaces/managing-workspace-members) | Partial | Mounted-folder collaboration, authored discussions anchored to artwork and frames, replies, resolution and three-way merging | Live multi-cursor editing, authenticated identities, roles, invitations, presence and resilient offline sync |
+| [Distribution](https://rive.app/docs/community/marketplace) and [administration](https://rive.app/docs/account-admin/workspaces/managing-workspaces) | Planned | User-controlled local files and shared folders | Marketplace, hosted publishing, organizations, billing, team policies and [external storage](https://rive.app/docs/account-admin/bring-your-own-bucket) |
+
+## Verification and exit criteria
+
+Pip’s 17,512-byte Rive export loaded and responded to pointer actions in the official Web runtime. Of [nine external geometry fixtures](Riv.md), two opened cleanly, five opened with warnings and two were rejected. These files exercise a small subset of Rive. The native iOS example ran in a simulator. The standalone HTML and multi-instance module examples ran in WebKit. The release benchmark on the build Mac averaged **5.29 ms per frame** for 360 offscreen frames of the 182-layer Orbit Buddy scene at 960 × 600. Peak resident memory for the test process was **25.55 MiB**. These measurements exclude the full editor UI.
+
+1. Run `HIVE_UI=1 Scripts/check.sh` to lint, build with warnings as errors, run tests and drive a native editing session. The [mesh](../Tests/HiveTests/MeshTests.swift), [layout](../Tests/HiveTests/LayoutTests.swift), [script](../Tests/HiveTests/MotionScriptTests.swift) and [review](../Tests/HiveTests/ReviewTests.swift) suites include persistence, edit and failure cases.
+2. Use the [WebKit check](Web.md), [iPhone simulator check](iOS.md) and [official Rive runtime check](Riv.md). They compare rendered poses and exercise interaction. [Pip's sizes](../Examples/Pip/README.md) measure the delivered files separately.
+3. Before expanding compatibility claims, compare the same artboards at rest, keyframes, midway through blends and after a pointer sequence. Record differences in behavior and pixels, unsupported data and import warnings. Retain the original file when testing conversion.
+4. Exercise review locking on the actual target filesystem and test simultaneous publishing with dropped connections. Current collaboration tests use two clients in a temporary local directory.
+5. Measure startup, frame times, peak memory and exported bytes at several scene sizes. `HIVE_BENCHMARK=1 swift test -c release --filter benchmarkAnimation` measures one offscreen scene. Its result does not predict UI or device performance.
+
+See [the editor guide](../README.md) for shortcuts, file handling and example projects.
