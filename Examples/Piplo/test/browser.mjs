@@ -177,3 +177,58 @@ test('complete a unit, review a phrase, then reset the local demo', async t => {
   await button(page, 'Course, Spanish').waitFor()
   await page.getByText('Lesson 3 of 5').waitFor()
 })
+
+test('shared Hive clock caps poses across refresh rates without slowing the animation', async t => {
+  // Load the generated modules directly, independent of Vite's minification.
+  const page = await browser.newPage()
+  t.after(() => page.close())
+  await page.route('http://hive.test/**', route => {
+    const file = new URL(route.request().url()).pathname.slice(1)
+    if (!file) return route.fulfill({ contentType: 'text/html', body: '<main></main>' })
+    if (!['Pip.js', 'Cafe.js', 'runtime.js'].includes(file)) return route.abort()
+    return route.fulfill({ contentType: 'application/javascript', path: 'src/hive/' + file })
+  })
+  await page.goto('http://hive.test/')
+  for (const hz of [60, 90, 120, 144]) {
+    const result = await page.evaluate(async hz => {
+      const [{default: pip}, {default: cafe}] = await Promise.all([import('/Pip.js'), import('/Cafe.js')])
+      const queue = new Map()
+      let id = 0, now = 0
+      window.requestAnimationFrame = callback => { queue.set(++id, callback); return id }
+      window.cancelAnimationFrame = key => queue.delete(key)
+      function step(ms) {
+        if (queue.size !== 1) throw Error('Expected one shared callback, got ' + queue.size)
+        now += ms
+        const callbacks = Array.from(queue.values())
+        queue.clear()
+        callbacks.forEach(callback => callback(now))
+      }
+      const host = document.querySelector('main')
+      const a = pip(host), b = cafe(host)
+      if (a.setFrameRates(-1) || b.setFrameRates(30, NaN)) throw Error('Accepted invalid rate')
+      a.setFrameRates(30, 60)
+      b.setFrameRates(30, 60)
+      step(0)
+      for (let i = 0; i < hz; i++) step(1000 / hz)
+      const idle = [a.updates, b.updates, Math.round(a.time * 1000)]
+      a.fire('Jump')
+      step(1000 / hz)
+      const jump = a.state
+      const start = a.updates
+      for (let i = 0; i < hz; i++) step(1000 / hz)
+      // At e.g. 90 Hz the most recent 60 Hz pose can precede the sample.
+      const active = a.updates - start
+      if (a.time < 1 - 1 / 60 || a.time > 1.0001) throw Error('Unexpected clip time ' + a.time)
+      b.pause()
+      const held = b.time
+      step(1200)
+      b.play()
+      step(40)
+      const resumed = b.time === held
+      a.destroy()
+      b.destroy()
+      return { idle, jump, active, resumed, pending: queue.size, children: host.childElementCount }
+    }, hz)
+    assert.deepEqual(result, { idle: [30, 30, 1000], jump: 'Hop', active: 60, resumed: true, pending: 0, children: 0 }, hz + ' Hz')
+  }
+})

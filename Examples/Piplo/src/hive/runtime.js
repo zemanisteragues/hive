@@ -4,11 +4,12 @@
 // owns its time origin, so resuming one player never advances its neighbors.
 const hiveFrames = (() => {
     const active = new Set();
-    let frame;
+    let frame, origin;
     function render(now) {
         frame = requestAnimationFrame(render);
+        origin ??= now;
         for (const tick of active) {
-            try { tick(now); }
+            try { tick(now - origin); }
             catch (error) {
                 // Isolate failed players just as separate browser callbacks do.
                 stop(tick);
@@ -17,7 +18,10 @@ const hiveFrames = (() => {
         }
     }
     function start(tick) {
-        if (!active.size) frame = requestAnimationFrame(render);
+        if (!active.size) {
+            origin = undefined;
+            frame = requestAnimationFrame(render);
+        }
         active.add(tick);
     }
     function stop(tick) {
@@ -55,6 +59,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     }
     let current, prior, fade, state, paused = !autoplay, last;
     let destroyed = false;
+    let idleHz = 0, activeHz = 0, inputChanged = false, updates = 0;
     let hovered = [];
 
     function update(id, value) {
@@ -63,6 +68,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         const next = input.type === "Number" ? value : Number(value !== 0);
         if (inputs.get(id) === next && !pending) return true;
         inputs.set(id, next);
+        inputChanged = true;
         const changed = byInput?.get(id);
         if (paused) {
             // A play → set → pause sequence can precede the next frame.
@@ -195,6 +201,8 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
 
     function advance(dt) {
         if (destroyed || !Number.isFinite(dt) || dt < 0) return;
+        inputChanged = false;
+        updates++;
         current.elapsed += dt;
         if (prior) prior.elapsed += dt;
         const edge = state && graph.transitions.find(e => e.from === state.id
@@ -249,15 +257,37 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         switchTo(entry, 0, entry?.clipId ?? data.selected);
     }
     reset();
+    // Optional caps. Keep the original display cadence unless the host opts in.
+    // States other than the entry state and crossfades get the interaction rate.
+    function frameRate() {
+        return inputChanged || prior || (state && state.id !== graph.entry) ? activeHz : idleHz;
+    }
     function tick(now) {
         if (paused || destroyed) return;
-        if (last !== undefined) advance(Math.min(0.25, (now - last) / 1000));
+        if (last !== undefined) {
+            // Align players to shared time slots even if they became visible on
+            // different frames. Never round the actual time fed to the clip.
+            const rate = frameRate();
+            if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
+                === Math.floor((last + 0.5) * rate / 1000)) return;
+            advance(Math.min(0.25, (now - last) / 1000));
+        }
         last = now;
     }
     if (!paused) hiveFrames.start(tick);
     return Object.freeze({
         get state() { return state?.name ?? current.clip.name; },
         get time() { return current.elapsed; },
+        get updates() { return updates; },
+        get frameRate() { return paused ? 0 : frameRate(); },
+        get renderer() { return current.svg ? "svg" : "canvas"; },
+        setFrameRates(idle, active = idle) {
+            if (destroyed || !Number.isFinite(idle) || !Number.isFinite(active) || idle < 0 || active < 0)
+                return false;
+            idleHz = idle;
+            activeHz = active;
+            return true;
+        },
         get paused() { return paused; },
         get clips() { return data.timelines.map(t => t.name); },
         get inputs() { return graph.inputs.map(i => i.name); },

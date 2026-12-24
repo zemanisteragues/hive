@@ -22,6 +22,14 @@ If you mount several copies from the same module, the player can [share vector p
 
 These modules target browsers and compatible WebViews with DOM and SVG support. Use [HiveKit](iOS.md) for native Apple views. The JavaScript modules need browser APIs, so plain Node.js and React Native without a WebView cannot render them. The module contains sampled artwork and does not load arbitrary HivePack files.
 
+## Control playback cost
+
+New web exports accept `player.setFrameRates(30, 60)`. This caps the entry state at 30 updates per second and other states and transitions at 60. Input changes wake the player on the next display callback. Each character keeps its own elapsed time even if display callbacks arrive irregularly. Direct `advance(seconds)` calls bypass the caps. Omit the call or pass zero to follow the display rate.
+
+Read `player.updates` for the cumulative count of animation advances, `player.frameRate` for the current cap and `player.renderer` for the active backend. The update count does not measure presented frames. Older self-contained exports must be regenerated to use these controls.
+
+Multi-asset integrations can use the Swift exporter’s `.sharedModule` format. Write `WebExport.sharedRuntime()` to `runtime.js` next to the generated modules. They share one browser scheduler and a cache for compatible Canvas clips. The [Piplo exporter](../Scripts/export-piplo.sh) demonstrates this workflow.
+
 ## Open an offline page
 
 Choose **Export → Interactive web page**. Open the resulting HTML file locally to play the current artboard. Each page includes the timelines, pointer listeners, graph and a small JavaScript player. It requires no server or CDN. [Pip.html](../Examples/Pip/Pip.html) is a ready-to-open example. Hover over Pip to enter Listen, click to hop and move away to return to Hello.
