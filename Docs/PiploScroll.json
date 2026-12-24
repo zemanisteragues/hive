@@ -1,0 +1,697 @@
+{
+  "environment": {
+    "chip": "Apple M4",
+    "os": "darwin",
+    "release": "25.5.0",
+    "node": "v24.7.0",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "deviceScaleFactor": 1,
+    "reducedMotion": "no-preference",
+    "locale": "en-US",
+    "chrome": "159.0.8154.113"
+  },
+  "protocol": {
+    "stops": 12,
+    "travelMs": 600,
+    "restMs": 800,
+    "warmupMs": 2500
+  },
+  "references": {
+    "duolingo": "https://www.duolingo.com/"
+  },
+  "runs": [
+    {
+      "round": 1,
+      "variant": "piplo",
+      "seconds": 16.25,
+      "cpuMsPerSec": 243.05,
+      "rendererCPU": 122.31,
+      "graphicsProcessCPU": 115.33,
+      "taskMsPerSec": 76.47,
+      "scriptMsPerSec": 21.63,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        620,
+        1239,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.7,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172633,
+      "requests": 7,
+      "errors": 0
+    },
+    {
+      "round": 1,
+      "variant": "duolingo",
+      "seconds": 16.24,
+      "cpuMsPerSec": 468.05,
+      "rendererCPU": 373.24,
+      "graphicsProcessCPU": 89.65,
+      "taskMsPerSec": 265.64,
+      "scriptMsPerSec": 143.22,
+      "exited": 0,
+      "height": 7803,
+      "finalHeight": 7803,
+      "end": 6903,
+      "positions": [
+        0,
+        628,
+        1254,
+        1646,
+        2510,
+        3138,
+        3765,
+        4393,
+        5020,
+        5648,
+        6275,
+        6903
+      ],
+      "hz": 58.03,
+      "gapP95": 16.8,
+      "worst": 266.7,
+      "intervals": 941,
+      "over25": 5,
+      "over50": 4,
+      "bytes": 3650864,
+      "requests": 137,
+      "errors": 0
+    },
+    {
+      "round": 1,
+      "variant": "eager",
+      "seconds": 16.95,
+      "cpuMsPerSec": 351.97,
+      "rendererCPU": 212.42,
+      "graphicsProcessCPU": 133.54,
+      "taskMsPerSec": 163.3,
+      "scriptMsPerSec": 26.6,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        620,
+        1239,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.7,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172351,
+      "requests": 7,
+      "errors": 0
+    },
+    {
+      "round": 2,
+      "variant": "eager",
+      "seconds": 16.24,
+      "cpuMsPerSec": 582.48,
+      "rendererCPU": 364.7,
+      "graphicsProcessCPU": 211.23,
+      "taskMsPerSec": 296.06,
+      "scriptMsPerSec": 48.17,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        620,
+        1239,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.8,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172351,
+      "requests": 7,
+      "errors": 0
+    },
+    {
+      "round": 2,
+      "variant": "piplo",
+      "seconds": 16.25,
+      "cpuMsPerSec": 228.48,
+      "rendererCPU": 115.84,
+      "graphicsProcessCPU": 108.73,
+      "taskMsPerSec": 72.67,
+      "scriptMsPerSec": 21.06,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        618,
+        1238,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.8,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172633,
+      "requests": 7,
+      "errors": 0
+    },
+    {
+      "round": 2,
+      "variant": "duolingo",
+      "seconds": 16.24,
+      "cpuMsPerSec": 471.85,
+      "rendererCPU": 378.8,
+      "graphicsProcessCPU": 87.62,
+      "taskMsPerSec": 269.85,
+      "scriptMsPerSec": 151.53,
+      "exited": 0,
+      "height": 7803,
+      "finalHeight": 7803,
+      "end": 6903,
+      "positions": [
+        0,
+        628,
+        1255,
+        1646,
+        2510,
+        3138,
+        3765,
+        4393,
+        5020,
+        5648,
+        6275,
+        6903
+      ],
+      "hz": 58.46,
+      "gapP95": 16.8,
+      "worst": 266.7,
+      "intervals": 948,
+      "over25": 4,
+      "over50": 3,
+      "bytes": 3650547,
+      "requests": 137,
+      "errors": 0
+    },
+    {
+      "round": 3,
+      "variant": "duolingo",
+      "seconds": 16.24,
+      "cpuMsPerSec": 477.64,
+      "rendererCPU": 381.1,
+      "graphicsProcessCPU": 90.85,
+      "taskMsPerSec": 273.31,
+      "scriptMsPerSec": 151.02,
+      "exited": 0,
+      "height": 7803,
+      "finalHeight": 7803,
+      "end": 6903,
+      "positions": [
+        0,
+        626,
+        1254,
+        1883,
+        2510,
+        3138,
+        3765,
+        4393,
+        5020,
+        5648,
+        6275,
+        6903
+      ],
+      "hz": 58.52,
+      "gapP95": 16.8,
+      "worst": 250,
+      "intervals": 949,
+      "over25": 4,
+      "over50": 3,
+      "bytes": 3651034,
+      "requests": 137,
+      "errors": 0
+    },
+    {
+      "round": 3,
+      "variant": "eager",
+      "seconds": 16.24,
+      "cpuMsPerSec": 614.47,
+      "rendererCPU": 392.27,
+      "graphicsProcessCPU": 215,
+      "taskMsPerSec": 313.67,
+      "scriptMsPerSec": 55.74,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        620,
+        1239,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.8,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172351,
+      "requests": 7,
+      "errors": 0
+    },
+    {
+      "round": 3,
+      "variant": "piplo",
+      "seconds": 16.24,
+      "cpuMsPerSec": 261.5,
+      "rendererCPU": 129.99,
+      "graphicsProcessCPU": 126.21,
+      "taskMsPerSec": 81.15,
+      "scriptMsPerSec": 23.04,
+      "exited": 0,
+      "height": 7716,
+      "finalHeight": 7716,
+      "end": 6816,
+      "positions": [
+        0,
+        620,
+        1239,
+        1859,
+        2479,
+        3098,
+        3718,
+        4337,
+        4957,
+        5577,
+        6196,
+        6816
+      ],
+      "hz": 60,
+      "gapP95": 16.7,
+      "worst": 16.8,
+      "intervals": 973,
+      "over25": 0,
+      "over50": 0,
+      "bytes": 172633,
+      "requests": 7,
+      "errors": 0
+    }
+  ],
+  "activity": {
+    "piplo": [
+      {
+        "y": 0,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 0,
+        "activeTop": [
+          178
+        ]
+      },
+      {
+        "y": 620,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          178,
+          946
+        ]
+      },
+      {
+        "y": 1239,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          946,
+          1770
+        ]
+      },
+      {
+        "y": 1859,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          1770,
+          2478
+        ]
+      },
+      {
+        "y": 2479,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          2478,
+          3236
+        ]
+      },
+      {
+        "y": 3098,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 0,
+        "activeTop": [
+          3236
+        ]
+      },
+      {
+        "y": 3718,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 0,
+        "activeTop": [
+          4031
+        ]
+      },
+      {
+        "y": 4337,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          4031,
+          4703
+        ]
+      },
+      {
+        "y": 4957,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          4703,
+          5477
+        ]
+      },
+      {
+        "y": 5577,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          5477,
+          6196
+        ]
+      },
+      {
+        "y": 6196,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          6196,
+          6995
+        ]
+      },
+      {
+        "y": 6816,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 0,
+        "activeTop": [
+          6995,
+          7154
+        ]
+      }
+    ],
+    "duolingo": [
+      {
+        "y": 0,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          233
+        ]
+      },
+      {
+        "y": 628,
+        "visible": 3,
+        "changed": 1,
+        "activeTop": [
+          996
+        ]
+      },
+      {
+        "y": 1255,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          1526
+        ]
+      },
+      {
+        "y": 1883,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          2056
+        ]
+      },
+      {
+        "y": 2510,
+        "visible": 3,
+        "changed": 1,
+        "activeTop": [
+          2586
+        ]
+      },
+      {
+        "y": 3138,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          3283
+        ]
+      },
+      {
+        "y": 3765,
+        "visible": 2,
+        "changed": 2,
+        "activeTop": [
+          3283,
+          3283
+        ]
+      },
+      {
+        "y": 4393,
+        "visible": 3,
+        "changed": 1,
+        "activeTop": [
+          4686
+        ]
+      },
+      {
+        "y": 5020,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          5497
+        ]
+      },
+      {
+        "y": 5648,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          5497
+        ]
+      },
+      {
+        "y": 6275,
+        "visible": 2,
+        "changed": 1,
+        "activeTop": [
+          6027
+        ]
+      },
+      {
+        "y": 6903,
+        "visible": 2,
+        "changed": 0,
+        "activeTop": []
+      }
+    ],
+    "eager": [
+      {
+        "y": 0,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 10,
+        "activeTop": [
+          178
+        ]
+      },
+      {
+        "y": 620,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          178,
+          946
+        ]
+      },
+      {
+        "y": 1239,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          946,
+          1770
+        ]
+      },
+      {
+        "y": 1859,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          1770,
+          2478
+        ]
+      },
+      {
+        "y": 2479,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          2478,
+          3236
+        ]
+      },
+      {
+        "y": 3098,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 10,
+        "activeTop": [
+          3236
+        ]
+      },
+      {
+        "y": 3718,
+        "visible": 1,
+        "changed": 1,
+        "offscreen": 10,
+        "activeTop": [
+          4031
+        ]
+      },
+      {
+        "y": 4337,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          4031,
+          4703
+        ]
+      },
+      {
+        "y": 4957,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          4703,
+          5477
+        ]
+      },
+      {
+        "y": 5577,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          5477,
+          6196
+        ]
+      },
+      {
+        "y": 6196,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          6196,
+          6995
+        ]
+      },
+      {
+        "y": 6816,
+        "visible": 2,
+        "changed": 2,
+        "offscreen": 9,
+        "activeTop": [
+          6995,
+          7154
+        ]
+      }
+    ]
+  }
+}

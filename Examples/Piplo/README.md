@@ -47,6 +47,10 @@ On macOS, run `npm run export:hive` after saving. The [export script](../../Scri
 
 ## Repeat the scroll comparison
 
+[Interactive results](../../Docs/PiploScroll.html) · [Recorded trials](../../Docs/PiploScroll.json)
+
+On an Apple M4 at 1440 × 900, the optimized tour used a median 243 CPU ms/s across three scrolls. The same tour with all SVGs running used 582 CPU ms/s. The signed-out public Duolingo page used 472 CPU ms/s. The public page has different content and scripts, so the comparison cannot isolate its animation runtime.
+
 Run `npm run bench:scroll` with Chrome installed and internet access. The benchmark opens [Duolingo’s public homepage](https://www.duolingo.com/) in a temporary signed-out browser. It also serves two local production builds of the tour. The control eagerly mounts every actor in SVG at display cadence. Both builds share the same Hive modules. This comparison tests the combined effect of scheduling, visibility and renderer choices.
 
 Each page travels from the hero to the footer through 12 equally spaced stops. The order rotates over three rounds. A separate pass samples visible activity and offscreen player paints. Raw measurements and an interactive HTML report appear in `.build/piplo-scroll/full/` under the repository root. Use `npm run bench:scroll -- --smoke` for a shorter single round. A rerun may encounter a different public homepage.

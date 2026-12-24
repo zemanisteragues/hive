@@ -8,6 +8,8 @@ Hive is a native macOS editor for interactive vector animation. It includes a Sw
 
 [Piplo](Examples/Piplo/README.md) uses two Hive state machines on a responsive language-learning home screen. Tap the red panda or coffee cup, try a café lesson and open **Hive live** to watch clip changes. Run `npm ci && npm run dev` in `Examples/Piplo`, or use `npm run offline` there to generate `dist/Piplo.html` in the repository root.
 
+The [scrolling tour](http://127.0.0.1:5211/?tour) places eleven Hive characters across ten scenes. [Explore the scroll measurements](Docs/PiploScroll.html) or [review the trials](Docs/PiploScroll.json). The benchmark compares two builds of the same tour and samples the public Duolingo homepage separately.
+
 ## Play the games
 
 | Game | How to play |
