@@ -1,0 +1,90 @@
+{
+  "date": "2026-12-24T11:51:01.199Z",
+  "browser": "159.0.8154.113",
+  "headed": true,
+  "platform": "darwin 25.5.0 Apple M4",
+  "width": 480,
+  "height": 420,
+  "samples": [
+    {
+      "asset": "Library",
+      "cap": 60,
+      "state": "Idle",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 30,
+      "p95GapMs": 13.5
+    },
+    {
+      "asset": "Library",
+      "cap": 60,
+      "state": "Flight",
+      "renderer": "canvas",
+      "elapsedMs": 1000.6,
+      "callbacksHz": 75,
+      "updatesPerSec": 60,
+      "p95GapMs": 13.5
+    },
+    {
+      "asset": "Library",
+      "cap": 120,
+      "state": "Idle",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 30,
+      "p95GapMs": 13.9
+    },
+    {
+      "asset": "Library",
+      "cap": 120,
+      "state": "Flight",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 74.9,
+      "p95GapMs": 13.8
+    },
+    {
+      "asset": "Vault",
+      "cap": 60,
+      "state": "Idle",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 30,
+      "p95GapMs": 14.3
+    },
+    {
+      "asset": "Vault",
+      "cap": 60,
+      "state": "Treasure",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 59.9,
+      "p95GapMs": 14.4
+    },
+    {
+      "asset": "Vault",
+      "cap": 120,
+      "state": "Idle",
+      "renderer": "canvas",
+      "elapsedMs": 1000.7,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 30,
+      "p95GapMs": 14.4
+    },
+    {
+      "asset": "Vault",
+      "cap": 120,
+      "state": "Treasure",
+      "renderer": "canvas",
+      "elapsedMs": 1001.2,
+      "callbacksHz": 74.9,
+      "updatesPerSec": 74.9,
+      "p95GapMs": 14.3
+    }
+  ]
+}

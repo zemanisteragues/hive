@@ -42,6 +42,17 @@ struct CharacterView: View {
 
 Set the Boolean input with `player.set("Hover", to: 1)` to enter Listen and send 0 to leave it. The example includes this control so a touch screen can exercise pointer behavior. `player.fire("Jump")` triggers Hop. Both calls return a Boolean indicating whether the player accepted the input.
 
+## Display cadence
+
+`HiveView(player: player)` requests up to 120 Hz from the display link. To favor a lower rate use `HiveView(player: player, preferredFramesPerSecond: 60)`. The preference is clamped to 10–120. Changing it leaves the player’s timeline intact. The clock stops while paused, when the view disappears or when the app enters the background.
+
+For a high-refresh iPhone host, add the following entry inside the app’s Info.plist dictionary. [PipDemo](../Examples/iOS/Info.plist) includes it. Apple explains [how ProMotion rate requests work](https://developer.apple.com/documentation/quartzcore/optimizing-iphone-and-ipad-apps-to-support-promotion-displays). Device support and system policy determine actual cadence. See [playback verification](RefreshRates.md).
+
+```xml
+<key>CADisableMinimumFrameDurationOnPhone</key>
+<true/>
+```
+
 ## Play Graveyard Dash offline
 
 Add [Dash.html](../Examples/Dash/Dash.html) to the app target's bundle resources alongside Pip. A game controller button appears at the top of the sample screen. Tap it to open [the SwiftUI game view](../Examples/iOS/Sources/PipDemo/DashGameView.swift), then turn the phone sideways for larger controls. Tap the close button to return to Pip.
