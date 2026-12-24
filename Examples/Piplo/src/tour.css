@@ -32,7 +32,8 @@
   padding-bottom: 6px;
 }
 .tour .tour-brand img { width: 47px; margin-top: 6px }
-.tour .tour-motion { margin-left: auto; font-size: 16px; color: #666581; font-weight: 850; gap: 9px }
+.tour .playback-rate { margin: 0 0 0 auto }
+.tour .tour-motion { font-size: 16px; color: #666581; font-weight: 850; gap: 9px }
 .tour .tour-motion:hover { color: var(--deep) }
 .tour .tour-start {
   display: inline-flex;
@@ -245,10 +246,12 @@
   .tour footer .tour-brand { display: none }
   .tour footer .tour-bar { font-size: 15px }
 }
+@media (max-width: 490px) {
+  .tour header .tour-start { display: none }
+}
 @media (max-width: 365px) {
   .tour .tour-brand { font-size: 27px }
   .tour .tour-brand img { width: 31px }
   .tour .tour-bar { gap: 7px }
-  .tour header .tour-start { font-size: 14px; padding-inline: 10px }
   .tour .tour-flags button { min-width: 25% }
 }

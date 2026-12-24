@@ -4,6 +4,7 @@ import mountPip from './hive/Pip.js'
 import mountCafe from './hive/Cafe.js'
 import type { Player } from './hive/player'
 import sizes from './hive/assets.json'
+import { RateControl } from './Playback'
 import { useCharacter } from './useCharacter'
 
 export type Players = RefObject<Partial<Record<'Pip' | 'Cafe', Player>>>
@@ -26,7 +27,7 @@ export function useMotion(override: boolean | null) {
   return (override ?? !reduced) && visible
 }
 
-// Hive owns the SVG tree and animation clock. React only handles user input and lifecycle.
+// Hive owns the rendering surface and animation clock. React only handles user input and lifecycle.
 export function Animation({ asset, players, running, message }: {
   asset: keyof typeof assets, players: Players, running: boolean, message: string
 }) {
@@ -61,12 +62,13 @@ export function Animation({ asset, players, running, message }: {
 }
 
 function useStats(players: Players) {
-  const [sample, setSample] = useState({ hz: '…', p95: '…' })
+  const [sample, setSample] = useState({ hz: '…', p95: '…', rates: { Pip: '…', Cafe: '…' } })
   const [clips, setClips] = useState({ Pip: '', Cafe: '' })
   const [backends, setBackends] = useState({ Pip: '', Cafe: '' })
   useEffect(() => {
     let frame = 0, start = 0, previous = 0
     let lastPip = '', lastCafe = ''
+    let pipStart = 0, cafeStart = 0
     const deltas: number[] = []
     const reset = () => { previous = start = 0; deltas.length = 0 }
     function tick(now: number) {
@@ -79,16 +81,25 @@ function useStats(players: Players) {
         setClips({ Pip: pip, Cafe: cafe })
         setBackends({ Pip: Pip?.renderer ?? '', Cafe: Cafe?.renderer ?? '' })
       }
-      if (!start) start = now
+      if (!start) {
+        start = now
+        pipStart = Pip?.updates ?? 0
+        cafeStart = Cafe?.updates ?? 0
+      }
       if (previous) deltas.push(now - previous)
       previous = now
       if (now - start >= 1000) {
         deltas.sort((a, b) => a - b)
+        const rate = (p: Player | undefined, count: number) =>
+          Math.round(1000 * ((p?.updates ?? count) - count) / (now - start)).toString()
         setSample({
+          rates: { Pip: rate(Pip, pipStart), Cafe: rate(Cafe, cafeStart) },
           hz: (1000 * deltas.length / (now - start)).toFixed(1),
           p95: deltas[Math.ceil(deltas.length * .95) - 1].toFixed(1),
         })
         start = now
+        pipStart = Pip?.updates ?? 0
+        cafeStart = Cafe?.updates ?? 0
         deltas.length = 0
       }
       frame = requestAnimationFrame(tick)
@@ -112,11 +123,12 @@ export function HiveStats({ players, running, toggle }: { players: Players, runn
       <div><strong>{sample.hz} Hz</strong>Browser callbacks</div>
       <div><strong>{sample.p95} ms</strong>95th percentile gap</div>
     </div>
-    <p>Browser timing over the last second. Hive targets 30 updates/s at rest and 60 during interactions. Offscreen characters pause.</p>
-    <table><thead><tr><th>Player</th><th>Clip</th><th>.hivepack</th><th>JS</th></tr></thead>
+    <RateControl />
+    <p>Last second of browser timing and player updates. Idle targets 30/s. Offscreen characters pause.</p>
+    <table><thead><tr><th>Player</th><th>Clip</th><th title="Player updates per second">Upd/s</th><th title=".hivepack">Pack</th><th>JS</th></tr></thead>
       <tbody>{(['Pip', 'Cafe'] as const).map(asset => <tr key={asset}>
         <td>{asset}<small className="backend">{sample.backends[asset]}</small></td><td>{running ? sample[asset] || '…' : 'Paused'}</td>
-        <td>{kb(sizes[asset].pack)}</td><td>{kb(sizes[asset].js)}</td>
+        <td data-rate={asset}>{sample.rates[asset]}</td><td>{kb(sizes[asset].pack)}</td><td>{kb(sizes[asset].js)}</td>
       </tr>)}</tbody>
     </table>
     <p>Both characters share one {kb(sizes.runtime)} player. Sizes are before bundling or compression.</p>

@@ -412,7 +412,7 @@ th:last-child, td:last-child { text-align: right }
 .monitor .close { top: 16px; right: 13px }
 .monitor .stats-grid { font-variant-numeric: tabular-nums }
 .monitor .stats-grid div, .monitor th { font-size: 12px }
-.monitor table { font-size: 13px; table-layout: fixed }
+.monitor table { font-size: 13px }
 .monitor .hint { margin-top: 28px; border-top: 2px solid var(--line); padding-top: 16px; color: #595a76 }
 .live[aria-expanded=true] { border-color: #d9d0fa }
 
@@ -537,3 +537,31 @@ th:last-child, td:last-child { text-align: right }
 .backend { display: block; text-transform: uppercase; font-size: 10px; color: var(--muted) }
 .tour-link { display: flex; gap: 10px; justify-content: center; align-items: center; color: var(--deep); padding: 16px }
 .tour-link:hover { text-decoration: underline }
+
+.playback-rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 850;
+}
+.playback-rate span { position: relative; color: var(--deep) }
+.playback-rate select {
+  appearance: none;
+  background: var(--tint);
+  border: 1.5px solid #ddd4ff;
+  border-radius: 12px;
+  padding: 9px 28px 9px 12px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  cursor: pointer;
+}
+.playback-rate select:focus-visible { outline: 3px solid #977ffe; outline-offset: 3px }
+.playback-rate svg { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); pointer-events: none }
+.panel th, .panel td { white-space: nowrap }
+.panel td[data-rate] { color: var(--deep); font-weight: 900 }
+@media (max-width: 360px) {
+  .panel table, .panel th { font-size: 11px }
+}

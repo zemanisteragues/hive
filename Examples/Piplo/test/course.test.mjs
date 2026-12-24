@@ -84,6 +84,11 @@ test('saved progress and settings load, with a fallback for invalid or inaccessi
   data = JSON.stringify(saved)
   assert.deepEqual(loadProfile(), saved)
 
+  for (const rate of [undefined, 60, 120, 0, "60", 240]) {
+    data = JSON.stringify({ ...saved, frameRate: rate })
+    assert.deepEqual(loadProfile(), { ...saved, frameRate: rate === 60 ? 60 : 120 })
+  }
+
   for (data of [
     null, '{', '{}',
     JSON.stringify({ ...saved, language: 'unknown' }),

@@ -22,6 +22,7 @@ export const initialProfile = {
   chests: { es: false, fr: false, it: false },
   xp: 20, gems: 420, hearts: 5, correct: 3, completed: 2,
   motion: null as boolean | null,
+  frameRate: 120 as 60 | 120,
 }
 export type Profile = typeof initialProfile
 
@@ -34,7 +35,10 @@ export function loadProfile(): Profile {
       && languages.every(id => Number.isInteger(saved.progress[id]) && saved.progress[id] >= 0
         && saved.progress[id] <= lessons.length && typeof saved.chests[id] === 'boolean')
       && [saved.xp, saved.gems, saved.hearts, saved.completed, saved.correct].every(n => Number.isSafeInteger(n) && n >= 0)
-      && saved.hearts <= 5) return saved
+      && saved.hearts <= 5) {
+      // A missing or invalid playback setting must never cost a learner their progress.
+      return { ...saved, frameRate: saved.frameRate === 60 ? 60 : 120 }
+    }
   } catch {
     // Storage may be unavailable or contain a partial save.
   }

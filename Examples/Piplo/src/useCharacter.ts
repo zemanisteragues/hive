@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { usePlayback } from './Playback'
 import type { Mount, Player } from './hive/player'
 
 type Handler = (visible: boolean) => void
@@ -37,6 +38,12 @@ const onscreen = boundary('0px')
 export function useCharacter(mount: Mount, running: boolean, register?: (p?: Player) => void) {
   const host = useRef<HTMLSpanElement>(null)
   const player = useRef<Player | undefined>(undefined)
+  const { rate } = usePlayback()
+  const currentRate = useRef(rate)
+  useEffect(() => {
+    currentRate.current = rate
+    player.current?.setFrameRates(30, rate)
+  }, [rate])
   const allow = useRef<(enabled: boolean) => void>(() => {})
   useEffect(() => {
     const node = host.current!
@@ -46,7 +53,7 @@ export function useCharacter(mount: Mount, running: boolean, register?: (p?: Pla
       if (player.current) return
       // Hive falls back to SVG for clips requiring grouped transparency.
       const p = mount(node, { renderer: 'canvas', autoplay: false })
-      p.setFrameRates(30, 60)
+      p.setFrameRates(30, currentRate.current)
       player.current = p
       register?.(p)
     }

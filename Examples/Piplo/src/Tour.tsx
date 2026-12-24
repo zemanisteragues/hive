@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { RateControl } from './Playback'
 import { TourCharacter } from './TourCharacter'
 import { Icon, type IconName } from './Icons'
 import { courses, languages, lessons, type Language } from './course'
@@ -301,6 +302,7 @@ export function Tour({ running, toggle }: { running: boolean, toggle: () => void
     <header>
       <div className="tour-bar">
         <Brand />
+        <RateControl compact />
         <button className="tour-motion" aria-label={running ? 'Pause animations' : 'Play animations'} onClick={toggle}>
           {running ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}
           <span>{running ? 'Pause' : 'Play'} animations</span>

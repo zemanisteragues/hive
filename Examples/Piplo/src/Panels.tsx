@@ -3,6 +3,7 @@ import { Activity, BookOpen, Check, ChevronRight, LockKeyhole, Settings, X } fro
 import { Icon } from './Icons'
 import { Quests, Week } from './Progress'
 import { answer, choicesFor, claimChest, courses, initialProfile, lessons, standings, type Profile } from './course'
+import { RateControl } from './Playback'
 import { HiveStats, type Players } from './Animation'
 import pipMark from './art/pip.svg'
 
@@ -162,6 +163,8 @@ export function Panels({ page, open, players, running, ...actions }: ProfileActi
       case 'settings': return <>
         <h2 id="dialog-title"><Settings /> Settings</h2>
         <p>This front page uses sample streak and league data. Progress stays in this browser.</p>
+        <RateControl />
+        <p>Animations idle at 30 updates per second. Your display and browser determine the top speed.</p>
         <div className="list">
           <button role="switch" aria-checked={running} onClick={toggle}>Hive animations <span className="switch" /></button>
           <button onClick={() => open('reset')}>Reset demo progress<ChevronRight size={19} /></button>
@@ -170,7 +173,7 @@ export function Panels({ page, open, players, running, ...actions }: ProfileActi
       case 'reset': return <>
         <h2 id="dialog-title">Reset demo progress?</h2>
         <p>This clears your local name, rewards and lessons across all three languages.</p>
-        <button className="primary wide" onClick={() => { update({ ...initialProfile, motion: profile.motion }); close() }}>
+        <button className="primary wide" onClick={() => { update({ ...initialProfile, motion: profile.motion, frameRate: profile.frameRate }); close() }}>
           <Check size={20} /> Reset progress
         </button>
       </>

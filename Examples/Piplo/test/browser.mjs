@@ -116,7 +116,7 @@ test('Hive playback, café lesson, rewards and saved course progress', async t =
   await button(page, 'Greet Pip').getByText('Bonjour !').waitFor()
 
   await click('Hive live')
-  await dialog.getByText(/^\d+(\.\d+)? Hz$/).waitFor()
+  await dialog.locator('.stats-grid').getByText(/^\d+(\.\d+)? Hz$/).waitFor()
   await click('Pause animations')
   await button(page, 'Play animations').waitFor()
   await checkMotion(page, false)
@@ -145,7 +145,15 @@ test('live inspector follows both state machines and preserves a paused bounce',
   await button(page, 'Hive live').click()
   const monitor = page.getByRole('dialog')
   const clip = name => monitor.getByRole('cell', { name, exact: true }).waitFor()
+  const cap = monitor.getByRole('combobox', { name: 'Interaction limit' })
+  assert.equal(await cap.inputValue(), '120')
+  await cap.selectOption('60')
+  await page.waitForFunction(() => Number(document.querySelector('[data-rate=Pip]')?.textContent) > 0)
   await button(page, 'Greet Pip').hover()
+  await clip('Listen')
+  await page.locator('[data-hive=Pip] .stage > div').evaluate(node => { window.mountedPlayer = node })
+  await cap.selectOption('120')
+  assert.ok(await page.locator('[data-hive=Pip] .stage > div').evaluate(node => window.mountedPlayer === node))
   await clip('Listen')
   await button(page, 'Greet Pip').click()
   await clip('Hop')
@@ -188,10 +196,15 @@ test('complete a unit, review a phrase, then reset the local demo', async t => {
   await click('Done')
   await page.getByRole('navigation').getByRole('button', { name: /profile/i }).click()
   await click('Settings')
+  await dialog.getByRole('combobox').selectOption('60')
   await click('Reset demo progress')
   await click('Reset progress')
   await button(page, 'Course, Spanish').waitFor()
   await page.getByText('Lesson 3 of 5').waitFor()
+  await page.reload()
+  await page.getByRole('navigation').getByRole('button', { name: /profile/i }).click()
+  await click('Settings')
+  assert.equal(await dialog.getByRole('combobox').inputValue(), '60')
 })
 
 test('shared Hive clock caps poses across refresh rates without slowing the animation', async t => {
@@ -201,13 +214,14 @@ test('shared Hive clock caps poses across refresh rates without slowing the anim
   await page.route('http://hive.test/**', route => {
     const file = new URL(route.request().url()).pathname.slice(1)
     if (!file) return route.fulfill({ contentType: 'text/html', body: '<main></main>' })
-    if (!['Pip.js', 'Cafe.js', 'runtime.js'].includes(file)) return route.abort()
+    if (!['Pip.js', 'Cafe.js', 'Library.js', 'Vault.js', 'runtime.js'].includes(file)) return route.abort()
     return route.fulfill({ contentType: 'application/javascript', path: 'src/hive/' + file })
   })
   await page.goto('http://hive.test/')
-  for (const hz of [60, 90, 120, 144]) {
+  for (const hz of [60, 90, 120, 144, 240]) {
     const result = await page.evaluate(async hz => {
       const [{default: pip}, {default: cafe}] = await Promise.all([import('/Pip.js'), import('/Cafe.js')])
+      const [{default: library}, {default: vault}] = await Promise.all([import('/Library.js'), import('/Vault.js')])
       const queue = new Map()
       let id = 0, now = 0
       window.requestAnimationFrame = callback => { queue.set(++id, callback); return id }
@@ -222,19 +236,35 @@ test('shared Hive clock caps poses across refresh rates without slowing the anim
       const host = document.querySelector('main')
       const a = pip(host), b = cafe(host)
       if (a.setFrameRates(-1) || b.setFrameRates(30, NaN)) throw Error('Accepted invalid rate')
+      const c = library(host, { renderer: 'canvas' }), d = vault(host, { renderer: 'svg' })
+      c.setFrameRates(30, 120)
+      d.setFrameRates(30, 120)
       a.setFrameRates(30, 60)
       b.setFrameRates(30, 60)
       step(0)
       for (let i = 0; i < hz; i++) step(1000 / hz)
       const idle = [a.updates, b.updates, Math.round(a.time * 1000)]
+      c.fire('Tap')
+      d.fire('Tap')
       a.fire('Jump')
       step(1000 / hz)
       const jump = a.state
       const start = a.updates
+      const flight = c.updates, treasure = d.updates
       for (let i = 0; i < hz; i++) step(1000 / hz)
       // At e.g. 90 Hz the most recent 60 Hz pose can precede the sample.
       const active = a.updates - start
       if (a.time < 1 - 1 / 60 || a.time > 1.0001) throw Error('Unexpected clip time ' + a.time)
+      const motion = [c.state, d.state, c.renderer, d.renderer, c.updates - flight, d.updates - treasure]
+      if (c.time < 1 - 1 / 120 || c.time > 1.0001 || c.time !== d.time) throw Error('High-refresh clock drift')
+      const before = c.updates, beforeTime = c.time
+      c.setFrameRates(30, 60)
+      for (let i = 0; i < hz; i++) step(1000 / hz)
+      if (c.updates - before !== 60 || Math.abs(c.time - beforeTime - 1) > 1 / 60) throw Error('Rate change broke playback')
+      for (let i = 0; i < hz; i++) step(1000 / hz)
+      if ([c,d].some(p => p.state !== 'Idle' || p.frameRate !== 30)) throw Error('Did not return to idle')
+      c.destroy()
+      d.destroy()
       b.pause()
       const held = b.time
       step(1200)
@@ -243,8 +273,13 @@ test('shared Hive clock caps poses across refresh rates without slowing the anim
       const resumed = b.time === held
       a.destroy()
       b.destroy()
-      return { idle, jump, active, resumed, pending: queue.size, children: host.childElementCount }
+      return { idle, jump, active, motion, resumed, pending: queue.size, children: host.childElementCount }
     }, hz)
-    assert.deepEqual(result, { idle: [30, 30, 1000], jump: 'Hop', active: 60, resumed: true, pending: 0, children: 0 }, hz + ' Hz')
+    const expected = Math.min(120, hz)
+    assert.deepEqual(result, {
+      idle: [30, 30, 1000], jump: 'Hop', active: 60,
+      motion: ['Flight', 'Treasure', 'canvas', 'svg', expected, expected],
+      resumed: true, pending: 0, children: 0,
+    }, hz + ' Hz')
   }
 })

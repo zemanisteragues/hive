@@ -8,6 +8,7 @@ import { Animation, HiveStats, useMotion, type Players } from './Animation'
 import { courses, languages, lessons, loadProfile, storageKey, type Language } from './course'
 import { Panels, type Page } from './Panels'
 import { Progress } from './Progress'
+import { Playback } from './Playback'
 import { Path } from './Path'
 
 function CourseMenu({ language, change }: { language: Language, change: (id: Language) => void }) {
@@ -73,11 +74,14 @@ function App() {
     }
   }, [profile])
 
-  if (tour) return <Suspense fallback={<p role="status">Opening Piplo…</p>}>
-    <Tour running={running} toggle={() => update({ ...profile, motion: !running })} />
-  </Suspense>
+  const playback = {
+    rate: profile.frameRate,
+    change: (frameRate: typeof profile.frameRate) => update(current => ({ ...current, frameRate })),
+  }
 
-  return <div className="app">
+  const content = tour ? <Suspense fallback={<p role="status">Opening Piplo…</p>}>
+    <Tour running={running} toggle={() => update({ ...profile, motion: !running })} />
+  </Suspense> : <div className="app">
     <aside className="sidebar">
       <a className="logo" href="#learn" aria-label="Piplo home"><img src={pipMark} alt="" /><span>piplo</span></a>
       <nav aria-label="Main navigation">
@@ -131,6 +135,7 @@ function App() {
     </main>
     {page && !inspecting && <Panels page={page} open={open} close={() => open(null)} profile={profile} update={update} players={players} running={running} />}
   </div>
+  return <Playback value={playback}>{content}</Playback>
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
