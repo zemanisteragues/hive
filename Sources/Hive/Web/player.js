@@ -1,0 +1,294 @@
+"use strict";
+// All instances of this export share one display callback. Each tick still
+// owns its time origin, so resuming one player never advances its neighbors.
+const hiveFrames = (() => {
+    const active = new Set();
+    let frame;
+    function render(now) {
+        frame = requestAnimationFrame(render);
+        for (const tick of active) {
+            try { tick(now); }
+            catch (error) {
+                // Isolate failed players just as separate browser callbacks do.
+                stop(tick);
+                queueMicrotask(() => { throw error; });
+            }
+        }
+    }
+    function start(tick) {
+        if (!active.size) frame = requestAnimationFrame(render);
+        active.add(tick);
+    }
+    function stop(tick) {
+        if (active.delete(tick) && !active.size) cancelAnimationFrame(frame);
+    }
+    return { start, stop };
+})();
+
+// Offline Hive player. SVG animation clocks are sampled explicitly so the
+// transition graph, pause, seek and the displayed pose share one time source.
+function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = false) {
+    const events = new AbortController();
+    const listen = (event, handler) => stage.addEventListener(event, handler, { signal: events.signal });
+    const graph = data.machine;
+    const states = new Map(graph.states.map(s => [s.id, s]));
+    const clips = new Map(data.timelines.map(t => [t.id, t]));
+    const inputs = new Map(graph.inputs.map(i => [i.id, i.type === "Trigger" ? 0 : i.initial]));
+    const bound = [];
+    let byInput, pending = false;
+    if (graph.bindings.length) {
+        const layerIndex = new Map(data.layers.map((id, i) => [id, i]));
+        const targets = new Map();
+        // Index the final writer of each property before grouping by input.
+        // An earlier writer must never override it on a partial update.
+        for (const b of graph.bindings) {
+            const index = layerIndex.get(b.layerId), key = index + "." + b.prop;
+            targets.set(key, { ...b, index, key });
+        }
+        byInput = new Map();
+        for (const b of targets.values()) {
+            bound.push(b);
+            if (!byInput.has(b.inputId)) byInput.set(b.inputId, []);
+            byInput.get(b.inputId).push(b);
+        }
+    }
+    let current, prior, fade, state, paused = !autoplay, last;
+    let destroyed = false;
+    let hovered = [];
+
+    function update(id, value) {
+        const input = graph.inputs.find(i => i.id === id);
+        if (destroyed || !input || !Number.isFinite(value)) return false;
+        const next = input.type === "Number" ? value : Number(value !== 0);
+        if (inputs.get(id) === next && !pending) return true;
+        inputs.set(id, next);
+        const changed = byInput?.get(id);
+        if (paused) {
+            // A play → set → pause sequence can precede the next frame.
+            // Flush those deferred inputs on the first paused write.
+            const targets = pending ? bound : changed;
+            if (targets) {
+                bind(current, targets);
+                if (prior) bind(prior, targets);
+            }
+            pending = false;
+        } else if (changed) {
+            pending = true;
+        }
+        return true;
+    }
+
+    function bind(view, bindings = bound) {
+        for (const b of bindings) {
+            const raw = inputs.get(b.inputId) * b.multiplier + b.offset;
+            if (!Number.isFinite(raw)) continue;
+            const value = Math.max(-1e9, Math.min(1e9, raw));
+            const node = view.nodes.get(b.index);
+            if (!node) continue;
+            const shape = node.dataset.group ? null : node.localName === "g" ? node.firstElementChild : node;
+            const dimension = Math.max(0, value);
+            switch (b.prop) {
+                case "opacity": node.setAttribute("opacity", Math.max(0, Math.min(1, value))); break;
+                case "radius": if (shape?.localName === "rect") shape.setAttribute("rx", dimension); break;
+                case "blur": view.svg.querySelector("#blur" + b.index + " feDropShadow")?.setAttribute("stdDeviation", dimension / 2); break;
+                case "strokeWidth": shape?.setAttribute("stroke-width", dimension); break;
+                case "width": case "height": {
+                    const x = b.prop === "width";
+                    const clip = view.svg.querySelector("#clip" + b.index + " rect");
+                    if (clip) {
+                        clip.setAttribute(b.prop, dimension);
+                        clip.setAttribute(x ? "x" : "y", -dimension / 2);
+                    }
+                    if (shape?.localName === "ellipse") shape.setAttribute(x ? "rx" : "ry", dimension / 2);
+                    else if (["rect", "image"].includes(shape?.localName)) {
+                        shape.setAttribute(b.prop, dimension);
+                        shape.setAttribute(x ? "x" : "y", -dimension / 2);
+                    }
+                    break;
+                }
+                default:
+                    for (const g of view.transforms.get(b.key) || []) {
+                        const n = g.dataset.inverse ? -value : value;
+                        let transform;
+                        switch (b.prop) {
+                            case "x": case "pivotX": transform = `translate(${n} 0)`; break;
+                            case "y": case "pivotY": transform = `translate(0 ${n})`; break;
+                            case "scaleX": transform = `scale(${n} 1)`; break;
+                            case "scaleY": transform = `scale(1 ${n})`; break;
+                            case "rotation": transform = `rotate(${n})`; break;
+                            case "skewX": transform = `skewX(${n})`; break;
+                            default: continue;
+                        }
+                        g.setAttribute("transform", transform);
+                    }
+            }
+        }
+    }
+
+    function mount(clip) {
+        // Isolate gradient, clip-path and filter IDs across two overlapping SVG trees.
+        const host = document.createElement("div");
+        host.style.cssText = "position:absolute;inset:0";
+        const root = host.attachShadow({ mode: "open" });
+        stage.append(host);
+        const shared = crowd?.(clip, root, host, preferCanvas);
+        if (shared?.paint) return { host, shared, clip, elapsed: 0, paint: shared.paint };
+        const source = new DOMParser().parseFromString(clip.svg, "image/svg+xml");
+        const svg = document.importNode(source.documentElement, true);
+        svg.style.cssText = "display:block;width:100%;height:100%";
+        root.append(svg);
+        svg.pauseAnimations();
+        svg.setCurrentTime(0);
+        const nodes = new Map(), transforms = new Map();
+        if (bound.length) {
+            for (const element of svg.querySelectorAll("[data-hive-index]")) {
+                nodes.set(Number(element.dataset.hiveIndex), element);
+            }
+            for (const element of svg.querySelectorAll("[data-binding]")) {
+                const key = element.dataset.binding;
+                if (!transforms.has(key)) transforms.set(key, []);
+                transforms.get(key).push(element);
+            }
+        }
+        const view = { host, svg, clip, nodes, transforms, shared, elapsed: 0, paint: t => svg.setCurrentTime(t) };
+        bind(view);
+        return view;
+    }
+
+    function unmount(view) {
+        view.shared?.close();
+        view.host.remove();
+    }
+
+    function switchTo(next, duration = 0, clip = next.clipId) {
+        if (prior) unmount(prior);
+        prior = current;
+        if (prior && duration > 0) {
+            prior.host.style.pointerEvents = "none";
+            prior.host.style.opacity = 1;
+            prior.host.style.mixBlendMode = "normal";
+        } else {
+            if (prior) unmount(prior);
+            prior = undefined;
+        }
+        state = next;
+        current = mount(clips.get(clip));
+        if (!prior) pending = false;
+        fade = duration / 1000;
+        current.host.style.opacity = prior ? 0 : 1;
+        if (prior) current.host.style.mixBlendMode = "plus-lighter";
+    }
+
+    function satisfied(test) {
+        const a = inputs.get(test.inputId), b = test.value;
+        switch (test.comparison) {
+            case "=": return a === b;
+            case "≠": return a !== b;
+            case "<": return a < b;
+            case ">": return a > b;
+            case "≤": return a <= b;
+            case "≥": return a >= b;
+            default: return false;
+        }
+    }
+
+    function advance(dt) {
+        if (destroyed || !Number.isFinite(dt) || dt < 0) return;
+        current.elapsed += dt;
+        if (prior) prior.elapsed += dt;
+        const edge = state && graph.transitions.find(e => e.from === state.id
+            && current.elapsed / current.clip.seconds + 1e-9 >= e.exit && e.conditions.every(satisfied));
+        if (edge) switchTo(states.get(edge.to), edge.duration);
+        for (const input of graph.inputs) if (input.type === "Trigger") inputs.set(input.id, 0);
+        if (prior) {
+            const mix = Math.min(1, current.elapsed / fade);
+            current.host.style.opacity = mix;
+            prior.host.style.opacity = 1 - mix;
+            prior.paint(prior.elapsed);
+            if (mix === 1) {
+                current.host.style.mixBlendMode = "normal";
+                unmount(prior);
+                prior = undefined;
+            }
+        }
+        current.paint(current.elapsed);
+        if (bound.length) bind(current);
+        if (!prior) pending = false;
+    }
+
+    function dispatch(event, ids, boundary = false) {
+        for (const listener of graph.listeners) {
+            if (listener.event !== event) continue;
+            if (listener.layerId != null ? !ids.includes(listener.layerId) : boundary) continue;
+            update(listener.inputId, listener.toggle ? Number(!inputs.get(listener.inputId)) : listener.value);
+        }
+    }
+    function hit(e) {
+        if (current.shared?.hit) return current.shared.hit(e).map(i => data.layers[i]);
+        return e.composedPath().filter(node => node.dataset?.hiveIndex != null)
+            .map(node => data.layers[Number(node.dataset.hiveIndex)]);
+    }
+    function move(next) {
+        dispatch("Pointer leave", hovered.filter(id => !next.includes(id)), true);
+        dispatch("Pointer enter", next.filter(id => !hovered.includes(id)), true);
+        hovered = next;
+    }
+    listen("pointerenter", () => dispatch("Pointer enter", []));
+    listen("pointermove", e => move(hit(e)));
+    listen("pointerleave", () => { move([]); dispatch("Pointer leave", []); });
+    for (const [event, name] of [["click", "Click"], ["pointerdown", "Pointer down"], ["pointerup", "Pointer up"]]) {
+        listen(event, e => dispatch(name, hit(e)));
+    }
+
+    function reset() {
+        if (destroyed) return;
+        for (const i of graph.inputs) inputs.set(i.id, i.type === "Trigger" ? 0 : i.initial);
+        hovered = [];
+        const entry = states.get(graph.entry);
+        switchTo(entry, 0, entry?.clipId ?? data.selected);
+    }
+    reset();
+    function tick(now) {
+        if (paused || destroyed) return;
+        if (last !== undefined) advance(Math.min(0.25, (now - last) / 1000));
+        last = now;
+    }
+    if (!paused) hiveFrames.start(tick);
+    return Object.freeze({
+        get state() { return state?.name ?? current.clip.name; },
+        get time() { return current.elapsed; },
+        get paused() { return paused; },
+        get clips() { return data.timelines.map(t => t.name); },
+        get inputs() { return graph.inputs.map(i => i.name); },
+        set(name, value) { return update(graph.inputs.find(i => i.name === name)?.id, Number(value)); },
+        fire(name) { return update(graph.inputs.find(i => i.name === name && i.type === "Trigger")?.id, 1); },
+        pause() { paused = true; hiveFrames.stop(tick); },
+        play() {
+            if (destroyed || !paused) return;
+            paused = false;
+            last = undefined;
+            hiveFrames.start(tick);
+        },
+        clip(name) {
+            if (destroyed) return false;
+            const clip = data.timelines.find(t => t.name === name);
+            if (clip) switchTo(undefined, 0, clip.id);
+            return Boolean(clip);
+        },
+        destroy() {
+            if (destroyed) return;
+            destroyed = true;
+            paused = true;
+            hiveFrames.stop(tick);
+            events.abort();
+            if (prior) unmount(prior);
+            unmount(current);
+            stage.remove();
+            prior = undefined;
+            // Preserve the public read-only state without retaining detached SVG trees.
+            current = { clip: current.clip, elapsed: current.elapsed };
+            stage.replaceChildren();
+        },
+        reset, advance
+    });
+}

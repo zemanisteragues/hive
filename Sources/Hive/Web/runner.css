@@ -1,0 +1,76 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+.board {
+    width: 100%; height: 100%; position: relative; overflow: hidden; isolation: isolate;
+    color: #fff9e7; font: bold 2cqw/1.25 "Avenir Next", system-ui, sans-serif;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent; background: #26193b; outline: none;
+}
+.art, .shade, .art svg, .hud { position: absolute; inset: 0; width: 100%; height: 100% }
+.art { pointer-events: none }
+.pop { font: 900 26px "Avenir Next", sans-serif; text-anchor: middle; stroke: #391e4b; stroke-width: 5px; paint-order: stroke }
+.shade {
+    display: flex; align-items: center;
+    background: linear-gradient(90deg, #190e32f7, #241139ec 20%, #2b174da3 45%, transparent 68%);
+}
+.panel { width: 49%; padding-left: 5cqw }
+.eyebrow {
+    color: #79f2d8; text-transform: uppercase; font-size: 1.48cqw; letter-spacing: .26cqw;
+    white-space: pre; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 .2cqw .25cqw #281136;
+}
+h1 {
+    margin: 1.5cqw 0 3.1cqw -.4cqw; letter-spacing: -.38cqw; line-height: .96;
+    transform: rotate(-4deg) skew(-8deg); font-size: 7.1cqw; font-weight: 1000;
+    font-family: "Avenir Next", system-ui, sans-serif; text-transform: uppercase;
+    color: #fff7da; text-shadow: .09cqw .35cqw #fb9183, .21cqw .77cqw #682b66, .41cqw 1cqw #20102c;
+    overflow-wrap: anywhere;
+}
+h1 strong { display: block; color: #ffda56; font-size: 1.55em; font-weight: inherit;
+    text-shadow: .09cqw .4cqw #ff8542, .21cqw .94cqw #b94748, .35cqw 1.23cqw #391338 }
+h1.long { font-size: 4cqw; max-height: 18cqw; overflow: hidden }
+h1.long strong { font-size: 1em }
+p { margin: 0 0 2.3cqw; font-size: 2cqw; white-space: pre }
+p:empty { display: none }
+.buttons, .instructions { display: flex; align-items: center; gap: 1.6cqw }
+button {
+    cursor: pointer; border-radius: 2cqw; border: .2cqw solid #fffcf856; color: #fff6dd;
+    padding: .8cqw 2cqw; font: inherit; font-weight: 800; background: #251634cd;
+    box-shadow: 0 .4cqw #171329a8; touch-action: manipulation; line-height: 1.15;
+}
+button:focus-visible { outline: .32cqw solid #6dffe0; outline-offset: .4cqw }
+button:active { transform: translateY(.35cqw) }
+button:hover { filter: brightness(1.1) }
+.primary {
+    border: .27cqw solid #fff2b8; font-size: 2.85cqw; padding: .8cqw 3.25cqw;
+    background: linear-gradient(#ffe579, #ffbd38); border-radius: 3.6cqw;
+    box-shadow: 0 .55cqw #ed7833, 0 .88cqw #391636; font-weight: 900; color: #391938;
+}
+.primary::before { content: ""; display: inline-block; border: 1cqw solid transparent;
+    border-left: 1.55cqw solid currentColor; border-right: 0; margin-right: 1.12cqw }
+.instructions { margin-top: 3.75cqw; font-size: 1.53cqw; text-shadow: 0 .18cqw .18cqw #251332 }
+kbd { display: inline-block; background: #fff9ee20; border: .17cqw solid #fef1ff82;
+    margin-right: .3cqw; border-radius: .63cqw; font: inherit; padding: .2cqw .66cqw }
+.stats, .course, .hud button { position: absolute; box-shadow: 0 .3cqw #20153160; background: #1a1136de }
+.stats, .course, [data-action=pause] { top: 2cqw; height: 5cqw; border-radius: 2.6cqw; border: .16cqw solid #fffeff41 }
+.stats { left: 2cqw; display: flex; gap: 1.7cqw; padding: 0 1.7cqw; align-items: center; font-weight: 850; font-variant-numeric: tabular-nums }
+.lives { color: #ff7784; letter-spacing: .18cqw; font-size: 2.45cqw }
+.stars { color: #ffdc60 }
+.course { padding: .57cqw 2cqw; left: 50%; transform: translateX(-50%); width: 28cqw; text-align: center; font-size: 1.57cqw }
+.course b { display: block; white-space: pre; overflow: hidden; text-overflow: ellipsis }
+.track { height: .58cqw; overflow: hidden; margin: .65cqw auto; border-radius: .5cqw; background: #eee4ff45 }
+.track i { display: block; height: 100%; width: 100%; background: #7dffdf; transform-origin: left }
+[data-action=pause] { right: 2cqw; width: 5cqw; padding: 0 }
+.control { bottom: 1.75cqw; padding: 1cqw 2.7cqw; font-size: 2cqw }
+[data-action=jump] { left: 2cqw }
+[data-action=slide] { right: 2cqw }
+@media (pointer: coarse) {
+    .control { font-size: 2.7cqw; padding: 1.3cqw 4cqw; border-radius: 3.2cqw }
+    [data-action=pause] { width: 6.5cqw; height: 6.5cqw; font-size: 2.6cqw }
+    kbd { display: none }
+    .instructions { font-size: 1.9cqw }
+}
+.board:not([data-phase=title]) h1 strong { font-size: 1.08em }
+.board[data-phase=won] h1 strong { font-size: .98em }
+.board[data-phase=paused] h1 strong { font-size: 1.26em }
+.board[data-phase=lost] h1 strong { font-size: 1.12em }
+
