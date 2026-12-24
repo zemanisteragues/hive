@@ -10,6 +10,7 @@
     "start": "vite preview --host 127.0.0.1 --port 5210 --strictPort",
     "export:hive": "../../Scripts/export-piplo.sh",
     "test": "node --test test/*.test.mjs",
+    "bench:scroll": "node test/scroll.mjs",
     "test:browser": "npm run build && npm run offline && node test/browser.mjs && node test/tour.mjs"
   },
   "dependencies": {

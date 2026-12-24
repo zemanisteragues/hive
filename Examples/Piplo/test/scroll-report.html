@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Piplo · Scrolling performance</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242441;background:#f6f6fc;font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100% - 32px,1000px);margin:42px auto 80px}
+header,.head,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{color:#6746da;font-size:13px;font-weight:850;letter-spacing:.06em;text-transform:uppercase}
+header span:last-child{font-size:12px;color:#72728c}
+h1,h2,p{margin:0}h1{font-size:clamp(33px,5vw,48px);letter-spacing:-.05em;line-height:1.12;margin:18px 0 12px}
+h2{font-size:21px;letter-spacing:-.03em}p{color:#5e607b;max-width:88ch}a{color:#6041ce}
+section{padding:clamp(16px,3vw,30px);background:white;border:1px solid #e4e3f0;border-radius:21px;margin-top:22px}
+nav{padding:4px;background:#f1f0fa;border-radius:12px;gap:4px}
+button{border:0;background:none;cursor:pointer;padding:7px 12px;border-radius:9px;font:700 13px system-ui;color:#5c5a75}
+button[aria-pressed=true]{background:white;color:#5c37db;box-shadow:0 2px 6px #3f315b21}
+figure{margin:24px 0}.row{margin-top:18px}.values{display:flex;justify-content:space-between;gap:5px;font-size:15px}
+.bar{height:16px;border-radius:8px;background:#f1f1f8;margin-top:6px}.bar div{height:100%;border-radius:inherit}
+small,.note{font-size:14px;color:#66677d}.scroll{overflow:auto}table{min-width:590px;width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin:6px 0 14px}
+td,th{padding:12px 8px;border-bottom:1px solid #edecf6}th{color:#656584;font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0;font-weight:700}
+.stoprow{display:grid;grid-template-columns:120px repeat(12,1fr);gap:5px;align-items:center;margin:16px 0;font-size:14px;font-weight:700}
+.hit{border-radius:7px;text-align:center;padding:6px 0;line-height:1.5;background:#f5f5fa;color:#7c7f9d}
+.on{background:#dbf6ef;color:#006652}section p{margin-top:12px}
+details{margin:24px 4px}summary{cursor:pointer;font-weight:750}details p{margin-top:13px;font-size:15px}
+@media(max-width:620px){main{margin-top:22px}.stoprow{grid-template-columns:repeat(12,1fr);gap:3px}.stoprow b{grid-column:1/-1}button{padding:7px 9px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Hive &nbsp; / &nbsp; Piplo</span><span id="device"></span></header>
+<h1>From first view to footer</h1>
+<p id="summary"></p>
+<section>
+  <div class="head"><h2>Chrome CPU time</h2><nav aria-label="Select a round"></nav></div>
+  <p class="note">Milliseconds of CPU time per second across browser processes. Lower is better. A fully occupied logical core uses 1,000 ms/s.</p>
+  <figure id="bars" aria-label="CPU time by page"></figure>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Page</th><th>Height</th><th>Transfer</th><th>Callbacks</th><th>p95 gap</th><th>Gaps &gt;25 ms</th><th>Max gap</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="note" id="caption"></p>
+</section>
+<section>
+  <h2>Where did the artwork move?</h2>
+  <p>Each cell counts visibly changing illustrations during a separate stop, from top to bottom. A zero means no change was observed in that short sample.</p>
+  <div id="map"></div>
+  <p id="outside"></p>
+  <p class="note">Piplo counts players writing to a Canvas or SVG clock. Duolingo counts large SVG roots with changing attributes or children. The methods detect activity, not equivalent rendering work.</p>
+</section>
+<section>
+  <h2>Reading the comparison</h2>
+  <p>The two Piplo builds show the same ten scenes and eleven actors. The control mounts every actor as an SVG and advances all players at display cadence. The optimized build prepares nearby players, suspends offscreen ones and uses Canvas where supported. Idle motion targets 30 updates/s and interactions target 60.</p>
+  <p>Both Piplo builds share the same runtime. Their difference measures the combination of rendering and scheduling changes. The <a href="https://www.duolingo.com/">public Duolingo homepage</a> uses different artwork, scripts and delivery infrastructure. These observations cannot rank the underlying engines.</p>
+</section>
+<details open>
+  <summary>Test conditions</summary>
+  <p id="method"></p>
+  <p>Each trial begins in a fresh, signed-out headless Chrome instance with motion enabled. After the hero and fonts are ready the test waits 2.5 seconds, then scrolls in equal fractions of each page’s available distance. Activity checks run separately. No interaction, login, throttling or physical phone measurements are included.</p>
+  <p>Chrome process counters include CPU work in the graphics process. Hardware GPU time and energy use are unknown. Animation callback gaps cannot establish displayed frame rate. Transfer includes completed tab requests through the end of the scroll. Local builds use gzip level 9 except WOFF2. Public responses use the site's compression. Other targets or unfinished requests may be excluded.</p>
+</details>
+</main>
+<script type="application/json" id="results">__SCROLL_RESULTS__</script>
+<script>
+const data = JSON.parse(document.querySelector('#results').textContent)
+const {environment: env, runs, activity, protocol} = data
+const pages = [['piplo','Piplo','#7453eb'],['eager','Piplo control','#a2a1b9'],['duolingo','Duolingo','#13a587']]
+const el = selector => document.querySelector(selector)
+const group = name => runs.filter(r=>r.variant===name)
+const rounds = group('piplo').length
+const median = (rows,k) => {
+  const values=rows.map(r=>r[k]).sort((a,b)=>a-b)
+  return (values[Math.floor(values.length/2)] + values[Math.floor((values.length-1)/2)]) / 2
+}
+const cpu = name => median(group(name),'cpuMsPerSec')
+const diff = name => {
+  const delta=100*(cpu('piplo')/cpu(name)-1)
+  return Math.abs(delta).toFixed(1)+'% '+(delta>0?'more':'less')
+}
+el('#device').textContent = env.chip + '  ·  Chrome '+env.chrome.split('.')[0]
+el('#summary').textContent='Over '+rounds+' rounds, Piplo used '+diff('eager')+' median CPU time than the same tour with every SVG running, and '+diff('duolingo')+' than Duolingo’s public homepage.'
+el('#method').textContent=env.chip+' · Chrome '+env.chrome+' · '+env.viewport.width+' × '+env.viewport.height+' · '+env.deviceScaleFactor+'× pixel ratio. '+protocol.stops+' stops of '+protocol.restMs+' ms each, separated by '+protocol.travelMs+' ms scrolls. Trial order rotates between rounds.'
+const max = Math.max(...runs.map(r=>r.cpuMsPerSec))
+function render(round) {
+  el('#bars').replaceChildren()
+  el('tbody').replaceChildren()
+  for(const [name,label,color] of pages){
+    const rows=group(name).filter(r=>!round||r.round===round)
+    const value=k=>median(rows,k)
+    const row=document.createElement('div')
+    row.className='row'
+    row.innerHTML='<div class="values"><b>'+label+'</b><b>'+value('cpuMsPerSec').toFixed(1)+' ms/s</b></div><div class="bar"><div style="background:'+color+';width:'+value('cpuMsPerSec')/max*100+'%"></div></div>'
+    el('#bars').append(row)
+    const tr=document.createElement('tr')
+    for(const v of [label,value('height')+' px',(value('bytes')/1000).toFixed(0)+' kB',value('hz').toFixed(1)+' Hz',value('gapP95').toFixed(1)+' ms',rows.reduce((sum,r)=>sum+r.over25,0),Math.max(...rows.map(r=>r.worst)).toFixed(1)+' ms']){
+      const td=document.createElement('td');td.textContent=v;tr.append(td)
+    }
+    el('tbody').append(tr)
+  }
+  el('#caption').textContent=round?'Round '+round+' · '+runs.filter(r=>r.round===round).map(r=>pages.find(p=>p[0]===r.variant)[1]).join(' → '):'Medians across trials, except the gap count (sum) and maximum gap (worst observed).'
+  el('nav').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(round===i)))
+}
+for(let i=0;i<=rounds;i++){
+  const b=document.createElement('button');b.textContent=i?'Run '+i:'Median';b.onclick=()=>render(i);el('nav').append(b)
+}
+render(0)
+for(const [name,label] of pages){
+  const row=document.createElement('div');row.className='stoprow'
+  row.innerHTML='<b>'+label+'</b>'
+  for (const s of activity[name]){
+    const cell=document.createElement('span')
+    cell.className='hit'+(s.changed?' on':'')
+    cell.textContent=s.changed
+    cell.title=label+' at '+s.y+' px'
+    row.append(cell)
+  }
+  el('#map').append(row)
+}
+const peak = name => Math.max(...activity[name].map(s=>s.offscreen))
+el('#outside').textContent='At the busiest sampled stop, '+peak('piplo')+' offscreen players painted in Piplo and '+peak('eager')+' in the control.'
+</script>
+</body>
+</html>
