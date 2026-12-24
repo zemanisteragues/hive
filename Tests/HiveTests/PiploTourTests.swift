@@ -4,8 +4,8 @@ import Testing
 
 @testable import Hive
 
-/// Shared drawing tools for the two transparent illustrations on Piplo's tour.
-private final class TourScene {
+/// Shared drawing tools for the transparent illustrations on Piplo's tour.
+final class TourScene {
     var layers: [Layer] = []
     var idle = Clip(id: "idle", name: "Idle", duration: 240)
     var bounce = Clip(id: "bounce", name: "Bounce", duration: 60, loop: .once)
@@ -17,7 +17,7 @@ private final class TourScene {
             machine: MachineData(
                 states: [
                     MachineState(id: "rest", name: "Idle", clipId: idle.id),
-                    MachineState(id: "jump", name: "Bounce", clipId: bounce.id, x: 300),
+                    MachineState(id: "jump", name: bounce.name, clipId: bounce.id, x: 300),
                 ], entry: "rest",
                 inputs: [MachineInput(id: "tap", name: "Tap", type: .trigger)],
                 transitions: [
