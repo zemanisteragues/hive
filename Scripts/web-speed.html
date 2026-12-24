@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hive · Web playback</title>
+<style>
+:root{color-scheme:dark;--ink:#f9f8f5;--muted:#b4b4c4;--line:#393a46;--mint:#85ecd1;--amber:#ffcf80}
+*{box-sizing:border-box}
+body{margin:0;background:#12131a;color:var(--ink);font:16px/1.55 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1060px;padding:32px 32px 60px;margin:auto}
+header,.line{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px}
+header span,.eyebrow{font-weight:700;color:var(--mint);text-transform:uppercase;letter-spacing:.13em;font-size:12px}
+a{color:var(--mint);text-underline-offset:5px;text-decoration-thickness:1px}
+a,small{font-size:14px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(38px,5.7vw,64px);line-height:1.02;letter-spacing:-.055em;margin:30px 0 14px}
+h2{font-size:25px;line-height:1.24;letter-spacing:-.035em}
+h3{font-size:16px;letter-spacing:-.01em}
+p,small{color:var(--muted);max-width:82ch}
+p{margin:9px 0 16px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 18px}
+button,article{font:inherit;color:inherit;border-radius:16px;border:1px solid var(--line);background:#1e1f29}
+button{padding:15px 17px;text-align:left;cursor:pointer;font-size:15px;font-weight:630}
+button[aria-pressed=true]{border-color:var(--mint);background:#16302f}
+button:hover{border-color:#eff}
+:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+button b{display:block;font-size:clamp(23px,3vw,34px);letter-spacing:-.05em}
+.gain{color:var(--mint)}.loss{color:var(--amber)}
+button small{display:block;font-weight:400}
+article{padding:24px;margin:18px 0}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin:20px 0}
+.bar{display:grid;grid-template-columns:115px 1fr 64px;align-items:center;gap:8px;font-size:14px;margin:11px 0}
+.track{display:block;background:#12131a;height:15px;border-radius:5px}
+.track i{display:block;height:100%;border-radius:5px}
+.bar b{text-align:right}
+.scroll{overflow-x:auto}
+table{width:100%;font-size:14px;border-collapse:collapse}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:0}
+tr.hive td:first-child{color:var(--mint);font-weight:670}
+summary{cursor:pointer;font-weight:650;margin-top:16px}
+#outcome{color:var(--ink);max-width:none}
+.fine{font-size:14px}
+#demo summary{margin:0;font-size:20px;letter-spacing:-.03em}
+#demo select,#demo button{font:inherit;color:inherit;border:1px solid #555665;border-radius:8px;background:#292a37;padding:8px 12px;min-width:0;max-width:100%}
+#demo .line{justify-content:flex-start}
+#demo label{display:grid;gap:6px;font-size:14px;color:var(--muted)}
+#demo #pause{font-size:14px;align-self:flex-end;color:var(--mint)}
+#flock{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(1px,.5vw,6px);margin-top:18px}
+#flock:empty{margin-top:0}
+#demo #flock button{display:block;position:relative;aspect-ratio:1;padding:0;border:0;overflow:hidden;border-radius:12%;background:#e2f6ed}
+#flock button>div{pointer-events:none}
+#flock button:hover,#flock button:focus-visible{z-index:1;outline:2px solid var(--amber)}
+#validation{color:var(--mint);font-weight:560}
+@media(max-width:865px){.charts{grid-template-columns:1fr;gap:12px}.cards{grid-template-columns:1fr 1fr}button b{font-size:29px}}
+@media(max-width:580px){main{padding:18px 12px 42px}header span,.eyebrow{letter-spacing:.08em;font-size:11px}a{font-size:12px}.cards{gap:8px}button{padding:12px;font-size:14px}button b{font-size:25px}article{padding:14px}h2{font-size:21px}.bar{font-size:12px;grid-template-columns:99px 1fr 52px;gap:5px}th,td{font-size:13px}small{font-size:13px}}
+</style>
+</head>
+<body>
+<main>
+<header><span>Hive / Web playback</span><a href="WebSpeed.json">Raw measurements ↗</a></header>
+<h1>One clock per character.<br>One browser callback.</h1>
+<p>Compare two consecutive Hive builds on the same Mac. Select a workload to inspect timing and memory. The percentages compare median browser CPU time using the default grid settings or the game’s own settings.</p>
+<div class="cards" id="cards" role="group" aria-label="Workload"></div>
+<article aria-live="polite">
+<div class="line"><h2 id="heading"></h2><span class="eyebrow">3 runs per player</span></div>
+<p id="intro"></p>
+<div class="charts"><div id="cpu"></div><div id="memory"></div></div>
+<p id="outcome"></p>
+<div class="scroll"><table><thead><tr><th>Player</th><th>CPU range · ms/s</th><th>GPU process CPU · ms/s</th><th>Clock · Hz</th><th>95th percentile gap</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="fine" id="validation"></p>
+<details><summary>Inspect individual runs</summary><div class="scroll"><table><thead><tr><th>Player</th><th>Run</th><th>CPU · ms/s</th><th>Memory · MiB</th><th>Clock · Hz</th><th>Duration · s</th><th id="slow"></th></tr></thead><tbody id="trials"></tbody></table></div></details>
+</article>
+<article><details id="demo">
+<summary>Try the 100-character player</summary>
+<p>Tap a character to make it jump. Change the starting poses or renderer to restart the grid. Close this panel to release all 100 players. This live example adapts to your screen and runs separately from the recorded tests.</p>
+<div class="line">
+<label>Starting poses<select id="poses"><option value="unique">100 independent times</option><option value="interleaved">10 repeating times</option><option value="large">All in sync</option></select></label>
+<label>Renderer<select id="mode"><option value="canvas">Prefer canvas</option><option value="auto">Default</option></select></label>
+<button id="pause" type="button">Pause</button>
+</div>
+<div id="flock"></div>
+<p id="liveStatus" class="fine" role="status"></p>
+</details></article>
+<article>
+<h2>Time spent advancing 100 characters</h2>
+<p>Each row times a single update across all 100 players on the browser’s main thread. Each player advances by 1/60 second. The test excludes later painting and compositing, which the CPU charts above include.</p>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Before · ms</th><th>After · ms</th><th>Before p95 · ms</th><th>After p95 · ms</th></tr></thead><tbody id="advance"></tbody></table></div>
+<p class="fine">Three paired trials per workload, using fresh pages and alternating build order. Each trial measures 90 updates after 24 warm-up frames. The table shows the median of three measurements for each statistic.</p>
+</article>
+<article>
+<h2>What changed in the player</h2>
+<p>One display callback advances every active character in an imported module. The canvas player evaluates transform curves directly and can animate the opacity of a single fill. When two players have the same time and backing dimensions, they can share a rendered frame. Filters and complex opacity effects keep their SVG renderer.</p>
+<p id="visual"></p>
+<div class="scroll"><table><thead><tr><th>Export</th><th>Before · bytes</th><th>After · bytes</th><th>Gzip before</th><th>Gzip after</th></tr></thead><tbody id="files"></tbody></table></div>
+<p class="fine">The additional scheduling and canvas logic increases the exported player size. Each JavaScript file includes its artwork and runtime.</p>
+</article>
+<section class="fine">
+<h2>How to read these results</h2>
+<p id="machine"></p>
+<p>Each trial used a fresh instance of headless Chrome. CPU time includes all test browser processes. It can exceed 1,000 ms/s on multiple cores. The GPU process column shows CPU time spent by that process, which is included in the total. It does not measure GPU execution time.</p>
+<p>Memory shows the change in renderer resident memory from a blank tab and excludes GPU process memory. Charts show medians. Lower is better for CPU time and memory. Clock rates measure software updates. Testing physical display output, mobile battery use or other devices requires separate measurements.</p>
+<p>The default grid uses SVG for the first copy of each clip. The Hive canvas option tries canvas from the first copy. Pip Patrol requests that option in the new player. Only Pip Patrol includes Rive players, both using Hive’s Pip.riv export. Three runs show short-term variability and leave small differences uncertain.</p>
+</section>
+</main>
+<script>
+const data=__WEB_DATA__;
+const $=id=>document.getElementById(id);
+const fmt=(n,d=1)=>n.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const signed=(n,unit)=> (n>0?"+":n<0?"−":"")+fmt(Math.abs(n))+unit;
+const names={baseline:"Earlier Hive",hive:"Current Hive","hive-canvas":"Hive canvas","canvas-lite":"Rive Canvas Lite",webgl2:"Rive WebGL2"};
+const colors={baseline:"#9999ac",hive:"#85ecd1","hive-canvas":"#80baff","canvas-lite":"#ffcf80",webgl2:"#b3a2fb"};
+const cases={
+  large:["In sync","100 synchronized characters","All 100 players start together and show the same pose. This gives the renderer the most opportunities to reuse frames."],
+  interleaved:["10 poses","100 characters at ten different times","Ten offsets repeat in row order, 125 ms apart. Neighboring characters always have different times."],
+  unique:["100 poses","100 independently timed characters","The players start at 40 ms intervals across a four-second loop. Each player must sample its own pose."],
+  patrol:["Pip Patrol","A complete nine-character game","The same sequence of twelve correct answers drives the four players. Each game starts after loading. Hive requests canvas for compatible clips and retains SVG for unsupported effects."]
+};
+function row(cells,name=""){return '<tr class="'+name+'">'+cells.map(v=>"<td>"+v+"</td>").join("")+"</tr>"}
+function change(m){return 100*(m.hive.cpu/m.baseline.cpu-1)}
+function show(key){
+  const {summary:m,runs}=data.tests[key], game=key==="patrol",list=Object.keys(m);
+  for(const b of $("cards").children)b.setAttribute("aria-pressed",b.value===key);
+  $("heading").textContent=cases[key][1];
+  $("intro").textContent=cases[key][2];
+  for(const [field,label] of [["cpu","Browser CPU · ms/s"],["memory","Extra renderer memory · MiB"]]){
+    const max=Math.max(...list.map(id=>m[id][field]));
+    $(field).innerHTML="<h3>"+label+"</h3>"+list.map(id=>'<div class="bar"><span>'+names[id]+'</span><span class="track"><i style="width:'+100*m[id][field]/max+'%;background:'+colors[id]+'"></i></span><b>'+fmt(m[id][field])+'</b></div>').join("");
+  }
+  function diff(value,unit) {
+    return Math.abs(value)<.05?"about the same":fmt(Math.abs(value))+unit+(value<0?" less":" more");
+  }
+  $("outcome").textContent="Compared with earlier Hive, the current build used "+diff(change(m),"%")+" CPU time and "+diff(m.hive.memory-m.baseline.memory," MiB")+" renderer memory."+
+    (game?"":" With canvas from the first copy, it used "+diff(100*(m["hive-canvas"].cpu/m.baseline.cpu-1),"%")+" CPU time and "+diff(m["hive-canvas"].memory-m.baseline.memory," MiB")+" renderer memory than earlier Hive.");
+  $("rows").innerHTML=list.map(id=>{
+    const s=m[id], vals=runs.filter(r=>r.engine===id).map(r=>r.cpuMsPerSec);
+    return row([names[id],fmt(Math.min(...vals),0)+"–"+fmt(Math.max(...vals),0),fmt(s.gpuProcess),fmt(s.clock),fmt(s.gap)+" ms"],id);
+  }).join("");
+  $("validation").textContent=game?"All 12 games scored 2,400 points. All 144 jumps were confirmed. Clock rate tracks the slowest character.":
+    "Every tile moved in all nine runs. The slowest recorded clock was "+fmt(Math.min(...runs.map(r=>r.worstHz)))+" Hz. The table shows the median clock rate.";
+  $("slow").textContent=game?"Gaps > 25 ms":"Share > 25 ms";
+  $("trials").innerHTML=runs.map(r=>row([names[r.engine],r.round,fmt(r.cpuMsPerSec),fmt(r.rssDelta),fmt(game?r.slowestClock:r.medianHz),fmt(r.seconds,2),game?r.over25ms:fmt(r.longPct,2)+"%"],r.engine)).join("");
+}
+for(const [key,t] of Object.entries(cases)){
+  const b=document.createElement("button"),d=change(data.tests[key].summary);
+  b.value=key;
+  b.innerHTML=t[0]+'<b class="'+(d<=0?"gain":"loss")+'">'+signed(d,"%")+"</b><small>Browser CPU</small>";
+  b.onclick=()=>show(key);
+  $("cards").append(b);
+}
+const checks=Object.values(data.checks);
+$("advance").innerHTML=Object.entries(data.advance).map(([key,m])=>row([cases[key][0],fmt(m.baseline.medianMs,2),fmt(m.hive.medianMs,2),fmt(m.baseline.p95Ms,2),fmt(m.hive.p95Ms,2)])).join("");
+$("visual").textContent="Compared "+data.checks.auto.samples+" pose pairs with the previous player and "+data.checks.canvas.samples+" with browser SVG. The largest mean RGB channel error was "+fmt(Math.max(...checks.map(s=>s.worst)),4)+" on a scale of 0 to 255.";
+$("files").innerHTML=Object.entries(data.files).map(([k,f])=>row([k+".js",fmt(f.baseline.bytes,0),fmt(f.hive.bytes,0),fmt(f.baseline.gzip,0),fmt(f.hive.gzip,0)])).join("");
+const env=data.tests.large.environment;
+$("machine").textContent=env.chip+" · "+env.ramGiB+" GiB RAM · macOS "+env.macOS+" · Chrome "+env.chrome+" · Rive "+env.versions.webgl2;
+show("large");
+// Load the measured export only on demand. Never run a hidden grid.
+let players=[],generation=0,paused=false,modulePromise;
+function release(){
+  for(const player of players)player.destroy();
+  players=[];
+  $("flock").replaceChildren();
+}
+function playState(){
+  for(const p of players)if(paused || document.hidden)p.pause();else p.play();
+  for(const tile of $("flock").children)tile.disabled=paused;
+  $("pause").textContent=paused?"Resume":"Pause";
+}
+async function mountDemo(){
+  const token=++generation;
+  release();
+  $("liveStatus").textContent="";
+  if(!$("demo").open)return;
+  try{
+    modulePromise??=import("data:text/javascript;base64,__PIP_MODULE__");
+    const {default:mount}=await modulePromise;
+    if(token!==generation || !$("demo").open)return;
+    const hosts=document.createDocumentFragment();
+    const buttons=Array.from({length:100},(_,i)=>{
+      const tile=document.createElement("button");
+      tile.type="button";
+      tile.setAttribute("aria-label","Jump Pip "+(i+1));
+      hosts.append(tile);
+      return tile;
+    });
+    $("flock").append(hosts);
+    const renderer=$("mode").value,poses=$("poses").value;
+    buttons.forEach((tile,i)=>{
+      const p=mount(tile,{renderer,autoplay:false});
+      players.push(p);
+      p.advance(poses==="unique"?i*.04:poses==="interleaved"?(i%10)*.125:0);
+      tile.onclick=()=>{if(!paused)p.fire("Jump")};
+    });
+    playState();
+    $("liveStatus").textContent="100 players loaded. All artwork runs locally.";
+  }catch(error){
+    release();
+    $("liveStatus").textContent="Unable to open the local player. "+error.message;
+  }
+}
+$("demo").ontoggle=mountDemo;
+$("mode").onchange=$("poses").onchange=mountDemo;
+$("pause").onclick=()=>{paused=!paused;playState()};
+document.addEventListener("visibilitychange",playState);
+window.addEventListener("pagehide",()=>{generation++;release()});
+window.addEventListener("pageshow",e=>{if(e.persisted)mountDemo()});
+</script>
+</body></html>

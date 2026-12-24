@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hive vs Rive · Web playback benchmark</title>
+<style>
+:root { color-scheme:light; --ink:#211f34; --muted:#646276; --rule:#e2dfe9; --violet:#6850c8; --mint:#178272; --gold:#c36c22 }
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:#f5f4f8; font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums }
+main { max-width:1030px; padding:0 24px 55px; margin:auto }
+header,.top,.controls,.brand { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+header,.top { justify-content:space-between }
+header { min-height:68px; padding:12px 0; color:var(--muted); font-size:13px }
+.brand { gap:8px }
+.brand strong { color:var(--ink); font-size:19px; margin-right:6px; letter-spacing:-.04em }
+svg { width:24px; height:24px }
+article, section { border-radius:18px; overflow:hidden }
+article { background:#252039; display:grid; grid-template-columns:1.07fr 1fr; color:white; align-items:center }
+article div { padding:30px 34px }
+article img { width:100%; height:100%; object-fit:cover }
+.eyebrow { color:#d4c0ff; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.14em }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(38px,5vw,54px); line-height:1.1; letter-spacing:-.055em; margin:10px 0 }
+h2 { font-size:23px; letter-spacing:-.035em; line-height:1.25 }
+h3 { font-size:17px; letter-spacing:-.02em }
+article p { color:#dbd7e8; max-width:44ch }
+section { margin-top:18px; border:1px solid var(--rule); background:white; padding:24px 27px }
+p { margin-top:8px; color:var(--muted) }
+label,select,button { font:inherit; color:inherit; font-size:13px }
+select { border:1px solid #c9c5d5; background:white; padding:7px 8px; border-radius:8px }
+.controls { gap:10px }
+.toggle { display:flex; gap:2px; border-radius:9px; background:#f0eef6; padding:3px }
+button,select,summary { cursor:pointer }
+button { border:0; background:none; font-weight:550; padding:7px 12px; border-radius:7px; color:#57536b }
+button[aria-pressed=true] { color:white; background:var(--violet) }
+:focus-visible { outline:3px solid #9477ff; outline-offset:2px }
+#bars { margin:23px 0 18px; display:grid; gap:14px }
+.bar { display:grid; grid-template-columns:137px 1fr 101px; align-items:center; column-gap:15px; font-size:14px }
+.bar strong { text-align:right }
+.track { border-radius:6px; background:#f1eff6; height:16px; overflow:hidden }
+.track span { display:block; height:100%; background:var(--color); border-radius:inherit }
+#takeaway { font-size:15px; font-weight:600; color:var(--ink) }
+.note,.unit { color:var(--muted); font-size:13px }
+.unit { margin-top:4px }
+.scroll { overflow:auto }
+table { width:100%; border-spacing:0; font-size:14px; text-align:right; white-space:nowrap; margin:13px 0 7px }
+th,td { padding:12px 9px; border-bottom:1px solid var(--rule) }
+thead th { font-weight:500; font-size:12px; color:var(--muted) }
+th:first-child { padding-left:0; text-align:left }
+td:last-child,th:last-child { padding-right:0 }
+tbody tr:last-child>* { border:0 }
+i { background:var(--color); display:inline-block; height:9px; width:9px; border-radius:50%; margin-right:8px }
+details { border-top:1px solid var(--rule); margin-top:16px; padding-top:14px; font-size:13px }
+summary { font-weight:600; color:var(--violet) }
+.split { display:grid; grid-template-columns:1fr 1fr; gap:18px }
+.stat { font-weight:700; letter-spacing:-.04em; color:var(--ink); font-size:30px }
+.split p:not(.stat) { font-size:14px }
+footer { color:var(--muted); font-size:13px; margin:20px 3px }
+a { color:var(--violet) }
+@media(max-width:720px) {
+  main { padding:0 13px 30px } header { gap:1px 12px } article,.split { display:block }
+  article div,section { padding:20px } article img { display:block; aspect-ratio:16/9 }
+  .bar { grid-template-columns:1fr auto; row-gap:4px }
+  .track { grid-column:1/-1; grid-row:2; height:12px }
+  .controls { gap:8px } th,td { padding:10px 8px } #bars { margin:15px 0 }
+}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">
+<svg viewBox="0 0 28 26" aria-hidden="true"><g transform="rotate(25 14 13)" fill="#6850c8"><rect x="2" y="5" width="6" height="16" rx="3"/><rect x="11" y="1" width="6" height="24" rx="3" fill="#9781ef"/><rect x="20" y="5" width="6" height="16" rx="3"/></g></svg>
+<strong>Hive</strong> Web playback benchmark</div><span id="platform"></span></header>
+<article>
+<div><span class="eyebrow">Midnight Sprint &nbsp; / &nbsp; 960 × 540</span>
+<h1>Hive vs Rive</h1>
+<p>One 6.4-second chase, three browser players. Compare download size, startup, playback and memory on the same Mac.</p></div>
+<img src="data:image/png;base64,{{poster}}" alt="A zombie chasing a runner under a full moon">
+</article>
+<section>
+<div class="top"><h2>Web download</h2>
+<div class="controls">
+<select id="asset" aria-label="Choose animation for download comparison">
+<option value="Chase">Midnight Sprint</option><option value="Pip">Pip</option><option value="Both">Both scenes</option>
+</select>
+<div class="toggle" role="group" aria-label="Rive runtime cache">
+<button id="cold" aria-pressed="true">First visit</button>
+<button id="warm" aria-pressed="false">Runtime cached</button>
+</div>
+</div></div>
+<div id="bars"></div>
+<p id="takeaway" aria-live="polite"></p>
+<p class="note" id="explain"></p>
+</section>
+<section>
+<div class="top"><h2>Midnight Sprint playback</h2><span id="testInfo" class="unit"></span></div>
+<div class="scroll" tabindex="0" aria-label="Playback medians">
+<table>
+<thead><tr><th>Browser player</th><th>First update</th><th>Updates/s</th><th>CPU time/s</th><th>Renderer RSS increase</th></tr></thead>
+<tbody id="playback"></tbody>
+</table></div>
+<p class="note">Startup runs from the first local file request to the first observed playback advance. Updates count changes in the animation clock. The source is 30 fps. CPU includes Chrome’s processes and excludes time spent executing on the GPU. Renderer RSS estimates extra resident memory and excludes the GPU process.</p>
+<details><summary>Trial ranges and test conditions</summary>
+<div class="scroll" tabindex="0" aria-label="Minimum to maximum across trials">
+<table><thead><tr><th>Min to max</th><th>First update (ms)</th><th>CPU (ms/s)</th><th>RSS increase (MiB)</th><th>Gaps over 25 ms, total</th></tr></thead>
+<tbody id="ranges"></tbody></table></div>
+<p id="methods"></p></details>
+</section>
+<div class="split">
+<section><h3>Visual fidelity</h3><p class="stat" id="fidelity"></p><p id="fidelityText"></p></section>
+<section><h3>Editor coverage</h3><p class="stat" id="coverage"></p><p id="coverageText"></p></section>
+</div>
+<footer>Hive generated both .riv files. A separate export from Rive’s editor could differ. The measurements apply to these scenes and versions. See <a href="https://rive.app/docs/runtimes/web/web-js">Rive’s web runtime guide</a> for package choices.</footer>
+</main>
+<script type="application/json" id="measured">{{results}}</script>
+<script>
+const data = JSON.parse(document.getElementById("measured").textContent)
+const {environment:env, files, medians, results, coverage, fidelity} = data
+const el = id => document.getElementById(id)
+const players = [
+  ["hive", "Hive SVG", "var(--violet)"],
+  ["canvas-lite", "Rive Canvas Lite", "var(--mint)"],
+  ["webgl2", "Rive WebGL2", "var(--gold)"]
+]
+el("platform").textContent = env.chip + " · " + env.ramGiB + " GiB · Chrome " + env.chrome.split(".")[0]
+let cached = false
+function plot() {
+  const choice = el("asset").value
+  const scenes = choice === "Both" ? ["Chase", "Pip"] : [choice]
+  const sum = suffix => scenes.reduce((n,s) => n + files[s + suffix].gzip, 0)
+  const sizes = players.map(([key]) => {
+    if (key === "hive") return sum(".js")
+    return sum(".riv") + (cached ? 0 : files[key + ".js"].gzip + files[key + ".wasm"].gzip)
+  })
+  const maximum = Math.max(...sizes)
+  el("bars").replaceChildren()
+  players.forEach(([,label,color],i) => {
+    const row = document.createElement("div")
+    row.className = "bar"
+    row.style.setProperty("--color", color)
+    row.title = sizes[i].toLocaleString("en-US") + " bytes"
+    const name = document.createElement("span")
+    name.textContent = label
+    const track = document.createElement("div")
+    track.className = "track"
+    const bar = document.createElement("span")
+    bar.style.width = 100 * sizes[i] / maximum + "%"
+    track.append(bar)
+    const size = document.createElement("strong")
+    size.textContent = (sizes[i] / 1000).toLocaleString("en-US", {minimumFractionDigits:1,maximumFractionDigits:1}) + " kB"
+    row.append(name,track,size)
+    el("bars").append(row)
+  })
+  const winner = sizes[0] < sizes[1] ? "Hive" : "Rive"
+  const loser = winner === "Rive" ? "Hive" : cached ? "Rive" : "Rive Canvas Lite"
+  const pct = 100 * (1 - Math.min(sizes[0],sizes[1]) / Math.max(sizes[0],sizes[1]))
+  el("takeaway").textContent = winner + " transfers " + pct.toFixed(1) + "% fewer bytes than " + loser + " in this scenario."
+  el("explain").textContent = "Each file uses gzip. Hive includes a player in every JS module. " +
+    (cached ? "With Rive’s player already cached, only new .riv files count." : "Rive downloads one shared JS and WebAssembly player plus the .riv files.")
+  el("cold").setAttribute("aria-pressed", String(!cached))
+  el("warm").setAttribute("aria-pressed", String(cached))
+}
+el("warm").onclick = () => { cached = true; plot() }
+el("cold").onclick = () => { cached = false; plot() }
+el("asset").onchange = plot
+plot()
+function addRow(id,label,color,values) {
+  const row = el(id).insertRow()
+  const name = document.createElement("th")
+  name.scope = "row"
+  const dot = document.createElement("i")
+  dot.style.setProperty("--color", color)
+  name.append(dot,label)
+  row.append(name)
+  for (const v of values) row.insertCell().textContent = v
+}
+const trials = results.length / players.length
+el("testInfo").textContent = "Medians · " + trials + " fresh launches per player"
+for (const [key,label,color] of players) {
+  const m = medians[key]
+  const rows = results.filter(r => r.engine === key)
+  function range(prop) {
+    const series = rows.map(v => v[prop])
+    return Math.min(...series).toFixed(1) + "–" + Math.max(...series).toFixed(1)
+  }
+  addRow("playback", label, color, [m.firstUpdateMs.toFixed(1) + " ms", m.hz.toFixed(1),
+    m.cpuMsPerSec.toFixed(0) + " ms", m.rendererDeltaMiB.toFixed(1) + " MiB"])
+  addRow("ranges", label, color, [range("firstUpdateMs"), range("cpuMsPerSec"), range("rendererDeltaMiB"),
+    rows.reduce((a,r) => a + r.gapsOver25Ms,0)])
+}
+el("methods").textContent = "Chrome " + env.chrome + " on macOS " + env.macOS + ", headless with hardware acceleration. Rive " +
+  env.versions.webgl2 + ". Each player ran in every test order. After 800 ms of warm-up each trial measured one full loop. Clock updates do not measure frames presented on a physical display."
+el("fidelity").textContent = (100 - fidelity.percentPixelsAnyChannelDiffAbove10).toFixed(2) + "% within tolerance"
+el("fidelityText").textContent = "Across 192 frames, each matching pixel differs by at most 10 out of 255 in every RGB channel. Native Hive against its .riv export in Rive Canvas Advanced. Mean channel error was " + fidelity.meanAbsoluteChannelError.toFixed(2) + "."
+const count = Object.values(coverage).reduce((n,v) => n + v,0)
+el("coverage").textContent = coverage.Working + " of " + count + " working"
+el("coverageText").textContent = "Hive’s internal inventory marks " + coverage.Partial + " more workflows partial and " + coverage.Planned + " planned. All six priority areas are partial. The workflows differ in scope, so these counts cannot give a feature parity percentage."
+</script>
+</body>
+</html>

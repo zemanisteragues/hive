@@ -1,0 +1,186 @@
+<!doctype html><html lang="en">
+<!-- Rive Canvas Lite and Rive WebGL2, including the Rive runtime
+MIT License
+
+Copyright (c) 2020 Rive
+Copyright (c) 2020-2021 Rive
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<title>Hive • Phone playback lab</title>
+<style>
+*{box-sizing:border-box}body{background:#171529;color:#fffbff;font:16px/1.5 system-ui,sans-serif;margin:auto;max-width:760px}
+header,main{padding:17px 18px}h1{font-size:27px;letter-spacing:-1px;margin:0}small{color:#c3afd9;display:block;font-size:13px}p{color:#cbc9e0;margin:5px 0 10px;font-size:14px}
+#screen{aspect-ratio:16/9;overflow:hidden;width:100%;background:#302749;display:grid;place-items:center}
+iframe,img{width:100%;height:100%;border:none;display:block}#controls{display:flex;gap:9px;flex-wrap:wrap}
+select,button{width:100%;padding:12px 10px;background:#393452;color:white;border:none;border-radius:9px;font:inherit;cursor:pointer}
+select{flex:1 1 130px;font-size:14px}button{background:#c8abff;color:#201334;font-weight:650}button:disabled{opacity:0.6}
+output{display:block;margin:15px auto 10px;font-size:18px;font-weight:600}details{margin:10px auto}summary{cursor:pointer}
+ol{padding-left:22px;font-size:14px;color:#cbc9e0}li{margin:8px 0}#history li{font-variant-numeric:tabular-nums}a{color:#e8d6ff}
+</style>
+<header><small>HIVE • DEVICE TEST</small><h1>Midnight Sprint</h1><p>One chase. Three browser players. Run each test on the same phone, unplugged.</p></header>
+<div id="screen"><img alt="The runner glances back at the zombie" src="data:image/png;base64,{{poster}}"></div>
+<main>
+<div id="controls"><select aria-label="Choose player" id="engine">
+<option value="hive">Hive SVG</option><option value="canvas-lite">Rive Canvas Lite</option>
+<option value="webgl2">Rive WebGL2</option><option value="idle">Still image</option></select>
+<select id="duration" aria-label="Duration"><option value="6400">One loop</option><option value="120000">2 minutes</option><option value="900000">15 minutes</option><option value="1800000">30 minutes</option></select>
+<button id="go">Run test</button></div>
+<output id="status" aria-live="polite">Ready</output>
+<p id="battery">Battery readings depend on browser support. Record the charge manually if unavailable.</p>
+<details><summary>How to compare battery use</summary>
+<ol><li>Disable automatic brightness, screen lock and low power mode for the test. Keep brightness, refresh rate, orientation and network conditions identical throughout.</li>
+<li>Unplug, allow the phone to cool and begin each trial at a similar charge. Choose 30 minutes. Keep this page in front. Write down the battery percentage before and after each trial.</li>
+<li>Run all three players and the still image baseline. Repeat in reverse order. Restore your normal settings afterwards.</li>
+<li>Compare percentage points lost in the same time. Subtract the still image loss to estimate extra drain. If changes are too small for the battery gauge, report the result as inconclusive.</li></ol>
+<p>Clock updates measure animation progress. The artwork is authored at 30 fps. Browser scheduling, phone temperature and the display can affect results.</p></details>
+<ol id="history"></ol><a id="save" hidden download="hive-device.json">Save measurements</a></main>
+<script type="application/json" id="payload">{{payload}}</script>
+<script>
+const byId = id => document.getElementById(id);
+const screenArea = byId("screen"), poster = screenArea.firstElementChild;
+const payload = JSON.parse(byId("payload").textContent);
+const button = byId("go"), selector = byId("engine"), lengthSelect = byId("duration");
+const historyRows = [];
+let current, wake, timeout, progress, battery, frame;
+window.mobileResults = historyRows;
+const level = b => b && !b.charging ? Math.round(b.level * 100) : null;
+function finish(result) {
+    if (!current) return;
+    clearTimeout(timeout);
+    clearInterval(progress);
+    wake?.release().catch(()=>{});
+    wake = null;
+    const row = {...current, ...result, finalPercent:level(battery)};
+    current = null;
+    frame?.remove();
+    frame = null;
+    screenArea.replaceChildren(poster);
+    button.textContent = "Run test";
+    selector.disabled = lengthSelect.disabled = false;
+    const label = selector.selectedOptions[0].textContent;
+    const summary = row.error || (row.engine === "idle" ? "Still image complete" :
+        row.hz.toFixed(1) + " updates/s · " + row.gapsOver25Ms + " gaps over 25 ms");
+    byId("status").textContent = summary;
+    const percent = row.initialPercent !== null && row.finalPercent !== null ?
+        " · charge " + row.initialPercent + "% to " + row.finalPercent + "%" : " · battery unavailable";
+    const li = document.createElement("li");
+    li.textContent = label + " · " + lengthSelect.selectedOptions[0].textContent + " · " + summary + percent;
+    byId("history").prepend(li);
+    historyRows.push(row);
+    const download = byId("save");
+    download.href = "data:application/json;charset=utf-8," + encodeURIComponent(JSON.stringify(historyRows,null,2));
+    download.hidden = false;
+}
+function observeStart() {
+    clearTimeout(timeout);
+    const start = performance.now();
+    timeout = setTimeout(()=>finish({error:"Playback timed out"}),current.duration + 15000);
+    progress = setInterval(()=>{
+        const left = Math.max(0,Math.ceil((current.duration + start - performance.now()) / 1000));
+        byId("status").textContent = "Running · " + left + " s left";
+        if (current.engine === "idle" && left===0) finish({elapsedMs:performance.now()-start});
+    },1000);
+    byId("status").textContent = "Running";
+}
+function playback(engine, duration, encoded, riv) {
+    const send = record => parent.postMessage(record, "*");
+    const error = e => send({error:String(e?.message || e?.reason || e)});
+    window.onerror = error;
+    window.onunhandledrejection = error;
+    const next = () => new Promise(requestAnimationFrame);
+    async function animate() {
+        const script = document.createElement("script");
+        const decode = data => Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+        script.textContent = new TextDecoder().decode(decode(encoded.js));
+        document.body.append(script);
+        const stage = document.getElementById("stage");
+        let player, clock;
+        if(engine==="hive") {
+            player=mount(stage);
+            clock=()=>player.time;
+        } else {
+            const canvas=document.createElement("canvas");
+            canvas.style.cssText="display:block;width:100%;height:100%";
+            canvas.width=Math.round(innerWidth*devicePixelRatio);
+            canvas.height=Math.round(innerHeight*devicePixelRatio);
+            stage.append(canvas);
+            let counter=0;
+            clock=()=>counter;
+            rive.RuntimeLoader.setWasmBinary(decode(encoded.wasm).buffer);
+            await new Promise((resolve,reject)=>{
+                player=new rive.Rive({buffer:decode(riv).buffer,canvas,animations:"The chase",autoplay:true,
+                    onAdvance:e=>{if(e.data>0)counter++},onLoad:resolve,onLoadError:e=>reject(Error(e.data))});
+            });
+        }
+        while(!clock()) await next();
+        await new Promise(r=>setTimeout(r,800));
+        send({started:true});
+        const first=await next();
+        let now=first, last=first, previous=clock();
+        const gaps=[];
+        do {
+            now=await next();
+            const current=clock();
+            if(previous!==current){gaps.push(now-last); last=now; previous=current}
+        }while(now-first<duration);
+        player.pause();
+        if(gaps.length<2) throw Error("Playback stalled");
+        gaps.sort((a,b)=>a-b);
+        send({elapsedMs:now-first,updates:gaps.length,hz:1000*gaps.length/(now-first),
+            width:innerWidth,height:innerHeight,scale:devicePixelRatio,
+            p95GapMs:gaps[Math.ceil(.95*gaps.length)-1],gapsOver25Ms:gaps.filter(g=>g>25).length});
+    }
+    animate().catch(error);
+}
+addEventListener("message", e=>{
+    if (!frame || e.source!==frame.contentWindow || !current) return;
+    if(e.data.started) observeStart();
+    else if(e.data.error || e.data.elapsedMs) finish(e.data);
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden) finish({error:"Page hidden. Test stopped."})});
+addEventListener("resize",()=>{if(current && current.viewportWidth!==innerWidth)finish({error:"Width changed. Repeat test."})});
+button.onclick=async()=>{
+    if(current){finish({error:"Stopped"});return}
+    const engine=selector.value, duration=Number(lengthSelect.value);
+    current={engine,duration,viewportWidth:innerWidth,viewportHeight:innerHeight,started:new Date().toISOString(),initialPercent:null};
+    const active=current;
+    button.textContent="Stop";
+    selector.disabled=lengthSelect.disabled=true;
+    byId("status").textContent="Loading";
+    timeout=setTimeout(()=>finish({error:"Could not initialize browser player."}),20000);
+    try {battery=await navigator.getBattery?.()}catch{}
+    if(active!==current)return;
+    current.initialPercent=level(battery);
+    byId("battery").textContent = current.initialPercent===null ?
+        "Charge unavailable or plugged in. Manual reading needed." : "Starting charge " + current.initialPercent + "%";
+    try {const lock=await navigator.wakeLock?.request("screen"); if(active!==current){lock?.release();return} wake=lock}catch{}
+    if(active!==current)return;
+    if(engine==="idle"){observeStart();return}
+    frame=document.createElement("iframe");
+    frame.title="Midnight Sprint";
+    const args = [engine,duration,payload[engine],engine==="hive"?"":payload.riv];
+    frame.srcdoc='<!doctype html><body style="margin:0;overflow:hidden"><div id="stage" style="width:100vw;height:100vh"></div><script>('
+        + playback.toString() + ')(...' + JSON.stringify(args) + ')<\/script>';
+    screenArea.replaceChildren(frame);
+};
+</script></html>

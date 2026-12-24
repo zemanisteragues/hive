@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hive · Performance measurements</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f3f6;--muted:#afaebe;--line:#363641;--mint:#88ebce;--violet:#b3a2fb;--amber:#ffce85}
+*{box-sizing:border-box}body{margin:0;background:#12131a;color:var(--ink);font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1060px;padding:36px 30px 64px;margin:auto}header,.row,.key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:18px}header span,.tag{color:var(--mint);font-size:12px;font-weight:750;letter-spacing:2px;text-transform:uppercase}
+a{color:var(--mint);text-underline-offset:4px}header a{font-size:14px}h1,h2,h3,p{margin:0}h1{font-size:clamp(33px,5.5vw,60px);line-height:1.04;letter-spacing:-.055em;margin:32px 0 14px}h2{font-size:25px;letter-spacing:-.035em}h3{font-size:18px;letter-spacing:-.02em}p{color:var(--muted);max-width:84ch;margin:9px 0 16px}strong{color:var(--ink)}
+.metrics,.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:24px 0}.charts{grid-template-columns:1fr 1fr;gap:28px}.card,article{border-radius:16px;background:#1d1e28;border:1px solid var(--line);padding:22px}.card b{display:block;color:var(--mint);font-size:36px;letter-spacing:-.045em;margin:4px 0 2px}.card small,small,.muted{color:var(--muted);font-size:14px}article{margin-bottom:24px}
+select{font:inherit;color:var(--ink);border:1px solid #555565;padding:8px 14px;border-radius:9px;background:#262632;max-width:100%}select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+.bar{margin:10px 0;display:grid;grid-template-columns:122px 1fr 60px;gap:8px;align-items:center;font-size:14px}.bar b{text-align:right}.rail{border-radius:5px;height:16px;background:#101117;overflow:hidden}.rail i{display:block;height:100%;border-radius:5px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:right;border-bottom:1px solid var(--line);padding:11px 6px}th{font-weight:500;color:var(--muted);font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:0}tr.current td:first-child{color:var(--mint);font-weight:700}.key{justify-content:flex-start;color:var(--muted);font-size:14px}.key i{display:inline-block;height:10px;width:10px;border-radius:50%;margin-right:6px}
+details{margin-top:12px;padding:10px 0}summary{cursor:pointer;font-weight:650}.fine,.fine p{font-size:14px;color:var(--muted)}.positive{color:var(--mint)}.negative{color:var(--amber)}.facts p{margin-bottom:7px}.scroll{overflow-x:auto}#takeaway{color:var(--ink);margin-bottom:12px}#nativeTable{margin-top:10px}
+@media(max-width:850px){.charts{grid-template-columns:1fr}.metrics{gap:8px}.card,article{padding:16px}.card b{font-size:30px}}
+@media(max-width:620px){main{padding:22px 13px 44px}.metrics{grid-template-columns:1fr}.card{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:6px}.card b{grid-row:1/3;grid-column:2;font-size:26px}header span{font-size:10px}.card small{font-size:12px}.card h3{font-size:16px}td,th{font-size:12px;padding:9px 4px}h2{font-size:22px}.bar{font-size:12px;grid-template-columns:105px 1fr 51px}.row select{width:100%}}
+</style></head>
+<body><main>
+<header><span>Hive / Performance lab</span><a href="Performance.json">Raw measurements ↗</a></header>
+<h1>Hive before and after</h1>
+<p>Compare two builds on the same Mac. The native test measures vector rendering. The browser trials measure whole games and animated character grids.</p>
+<section id="metrics" class="metrics"></section>
+<article>
+<div class="row"><h2>Web playback</h2>
+<select id="scenario" aria-label="Playback scenario">
+<option value="patrol">Pip Patrol · 9 characters</option>
+<option value="interleaved">100 characters · mixed poses</option>
+<option value="large">100 characters · in sync</option>
+</select></div>
+<p id="description"></p>
+<div id="changing" aria-live="polite">
+<div class="charts"><div id="cpu"></div><div id="rss"></div></div>
+<p id="takeaway"></p>
+<div class="scroll"><table><thead><tr><th>Player</th><th>Clock rate</th><th>95th percentile gap</th><th>CPU range · ms/s</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="fine" id="details"></p></div>
+<details><summary>Read individual trials</summary><div class="scroll"><table><thead><tr><th>Player</th><th>Trial</th><th>CPU · ms/s</th><th>Memory · MiB</th><th>Clock · Hz</th></tr></thead><tbody id="trials"></tbody></table></div></details>
+</article>
+<article>
+<div class="tag">Swift + Core Graphics</div>
+<h2>Native mesh rendering</h2>
+<p>Each flag has 16 animated bones and 81 vertices. Reusing each bone’s world transform and the outline’s mesh intersections reduces work on every frame. Pixel digests matched at every tested size.</p>
+<div class="scroll"><table id="nativeTable"><thead><tr><th>Flags</th><th>Before · ms</th><th>After · ms</th><th>After p95 · ms</th><th>Speedup</th></tr></thead><tbody id="native"></tbody></table></div>
+<p class="fine">Median of four runs per build, with the order reversed every round. Each run used 12 warm-up frames and 180 timed frames. Offscreen 960 × 600 bitmap. No editor, display or Rive runtime in this test. <a href="NativePerformance.json">Native data</a></p>
+</article>
+<article class="facts">
+<div class="tag">Graveyard Dash</div>
+<h2>Full runner playback</h2>
+<p id="game"></p>
+<div class="scroll"><table><thead><tr><th>One complete run</th><th>Before</th><th>After</th></tr></thead><tbody id="live"></tbody></table></div>
+<p class="fine">The same automated keyboard driver controlled both versions. Each ran once in real time. These readings show what happened in two sessions and cannot establish a reliable CPU or memory trend.</p>
+<h3>Matched sections of all three stages</h3>
+<p id="matched"></p>
+<details><summary>Compare all six pairs</summary><div class="scroll"><table><thead><tr><th>Stage</th><th>Trial</th><th>Before · CPU ms/s</th><th>After · CPU ms/s</th></tr></thead><tbody id="pairs"></tbody></table></div></details>
+</article>
+<article>
+<h2>Web module sizes</h2>
+<p>Each ES module includes its artwork and player. Actual network transfer depends on the server’s compression settings.</p>
+<div class="scroll"><table><thead><tr><th>Module</th><th>Before · bytes</th><th>After · bytes</th><th>Gzip before</th><th>Gzip after</th></tr></thead><tbody id="files"></tbody></table></div>
+<p id="visual" class="fine"></p>
+</article>
+<section class="fine">
+<h3>Conditions and limits</h3>
+<p id="machine"></p>
+<p>Web trials used fresh Chrome processes except for matched runner sections, which used fresh pages in one browser. CPU time sums all test browser processes and can exceed 1,000 ms/s on a multicore machine. Extra memory is the change in resident renderer memory from a blank tab. This excludes GPU process memory. Clock updates and screenshots cannot measure physical display frames or battery life.</p>
+<p>Three trials per player give an initial comparison. Background load and system caches affect results. Hive authored Pip and exported the .riv used by the official Rive runtimes. The grid tests here compare two builds of Hive.</p>
+</section>
+</main>
+<script>
+const report=__DATA__;
+const $=id=>document.getElementById(id);
+const num=(v,d=1)=>v.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const percent=(a,b)=>num(100*Math.abs(b-a)/a)+"%";
+const changeLabel=(before,after)=>before===after?"Unchanged":(after<before?"−":"+")+percent(before,after);
+const names={baseline:"Earlier Hive",hive:"Current Hive","canvas-lite":"Rive Canvas Lite",webgl2:"Rive WebGL2"};
+const colors={baseline:"#9999ac",hive:"#88ebce","canvas-lite":"#ffce85",webgl2:"#b3a2fb"};
+const runner=report.runner, files=report.files, big=report.native.at(-1), render=runner.render;
+const cards=[
+  ["100 native flags",num(big.speedup,2)+"×","Median frame time of "+num(big.after.medianMs,3)+" ms"],
+  ["Runner export",changeLabel(render.before.bytes,render.after.bytes),"Change in raw JS size"],
+  ["SVG updates",changeLabel(render.before.writes,render.after.writes),"Change in attribute writes"]
+];
+$("metrics").innerHTML=cards.map(([k,v,s])=>'<div class="card"><h3>'+k+'</h3><b>'+v+'</b><small>'+s+'</small></div>').join("");
+function row(cells,cls=""){return '<tr class="'+cls+'">'+cells.map(t=>"<td>"+t+"</td>").join("")+"</tr>"}
+function show(){
+  const test=$("scenario").value,game=test==="patrol";
+  const {medians:m,runs}=report.tests[test];
+  const list=Object.keys(m);
+  $("description").textContent=game?
+    "The same 12 badge matches produced 2,400 points and 12 verified jumps per round. Load time is excluded.":test==="large"?
+    "All 100 characters play the same greeting at the same time. A pair of screenshots verifies movement in every tile.":
+    "Ten animation phases repeat across the rows. Neighbors show different poses. Each character has its own clock and input state.";
+  function bars(field,label){
+    const max=Math.max(...list.map(k=>m[k][field]));
+    $(field).innerHTML="<h3>"+label+"</h3>"+list.map(k=>'<div class="bar"><span>'+names[k]+'</span><div class="rail"><i style="width:'+100*m[k][field]/max+'%;background:'+colors[k]+'"></i></div><b>'+num(m[k][field])+'</b></div>').join("");
+  }
+  bars("cpu","Browser CPU · ms/s");
+  bars("rss","Extra renderer memory · MiB");
+  const change=(field)=>percent(m.baseline[field],m.hive[field])+(m.hive[field]<m.baseline[field]?" lower":" higher");
+  $("takeaway").textContent="Compared with earlier Hive, median CPU time was "+change("cpu")+" and extra renderer memory was "+change("rss")+".";
+  $("rows").innerHTML=list.map(k=>{
+    const values=runs.filter(r=>r.engine===k).map(r=>r.cpuMsPerSec);
+    return row([names[k],num(m[k].hz)+" Hz",num(m[k].p95)+" ms",num(Math.min(...values),0)+"–"+num(Math.max(...values),0)],k==="hive"?"current":"");
+  }).join("");
+  $("trials").innerHTML=runs.map(r=>row([names[r.engine],r.round,num(r.cpuMsPerSec),num(r.rssDelta),num(game?r.slowestClock:r.medianHz)],r.engine==="hive"?"current":"")).join("");
+  $("details").textContent="Bars show medians. Lower is better for both. "+(game?"Clock rate tracks the slowest character. Gaps track browser callbacks.":"Clock rate is the median across 100 players. Gaps track individual clock changes.");
+}
+$("scenario").onchange=show;show();
+$("native").innerHTML=report.native.map(n=>row([n.meshes,num(n.before.medianMs,3),num(n.after.medianMs,3),num(n.after.p95Ms,3),num(n.speedup,2)+"×"])).join("");
+$("game").textContent="Both builds finished with 36 stars, three lives and 9,150 points. The player produced identical screenshots at "+render.matchedFrames+" checkpoints. In a separate "+render.steps+"-step sequence it issued "+num(render.before.writes,0)+" SVG attribute writes before and "+num(render.after.writes,0)+" after.";
+$("live").innerHTML=[["seconds","Elapsed time · s"],["clockHz","Clock rate · Hz"],["cpuMsPerSec","Browser CPU · ms/s"],["rendererRSSMiB","Total renderer memory · MiB"],["over25ms","Gaps above 25 ms"]].map(([k,label])=>row([label,...["before","after"].map(t=>num(runner[t][k],k==="over25ms"?0:2))])).join("");
+$("files").innerHTML=Object.entries(files).map(([k,f])=>row([k,num(f.before.bytes,0),num(f.after.bytes,0),num(f.before.gzip,0),num(f.after.gzip,0)])).join("");
+const pairs=runner.pairs;
+$("matched").textContent="Median browser CPU time was "+num(pairs.medians.before)+" ms/s before and "+num(pairs.medians.after)+" ms/s after. Each pair ran the same 300 steps after 45 warm-up steps. Builds alternated order, and all six pairs reached identical game states.";
+$("pairs").innerHTML=pairs.rows.filter(r=>r.variant==="before").map(r=>{
+  const other=pairs.rows.find(t=>t.variant==="after" && t.level===r.level && t.round===r.round);
+  return row([r.level+1,r.round,num(r.cpuMsPerSec),num(other.cpuMsPerSec)]);
+}).join("");
+const samples=report.playback.samples;
+$("visual").textContent="Playback checks compared "+samples.length+" pose pairs, including "+samples.filter(s=>s.referenceMotion!==undefined).length+" motion checks. The largest mean RGB difference was "+num(Math.max(...samples.map(s=>s.mean)),4)+" on a 0–255 scale.";
+const env=report.tests.patrol.environment;
+$("machine").textContent=env.chip+" · "+env.ramGiB+" GiB RAM · macOS "+env.macOS+" · Chrome "+env.chrome+" · Rive "+env.versions.webgl2;
+</script></body></html>

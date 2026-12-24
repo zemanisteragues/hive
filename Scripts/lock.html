@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lock in · Hive input test</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111224;color:#f5f3ff;font:16px/1.55 system-ui,sans-serif}
+main{max-width:768px;margin:5vh auto;padding:0 22px}header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-weight:500;color:#baa7fa;border-bottom:1px solid #ffffff22;padding-bottom:12px}
+h1{font-size:40px;letter-spacing:-.04em;margin:24px 0 0}p{margin:0 0 24px;color:#c8c5dd}
+#board{aspect-ratio:720/330;margin-bottom:20px}
+button{font:inherit;font-weight:650;background:#baa7fa;color:#17162a;padding:12px 26px;border:0;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.65}
+</style>
+<main>
+<header><span>Hive &nbsp; / &nbsp; Live input test</span><span>4 data inputs</span></header>
+<h1>Lock in</h1>
+<p>Press Space or tap the button when the needle reaches the green zone. Land ten hits to fill the score bar.</p>
+<div id="board"></div>
+<footer><output aria-live="polite">0 hits · 0 tries</output><button>Lock in</button></footer>
+</main>
+<script type="module">
+import mount from "data:text/javascript;base64,{{module}}"
+const button=document.querySelector("button")
+const output=document.querySelector("output")
+const hud=window.hud=mount(document.querySelector("#board"),{autoplay:false})
+let hits=0, tries=0, next=0, speed=0
+function fire(){
+  if(button.disabled) return
+  if(hits===10) {
+    hits=0
+    tries=0
+    hud.set("Score",0)
+    output.value="0 hits · 0 tries"
+    button.textContent="Lock in"
+    return
+  }
+  hud.fire("Lock")
+  hud.advance(0)
+  tries++
+  if(hud.state==="Hit") hits++
+  hud.set("Score",hits/10)
+  output.value=hud.state+" · "+hits+(hits===1?" hit":" hits")+" · "+tries+(tries===1?" try":" tries")
+  next=performance.now()+720
+  button.disabled=true
+}
+button.onclick=fire
+window.addEventListener("keydown",e=>{
+  if(e.code==="Space"){e.preventDefault();if(!e.repeat)fire()}
+})
+function tick(now){
+  if(now>=next) {
+    if(button.disabled) {
+      hud.fire("Reset")
+      button.disabled=false
+      if(hits===10) button.textContent="Play again"
+    }
+    const t=(now%3600)/3600
+    speed=50-50*Math.cos(t*2*Math.PI)
+    hud.set("Speed",speed)
+    hud.set("Time",1-t)
+    hud.set("Boost",Math.abs(Math.sin(t*2*Math.PI)))
+  }
+  hud.advance(1/60)
+  requestAnimationFrame(tick)
+}
+if(!location.search) requestAnimationFrame(tick)
+</script>
+</html>
