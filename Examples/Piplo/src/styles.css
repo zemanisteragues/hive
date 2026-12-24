@@ -532,3 +532,8 @@ th:last-child, td:last-child { text-align: right }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important }
 }
+
+.stage { contain: layout paint }
+.backend { display: block; text-transform: uppercase; font-size: 10px; color: var(--muted) }
+.tour-link { display: flex; gap: 10px; justify-content: center; align-items: center; color: var(--deep); padding: 16px }
+.tour-link:hover { text-decoration: underline }

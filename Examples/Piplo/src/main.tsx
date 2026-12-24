@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Activity, ArrowRight, Check, ChevronDown, Settings, X } from 'lucide-react'
 import pipMark from './art/pip.svg'
@@ -38,6 +38,8 @@ function CourseMenu({ language, change }: { language: Language, change: (id: Lan
 
 const nav = ['learn', 'practice', 'quests', 'league', 'profile'] as const
 const desktop = matchMedia('(min-width: 961px)')
+const tour = new URLSearchParams(location.search).has('tour')
+const Tour = lazy(() => import('./Tour').then(module => ({ default: module.Tour })))
 
 function App() {
   const [profile, update] = useState(loadProfile)
@@ -70,6 +72,10 @@ function App() {
       saved(false)
     }
   }, [profile])
+
+  if (tour) return <Suspense fallback={<p role="status">Opening Piplo…</p>}>
+    <Tour running={running} toggle={() => update({ ...profile, motion: !running })} />
+  </Suspense>
 
   return <div className="app">
     <aside className="sidebar">
@@ -114,6 +120,7 @@ function App() {
           </section>
           <Path profile={profile} players={players} running={running} start={start}
             guide={() => open('guide')} chest={() => open('reward')} />
+          <a className="tour-link" href="?tour">Explore Piplo’s animated tour <ArrowRight size={19} /></a>
         </div>
         {inspecting ? <aside className="panel card monitor" role="dialog" aria-labelledby="dialog-title">
           <button className="close" aria-label="Close" onClick={() => open(null)}><X size={22} strokeWidth={3} /></button>
