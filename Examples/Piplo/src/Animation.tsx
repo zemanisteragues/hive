@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Activity, Pause, Play } from 'lucide-react'
 import mountPip from './hive/Pip.js'
 import mountCafe from './hive/Cafe.js'
 import type { Player } from './hive/player'
 import sizes from './hive/assets.json'
+import { useCharacter } from './useCharacter'
 
 export type Players = RefObject<Partial<Record<'Pip' | 'Cafe', Player>>>
 const assets = { Pip: mountPip, Cafe: mountCafe }
@@ -29,30 +30,19 @@ export function useMotion(override: boolean | null) {
 export function Animation({ asset, players, running, message }: {
   asset: keyof typeof assets, players: Players, running: boolean, message: string
 }) {
-  const host = useRef<HTMLSpanElement>(null)
+  const register = useCallback((value?: Player) => {
+    if (value) players.current[asset] = value
+    else delete players.current[asset]
+  }, [asset, players])
+  const { host, player } = useCharacter(assets[asset], running, register)
   const timer = useRef<number | undefined>(undefined)
   const [bubble, setBubble] = useState('')
   const panda = asset === 'Pip'
 
-  useEffect(() => {
-    const player = assets[asset](host.current!, { renderer: 'svg', autoplay: false })
-    const registry = players.current
-    registry[asset] = player
-    return () => {
-      window.clearTimeout(timer.current)
-      player.destroy()
-      delete registry[asset]
-    }
-  }, [asset, players])
-
-  useEffect(() => {
-    const player = players.current[asset]
-    if (running) player?.play()
-    else player?.pause()
-  }, [running, asset, players])
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   function react() {
-    if (running) players.current[asset]?.fire(panda ? 'Jump' : 'Tap')
+    if (running) player.current?.fire(panda ? 'Jump' : 'Tap')
     setBubble(message)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => setBubble(''), panda ? 1600 : 1000)
@@ -73,6 +63,7 @@ export function Animation({ asset, players, running, message }: {
 function useStats(players: Players) {
   const [sample, setSample] = useState({ hz: '…', p95: '…' })
   const [clips, setClips] = useState({ Pip: '', Cafe: '' })
+  const [backends, setBackends] = useState({ Pip: '', Cafe: '' })
   useEffect(() => {
     let frame = 0, start = 0, previous = 0
     let lastPip = '', lastCafe = ''
@@ -80,10 +71,13 @@ function useStats(players: Players) {
     const reset = () => { previous = start = 0; deltas.length = 0 }
     function tick(now: number) {
       const { Pip, Cafe } = players.current
-      if (Pip && Cafe && (Pip.state !== lastPip || Cafe.state !== lastCafe)) {
-        lastPip = Pip.state
-        lastCafe = Cafe.state
-        setClips({ Pip: lastPip, Cafe: lastCafe })
+      const status = (p?: Player) => p && !p.paused ? p.state : 'Offscreen'
+      const pip = status(Pip), cafe = status(Cafe)
+      if (lastPip !== pip || lastCafe !== cafe) {
+        lastPip = pip
+        lastCafe = cafe
+        setClips({ Pip: pip, Cafe: cafe })
+        setBackends({ Pip: Pip?.renderer ?? '', Cafe: Cafe?.renderer ?? '' })
       }
       if (!start) start = now
       if (previous) deltas.push(now - previous)
@@ -106,7 +100,7 @@ function useStats(players: Players) {
       document.removeEventListener('visibilitychange', reset)
     }
   }, [players])
-  return { ...sample, ...clips }
+  return { ...sample, ...clips, backends }
 }
 
 export function HiveStats({ players, running, toggle }: { players: Players, running: boolean, toggle: () => void }) {
@@ -118,10 +112,10 @@ export function HiveStats({ players, running, toggle }: { players: Players, runn
       <div><strong>{sample.hz} Hz</strong>Browser callbacks</div>
       <div><strong>{sample.p95} ms</strong>95th percentile gap</div>
     </div>
-    <p>Browser callback timing over the last second. This clock keeps running when Hive is paused.</p>
-    <table><thead><tr><th>SVG player</th><th>Clip</th><th>.hivepack</th><th>JS</th></tr></thead>
+    <p>Browser timing over the last second. Hive targets 30 updates/s at rest and 60 during interactions. Offscreen characters pause.</p>
+    <table><thead><tr><th>Player</th><th>Clip</th><th>.hivepack</th><th>JS</th></tr></thead>
       <tbody>{(['Pip', 'Cafe'] as const).map(asset => <tr key={asset}>
-        <td>{asset}</td><td>{running ? sample[asset] || '…' : 'Paused'}</td>
+        <td>{asset}<small className="backend">{sample.backends[asset]}</small></td><td>{running ? sample[asset] || '…' : 'Paused'}</td>
         <td>{kb(sizes[asset].pack)}</td><td>{kb(sizes[asset].js)}</td>
       </tr>)}</tbody>
     </table>

@@ -49,19 +49,35 @@ test('standalone HTML opens with all assets embedded', async t => {
   await page.getByText('Lesson 4 of 5').waitFor()
 })
 
-// Hive drives the SVG clocks in open shadow roots. Sample across actual display callbacks.
+// Test actual pixels for canvas and the animation clock for the SVG fallback.
+async function artChanged(stage, duration = 240) {
+  return stage.evaluate(async (node, duration) => {
+    const state = () => node.localName === 'canvas' ? node.toDataURL() : node.getCurrentTime()
+    const before = state()
+    await new Promise(resolve => setTimeout(resolve, duration))
+    return before !== state()
+  }, duration)
+}
+
 async function checkMotion(page, running) {
-  await Promise.all(['Pip', 'Cafe'].map(async asset => {
-    const svg = page.locator(`[data-hive="${asset}"] svg`).first()
-    const [start, end] = await svg.evaluate(async node => {
-      const start = node.getCurrentTime()
-      for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame)
-      return [start, node.getCurrentTime()]
-    })
-    assert.ok(running ? end > start : end === start,
-      `${asset} should be ${running ? 'playing' : 'paused'} (SVG clock ${start} → ${end})`)
+  const pip = page.locator('[data-hive="Pip"] canvas').first()
+  const cafe = page.locator('[data-hive="Cafe"] svg').first()
+  await Promise.all([pip, cafe].map(async stage => {
+    assert.equal(await artChanged(stage), running, 'Unexpected motion in ' + stage)
   }))
 }
+
+test('an offscreen canvas stays still and resumes when scrolled back', async t => {
+  const page = await open(t, { viewport: { width: 390, height: 760 }, reducedMotion: 'no-preference' })
+  const pip = page.locator('[data-hive="Pip"] canvas')
+  await checkMotion(page, true)
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
+  await page.waitForTimeout(120)
+  await checkMotion(page, false)
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.waitForTimeout(120)
+  assert.ok(await artChanged(pip))
+})
 
 test('Hive playback, café lesson, rewards and saved course progress', async t => {
   const page = await open(t, { viewport: { width: 1440, height: 960 }, reducedMotion: 'no-preference' })
