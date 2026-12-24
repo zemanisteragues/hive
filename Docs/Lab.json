@@ -1,0 +1,2656 @@
+{
+  "grid": {
+    "environment": {
+      "chip": "Apple M4",
+      "ramGiB": 16,
+      "macOS": "26.5.1",
+      "versions": {
+        "node": "v24.7.0",
+        "playwright": "1.65.2",
+        "canvas-lite": "2.61.0",
+        "webgl2": "2.61.0"
+      },
+      "chrome": "159.0.8154.113",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))",
+      "webgl": "enabled"
+    },
+    "runs": [
+      {
+        "engine": "hive",
+        "n": 10,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 25.899999976158142,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2657,
+        "rssDelta": 48.9375,
+        "cpuMsPerSec": 407.7696049108242
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 10,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 62.10000002384186,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2707,
+        "rssDelta": 135.96875,
+        "cpuMsPerSec": 498.6659643289691
+      },
+      {
+        "engine": "webgl2",
+        "n": 10,
+        "round": 1,
+        "seconds": 4.016500000000001,
+        "firstMs": 228.70000004768372,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.799999999999272,
+        "longPct": 0,
+        "minChangedPixels": 2792,
+        "rssDelta": 78.046875,
+        "cpuMsPerSec": 555.7790228822481
+      },
+      {
+        "engine": "hive",
+        "n": 50,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 51.799999952316284,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2662,
+        "rssDelta": 172.6875,
+        "cpuMsPerSec": 682.7045072931488
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 50,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 119.89999997615814,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.799999999999727,
+        "longPct": 0,
+        "minChangedPixels": 2651,
+        "rssDelta": 390.171875,
+        "cpuMsPerSec": 1076.995432444089
+      },
+      {
+        "engine": "webgl2",
+        "n": 50,
+        "round": 1,
+        "seconds": 4.016500000000001,
+        "firstMs": 232,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.700000000000273,
+        "longPct": 0,
+        "minChangedPixels": 2830,
+        "rssDelta": 104.359375,
+        "cpuMsPerSec": 689.6954471472181
+      },
+      {
+        "engine": "hive",
+        "n": 100,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 81.90000009536743,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2585,
+        "rssDelta": 440.25,
+        "cpuMsPerSec": 1280.798930800607
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 100,
+        "round": 1,
+        "seconds": 4.0164,
+        "firstMs": 185.39999997615814,
+        "medianHz": 49.297878697340906,
+        "worstHz": 49.297878697340906,
+        "p95": 33.399999999999636,
+        "longPct": 21.717171717171716,
+        "minChangedPixels": 2150,
+        "rssDelta": 637.3125,
+        "cpuMsPerSec": 1810.8098127451317
+      },
+      {
+        "engine": "webgl2",
+        "n": 100,
+        "round": 1,
+        "seconds": 4.0165,
+        "firstMs": 192.09999990463257,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.799999999999727,
+        "longPct": 0,
+        "minChangedPixels": 2682,
+        "rssDelta": 137.953125,
+        "cpuMsPerSec": 1211.15536889549
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 50,
+        "round": 2,
+        "seconds": 4.016500000000001,
+        "firstMs": 123.39999997615814,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2649,
+        "rssDelta": 388.03125,
+        "cpuMsPerSec": 1081.8181199725584
+      },
+      {
+        "engine": "webgl2",
+        "n": 50,
+        "round": 2,
+        "seconds": 4.0165,
+        "firstMs": 128.39999997615814,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2829,
+        "rssDelta": 99.890625,
+        "cpuMsPerSec": 670.6085165318813
+      },
+      {
+        "engine": "hive",
+        "n": 50,
+        "round": 2,
+        "seconds": 4.0166,
+        "firstMs": 48.09999990463257,
+        "medianHz": 60.00099586715132,
+        "worstHz": 60.00099586715132,
+        "p95": 16.799999999999727,
+        "longPct": 0,
+        "minChangedPixels": 2722,
+        "rssDelta": 171.890625,
+        "cpuMsPerSec": 678.9815546256535
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 100,
+        "round": 2,
+        "seconds": 4.016400000000001,
+        "firstMs": 184.79999995231628,
+        "medianHz": 49.04889951200079,
+        "worstHz": 49.04889951200079,
+        "p95": 33.399999999999864,
+        "longPct": 22.33502538071066,
+        "minChangedPixels": 2245,
+        "rssDelta": 642.8125,
+        "cpuMsPerSec": 1791.9713973592288
+      },
+      {
+        "engine": "webgl2",
+        "n": 100,
+        "round": 2,
+        "seconds": 4.0165,
+        "firstMs": 197.09999990463257,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2681,
+        "rssDelta": 128.25,
+        "cpuMsPerSec": 1216.5811093049556
+      },
+      {
+        "engine": "hive",
+        "n": 100,
+        "round": 2,
+        "seconds": 4.016500000000001,
+        "firstMs": 85.20000004768372,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2514,
+        "rssDelta": 440.125,
+        "cpuMsPerSec": 1294.2643802561163
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 10,
+        "round": 2,
+        "seconds": 4.0165,
+        "firstMs": 75.20000004768372,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2671,
+        "rssDelta": 136.515625,
+        "cpuMsPerSec": 489.1235379271849
+      },
+      {
+        "engine": "webgl2",
+        "n": 10,
+        "round": 2,
+        "seconds": 4.016500000000001,
+        "firstMs": 112.29999995231628,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.799999999999727,
+        "longPct": 0,
+        "minChangedPixels": 2792,
+        "rssDelta": 78.390625,
+        "cpuMsPerSec": 550.3967208116984
+      },
+      {
+        "engine": "hive",
+        "n": 10,
+        "round": 2,
+        "seconds": 4.0165,
+        "firstMs": 25.299999952316284,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2636,
+        "rssDelta": 48.9375,
+        "cpuMsPerSec": 530.078506779906
+      },
+      {
+        "engine": "webgl2",
+        "n": 100,
+        "round": 3,
+        "seconds": 4.016500000000001,
+        "firstMs": 191.70000004768372,
+        "medianHz": 60.0024897298643,
+        "worstHz": 60.0024897298643,
+        "p95": 16.799999999999955,
+        "longPct": 0,
+        "minChangedPixels": 2682,
+        "rssDelta": 138.640625,
+        "cpuMsPerSec": 1205.906204789422
+      },
+      {
+        "engine": "hive",
+        "n": 100,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 82,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000273,
+        "longPct": 0,
+        "minChangedPixels": 2577,
+        "rssDelta": 439.234375,
+        "cpuMsPerSec": 1294.688421072699
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 100,
+        "round": 3,
+        "seconds": 4.0332,
+        "firstMs": 174.5,
+        "medianHz": 49.5884161459883,
+        "worstHz": 49.5884161459883,
+        "p95": 33.399999999999864,
+        "longPct": 21,
+        "minChangedPixels": 2149,
+        "rssDelta": 632.90625,
+        "cpuMsPerSec": 1786.5984848903274
+      },
+      {
+        "engine": "webgl2",
+        "n": 10,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 94.79999995231628,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2846,
+        "rssDelta": 78.15625,
+        "cpuMsPerSec": 525.354512198914
+      },
+      {
+        "engine": "hive",
+        "n": 10,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 31.5,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2675,
+        "rssDelta": 48.734375,
+        "cpuMsPerSec": 456.45116407094383
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 10,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 62.10000002384186,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2755,
+        "rssDelta": 137.171875,
+        "cpuMsPerSec": 488.08517131277256
+      },
+      {
+        "engine": "webgl2",
+        "n": 50,
+        "round": 3,
+        "seconds": 4.0165999999999995,
+        "firstMs": 133.80000007152557,
+        "medianHz": 60.00099586715133,
+        "worstHz": 60.00099586715133,
+        "p95": 16.799999999999727,
+        "longPct": 0,
+        "minChangedPixels": 2843,
+        "rssDelta": 99.3125,
+        "cpuMsPerSec": 676.002965412335
+      },
+      {
+        "engine": "hive",
+        "n": 50,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 46.5,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000728,
+        "longPct": 0,
+        "minChangedPixels": 2662,
+        "rssDelta": 171.625,
+        "cpuMsPerSec": 668.4551529062843
+      },
+      {
+        "engine": "canvas-lite",
+        "n": 50,
+        "round": 3,
+        "seconds": 4.0165,
+        "firstMs": 120.40000009536743,
+        "medianHz": 60.002489729864315,
+        "worstHz": 60.002489729864315,
+        "p95": 16.700000000000273,
+        "longPct": 0,
+        "minChangedPixels": 2682,
+        "rssDelta": 392.109375,
+        "cpuMsPerSec": 1092.504996060144
+      }
+    ],
+    "medians": {
+      "hive": {
+        "10": {
+          "seconds": 4.0165,
+          "firstMs": 25.899999976158142,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2657,
+          "rssDelta": 48.9375,
+          "cpuMsPerSec": 456.45116407094383
+        },
+        "50": {
+          "seconds": 4.0165,
+          "firstMs": 48.09999990463257,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2662,
+          "rssDelta": 171.890625,
+          "cpuMsPerSec": 678.9815546256535
+        },
+        "100": {
+          "seconds": 4.0165,
+          "firstMs": 82,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2577,
+          "rssDelta": 440.125,
+          "cpuMsPerSec": 1294.2643802561163
+        }
+      },
+      "canvas-lite": {
+        "10": {
+          "seconds": 4.0165,
+          "firstMs": 62.10000002384186,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2707,
+          "rssDelta": 136.515625,
+          "cpuMsPerSec": 489.1235379271849
+        },
+        "50": {
+          "seconds": 4.0165,
+          "firstMs": 120.40000009536743,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2651,
+          "rssDelta": 390.171875,
+          "cpuMsPerSec": 1081.8181199725584
+        },
+        "100": {
+          "seconds": 4.016400000000001,
+          "firstMs": 184.79999995231628,
+          "medianHz": 49.297878697340906,
+          "worstHz": 49.297878697340906,
+          "p95": 33.399999999999864,
+          "longPct": 21.717171717171716,
+          "minChangedPixels": 2150,
+          "rssDelta": 637.3125,
+          "cpuMsPerSec": 1791.9713973592288
+        }
+      },
+      "webgl2": {
+        "10": {
+          "seconds": 4.016500000000001,
+          "firstMs": 112.29999995231628,
+          "medianHz": 60.0024897298643,
+          "worstHz": 60.0024897298643,
+          "p95": 16.799999999999272,
+          "longPct": 0,
+          "minChangedPixels": 2792,
+          "rssDelta": 78.15625,
+          "cpuMsPerSec": 550.3967208116984
+        },
+        "50": {
+          "seconds": 4.016500000000001,
+          "firstMs": 133.80000007152557,
+          "medianHz": 60.0024897298643,
+          "worstHz": 60.0024897298643,
+          "p95": 16.700000000000728,
+          "longPct": 0,
+          "minChangedPixels": 2830,
+          "rssDelta": 99.890625,
+          "cpuMsPerSec": 676.002965412335
+        },
+        "100": {
+          "seconds": 4.0165,
+          "firstMs": 192.09999990463257,
+          "medianHz": 60.002489729864315,
+          "worstHz": 60.002489729864315,
+          "p95": 16.799999999999727,
+          "longPct": 0,
+          "minChangedPixels": 2682,
+          "rssDelta": 137.953125,
+          "cpuMsPerSec": 1211.15536889549
+        }
+      }
+    }
+  },
+  "soak": {
+    "environment": {
+      "chip": "Apple M4",
+      "ramGiB": 16,
+      "macOS": "26.5.1",
+      "versions": {
+        "node": "v24.7.0",
+        "playwright": "1.65.2",
+        "canvas-lite": "2.61.0",
+        "webgl2": "2.61.0"
+      },
+      "chrome": "159.0.8154.113",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))",
+      "webgl": "enabled"
+    },
+    "cycles": 100,
+    "seconds": 3,
+    "runs": [
+      {
+        "engine": "hive",
+        "samples": [
+          {
+            "cycles": 0,
+            "elapsedSec": 0.027251958999999944,
+            "rendererMiB": 276.09375,
+            "rendererDeltaMiB": 19.03125,
+            "liveJsMiB": 0.9041366577148438,
+            "bufferMiB": 0.12531280517578125,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 10,
+            "elapsedSec": 30.027004875,
+            "rendererMiB": 287.359375,
+            "rendererDeltaMiB": 30.296875,
+            "liveJsMiB": 1.1059913635253906,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 20,
+            "elapsedSec": 60.026847917,
+            "rendererMiB": 289.03125,
+            "rendererDeltaMiB": 31.96875,
+            "liveJsMiB": 1.1059913635253906,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 30,
+            "elapsedSec": 90.039264959,
+            "rendererMiB": 258.5,
+            "rendererDeltaMiB": 1.4375,
+            "liveJsMiB": 1.1059913635253906,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 40,
+            "elapsedSec": 120.053258292,
+            "rendererMiB": 260.09375,
+            "rendererDeltaMiB": 3.03125,
+            "liveJsMiB": 1.1062660217285156,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 50,
+            "elapsedSec": 150.0565435,
+            "rendererMiB": 259.46875,
+            "rendererDeltaMiB": 2.40625,
+            "liveJsMiB": 1.1059913635253906,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 60,
+            "elapsedSec": 180.039512542,
+            "rendererMiB": 264.828125,
+            "rendererDeltaMiB": 7.765625,
+            "liveJsMiB": 1.1098365783691406,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 70,
+            "elapsedSec": 210.04842470900002,
+            "rendererMiB": 264.96875,
+            "rendererDeltaMiB": 7.90625,
+            "liveJsMiB": 1.1087837219238281,
+            "bufferMiB": 0.17778873443603516,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 80,
+            "elapsedSec": 240.02691312500002,
+            "rendererMiB": 265.078125,
+            "rendererDeltaMiB": 8.015625,
+            "liveJsMiB": 1.1072349548339844,
+            "bufferMiB": 0.17775821685791016,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 90,
+            "elapsedSec": 270.055573625,
+            "rendererMiB": 263.640625,
+            "rendererDeltaMiB": 6.578125,
+            "liveJsMiB": 1.1074981689453125,
+            "bufferMiB": 0.17775821685791016,
+            "nodes": 240,
+            "listeners": 6
+          },
+          {
+            "cycles": 100,
+            "elapsedSec": 300.04321204200005,
+            "rendererMiB": 265.28125,
+            "rendererDeltaMiB": 8.21875,
+            "liveJsMiB": 1.1081275939941406,
+            "bufferMiB": 0.17775821685791016,
+            "nodes": 240,
+            "listeners": 6
+          }
+        ],
+        "completed": true
+      },
+      {
+        "engine": "canvas-lite",
+        "samples": [
+          {
+            "cycles": 0,
+            "elapsedSec": 0.02807183400000008,
+            "rendererMiB": 312.484375,
+            "rendererDeltaMiB": 55.59375,
+            "liveJsMiB": 2.4864959716796875,
+            "bufferMiB": 1.4055356979370117,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 10,
+            "elapsedSec": 30.030240042,
+            "rendererMiB": 320.40625,
+            "rendererDeltaMiB": 63.515625,
+            "liveJsMiB": 3.0298385620117188,
+            "bufferMiB": 1.4108409881591797,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 20,
+            "elapsedSec": 60.030947542,
+            "rendererMiB": 321.5625,
+            "rendererDeltaMiB": 64.671875,
+            "liveJsMiB": 3.189403533935547,
+            "bufferMiB": 1.411341667175293,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 30,
+            "elapsedSec": 90.0418025,
+            "rendererMiB": 273.0625,
+            "rendererDeltaMiB": 16.171875,
+            "liveJsMiB": 3.1951675415039062,
+            "bufferMiB": 1.411341667175293,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 40,
+            "elapsedSec": 120.04576825,
+            "rendererMiB": 273.53125,
+            "rendererDeltaMiB": 16.640625,
+            "liveJsMiB": 3.1955490112304688,
+            "bufferMiB": 1.411341667175293,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 50,
+            "elapsedSec": 150.048482292,
+            "rendererMiB": 274.109375,
+            "rendererDeltaMiB": 17.21875,
+            "liveJsMiB": 3.2109451293945312,
+            "bufferMiB": 1.411341667175293,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 60,
+            "elapsedSec": 180.02884591700004,
+            "rendererMiB": 276.09375,
+            "rendererDeltaMiB": 19.203125,
+            "liveJsMiB": 3.0721969604492188,
+            "bufferMiB": 1.4108409881591797,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 70,
+            "elapsedSec": 210.040894834,
+            "rendererMiB": 276.484375,
+            "rendererDeltaMiB": 19.59375,
+            "liveJsMiB": 3.07611083984375,
+            "bufferMiB": 1.4108409881591797,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 80,
+            "elapsedSec": 240.02884766700004,
+            "rendererMiB": 276.421875,
+            "rendererDeltaMiB": 19.53125,
+            "liveJsMiB": 3.1086578369140625,
+            "bufferMiB": 1.4108409881591797,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 90,
+            "elapsedSec": 270.048938459,
+            "rendererMiB": 275.6875,
+            "rendererDeltaMiB": 18.796875,
+            "liveJsMiB": 3.06036376953125,
+            "bufferMiB": 1.4102754592895508,
+            "nodes": 9,
+            "listeners": 16
+          },
+          {
+            "cycles": 100,
+            "elapsedSec": 300.041808875,
+            "rendererMiB": 276.359375,
+            "rendererDeltaMiB": 19.46875,
+            "liveJsMiB": 3.2200164794921875,
+            "bufferMiB": 1.410776138305664,
+            "nodes": 9,
+            "listeners": 16
+          }
+        ],
+        "completed": true
+      },
+      {
+        "engine": "webgl2",
+        "samples": [
+          {
+            "cycles": 0,
+            "elapsedSec": 0.025970334000000095,
+            "rendererMiB": 327.09375,
+            "rendererDeltaMiB": 70.046875,
+            "liveJsMiB": 2.7759170532226562,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 10,
+            "elapsedSec": 30.028287209,
+            "rendererMiB": 334.171875,
+            "rendererDeltaMiB": 77.125,
+            "liveJsMiB": 3.1144371032714844,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 20,
+            "elapsedSec": 60.028498209,
+            "rendererMiB": 335.96875,
+            "rendererDeltaMiB": 78.921875,
+            "liveJsMiB": 3.1217041015625,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 30,
+            "elapsedSec": 90.03275729200001,
+            "rendererMiB": 279.71875,
+            "rendererDeltaMiB": 22.671875,
+            "liveJsMiB": 3.1402626037597656,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 40,
+            "elapsedSec": 120.05250525,
+            "rendererMiB": 280.96875,
+            "rendererDeltaMiB": 23.921875,
+            "liveJsMiB": 3.1497344970703125,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 50,
+            "elapsedSec": 150.05102391699998,
+            "rendererMiB": 284.859375,
+            "rendererDeltaMiB": 27.8125,
+            "liveJsMiB": 3.16595458984375,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 60,
+            "elapsedSec": 180.02770875,
+            "rendererMiB": 285.171875,
+            "rendererDeltaMiB": 28.125,
+            "liveJsMiB": 3.1876258850097656,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 70,
+            "elapsedSec": 210.04712925,
+            "rendererMiB": 285.21875,
+            "rendererDeltaMiB": 28.171875,
+            "liveJsMiB": 3.195209503173828,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 80,
+            "elapsedSec": 240.037329792,
+            "rendererMiB": 285.515625,
+            "rendererDeltaMiB": 28.46875,
+            "liveJsMiB": 3.2366294860839844,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 90,
+            "elapsedSec": 270.04658112500005,
+            "rendererMiB": 281.109375,
+            "rendererDeltaMiB": 24.0625,
+            "liveJsMiB": 3.232166290283203,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          },
+          {
+            "cycles": 100,
+            "elapsedSec": 300.054708542,
+            "rendererMiB": 281.671875,
+            "rendererDeltaMiB": 24.625,
+            "liveJsMiB": 3.2343788146972656,
+            "bufferMiB": 3.4399518966674805,
+            "nodes": 9,
+            "listeners": 17
+          }
+        ],
+        "completed": true
+      }
+    ]
+  },
+  "mobile": {
+    "environment": {
+      "platform": "Desktop Chrome phone viewport emulation",
+      "browser": "159.0.8154.113",
+      "hostCPU": "Apple M4",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 3,
+      "throttle": 4,
+      "versions": {
+        "canvas-lite": "2.61.0",
+        "webgl2": "2.61.0"
+      },
+      "physicalDevice": false,
+      "batteryMeasured": false,
+      "concurrentLoad": "Separate browser memory stability trials were running in the background."
+    },
+    "medians": {
+      "hive": {
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      "canvas-lite": {
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      "webgl2": {
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0
+      }
+    },
+    "results": [
+      {
+        "engine": "hive",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:45:56.018Z",
+        "elapsedMs": 6416.400000000001,
+        "updates": 385,
+        "hz": 60.00249361012405,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.799999999999955,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "canvas-lite",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:03.693Z",
+        "elapsedMs": 6416.299999999999,
+        "updates": 385,
+        "hz": 60.003428767358145,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "webgl2",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:11.721Z",
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.800000000000182,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "canvas-lite",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:20.299Z",
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "webgl2",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:28.347Z",
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "hive",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:36.811Z",
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "webgl2",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:44.468Z",
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "hive",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:46:52.951Z",
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      },
+      {
+        "engine": "canvas-lite",
+        "duration": 6400,
+        "viewportWidth": 390,
+        "viewportHeight": 844,
+        "started": "2026-12-24T08:47:00.705Z",
+        "elapsedMs": 6416.400000000001,
+        "updates": 385,
+        "hz": 60.00249361012405,
+        "width": 390,
+        "height": 219,
+        "scale": 3,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0
+      }
+    ]
+  },
+  "interaction": {
+    "environment": {
+      "chip": "Apple M4",
+      "ramGiB": 16,
+      "macOS": "26.5.1",
+      "versions": {
+        "node": "v24.7.0",
+        "playwright": "1.65.2",
+        "canvas-lite": "2.61.0",
+        "webgl2": "2.61.0"
+      },
+      "chrome": "159.0.8154.113",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))",
+      "webgl": "enabled"
+    },
+    "results": [
+      {
+        "engine": "hive",
+        "steps": [
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          }
+        ],
+        "changes": [
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ]
+        ],
+        "passed": 18,
+        "controlUnchanged": true
+      },
+      {
+        "engine": "canvas-lite",
+        "steps": [
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          }
+        ],
+        "changes": [
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ]
+        ],
+        "passed": 18,
+        "controlUnchanged": true
+      },
+      {
+        "engine": "webgl2",
+        "steps": [
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "enter",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "click",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished inside",
+            "expected": "Listen",
+            "actual": "Listen",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "leave",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "Jump trigger",
+            "expected": "Hop",
+            "actual": "Hop",
+            "control": "Hello",
+            "pass": true
+          },
+          {
+            "input": "hop finished outside",
+            "expected": "Hello",
+            "actual": "Hello",
+            "control": "Hello",
+            "pass": true
+          }
+        ],
+        "changes": [
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Listen",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ],
+          [
+            "Hop",
+            "Hello"
+          ],
+          [
+            "Hello",
+            "Hello"
+          ]
+        ],
+        "passed": 18,
+        "controlUnchanged": true
+      }
+    ]
+  },
+  "external": {
+    "summary": {
+      "selected": 15,
+      "officialLoaded": 14,
+      "clean": 0,
+      "withWarnings": 4,
+      "rejected": 10,
+      "matchedClips": 5,
+      "rive": "2.61.0",
+      "canvas": "1.2.1",
+      "source": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70",
+      "license": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/LICENSE"
+    },
+    "rows": [
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 128. Import requires the vector and timeline subset.",
+        "file": "ball_test",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/ball_test.riv",
+        "bytes": 995,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 514. Import requires the vector and timeline subset.",
+        "file": "coin",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/coin.riv",
+        "bytes": 1674,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Vertical",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 49. Import requires the vector and timeline subset.",
+        "file": "rocket",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/rocket.riv",
+        "bytes": 4598,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "idle",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          },
+          {
+            "name": "Roll_over",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 2
+          },
+          {
+            "name": "Press",
+            "fps": 60,
+            "duration": 120,
+            "samples": 3,
+            "riveChanged": 2
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 41. Import requires the vector and timeline subset.",
+        "file": "solar-system",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/solar-system.riv",
+        "bytes": 1858,
+        "riveLoaded": false,
+        "hiveStatus": "rejected"
+      },
+      {
+        "clips": [
+          {
+            "duration": 60,
+            "tracks": 1,
+            "sampledFrames": [
+              0,
+              3,
+              7,
+              11,
+              15,
+              19,
+              23,
+              27,
+              31,
+              35,
+              39,
+              43,
+              47,
+              51,
+              55,
+              59
+            ],
+            "name": "Off",
+            "fps": 60
+          },
+          {
+            "duration": 60,
+            "tracks": 1,
+            "sampledFrames": [
+              0,
+              3,
+              7,
+              11,
+              15,
+              19,
+              23,
+              27,
+              31,
+              35,
+              39,
+              43,
+              47,
+              51,
+              55,
+              59
+            ],
+            "name": "On",
+            "fps": 60
+          }
+        ],
+        "warnings": [
+          "The state machine uses unsupported structure or conditions. Its timelines were retained."
+        ],
+        "stateCount": 0,
+        "file": "light_switch",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/light_switch.riv",
+        "bytes": 319,
+        "riveLoaded": true,
+        "hiveStatus": "warnings",
+        "riveMachines": 1,
+        "riveInteraction": {
+          "input": "On",
+          "transitions": [
+            "On",
+            "Off",
+            "On"
+          ]
+        },
+        "timelines": [
+          {
+            "name": "Off",
+            "fps": 60,
+            "duration": 60,
+            "samples": 16,
+            "riveChanged": 0,
+            "hiveChanged": 0,
+            "premultipliedRGBA_MAE": 0.004704,
+            "pixelsOver10Percent": 0
+          },
+          {
+            "name": "On",
+            "fps": 60,
+            "duration": 60,
+            "samples": 16,
+            "riveChanged": 0,
+            "hiveChanged": 0,
+            "premultipliedRGBA_MAE": 0.012224,
+            "pixelsOver10Percent": 0.0736
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 41. Import requires the vector and timeline subset.",
+        "file": "lock_icon_demo",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/lock_icon_demo.riv",
+        "bytes": 1400,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "IdleClosed",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          },
+          {
+            "name": "Open",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 1
+          },
+          {
+            "name": "Closed",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 1
+          },
+          {
+            "name": "Example",
+            "fps": 60,
+            "duration": 120,
+            "samples": 3,
+            "riveChanged": 2
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 41. Import requires the vector and timeline subset.",
+        "file": "two_bone_ik",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/two_bone_ik.riv",
+        "bytes": 313,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 0,
+        "timelines": [
+          {
+            "name": "Animation 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 2
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 435. Import requires the vector and timeline subset.",
+        "file": "ik_anim_test",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/ik_anim_test.riv",
+        "bytes": 2122,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "fall_down",
+            "fps": 60,
+            "duration": 200,
+            "samples": 3,
+            "riveChanged": 2
+          }
+        ]
+      },
+      {
+        "clips": [
+          {
+            "duration": 60,
+            "tracks": 1,
+            "sampledFrames": [
+              0,
+              3,
+              7,
+              11,
+              15,
+              19,
+              23,
+              27,
+              31,
+              35,
+              39,
+              43,
+              47,
+              51,
+              55,
+              59
+            ],
+            "name": "Timeline 1",
+            "fps": 60
+          }
+        ],
+        "warnings": [
+          "Artboard layout styles were omitted.",
+          "The state machine uses unsupported structure or conditions. Its timelines were retained.",
+          "Unrecognized Rive extension fields were skipped."
+        ],
+        "stateCount": 0,
+        "file": "state_machine_triggers",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/state_machine_triggers.riv",
+        "bytes": 292,
+        "riveLoaded": true,
+        "hiveStatus": "warnings",
+        "riveMachines": 1,
+        "riveInteraction": {
+          "input": "Trigger 1",
+          "transitions": [
+            "Timeline 1"
+          ]
+        },
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 16,
+            "riveChanged": 15,
+            "hiveChanged": 15,
+            "premultipliedRGBA_MAE": 0.0001815,
+            "pixelsOver10Percent": 0
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 92. Import requires the vector and timeline subset.",
+        "file": "smi_test",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/smi_test.riv",
+        "bytes": 462,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 128. Import requires the vector and timeline subset.",
+        "file": "click_event",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/click_event.riv",
+        "bytes": 802,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "red",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          },
+          {
+            "name": "green",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          }
+        ]
+      },
+      {
+        "clips": [
+          {
+            "duration": 300,
+            "tracks": 0,
+            "sampledFrames": [
+              0,
+              19,
+              39,
+              59,
+              79,
+              99,
+              119,
+              139,
+              159,
+              179,
+              199,
+              219,
+              239,
+              259,
+              279,
+              299
+            ],
+            "name": "Untitled 1",
+            "fps": 60
+          }
+        ],
+        "warnings": [
+          "Trim effects were omitted. The full paths are editable."
+        ],
+        "stateCount": 0,
+        "file": "trim_path_linear",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/trim_path_linear.riv",
+        "bytes": 435,
+        "riveLoaded": true,
+        "hiveStatus": "warnings",
+        "riveMachines": 0,
+        "timelines": [
+          {
+            "name": "Untitled 1",
+            "fps": 60,
+            "duration": 300,
+            "samples": 16,
+            "riveChanged": 0,
+            "hiveChanged": 0,
+            "premultipliedRGBA_MAE": 7.894637937819756,
+            "pixelsOver10Percent": 7.7300275482093666
+          }
+        ]
+      },
+      {
+        "clips": [
+          {
+            "duration": 60,
+            "tracks": 1,
+            "sampledFrames": [
+              0,
+              3,
+              7,
+              11,
+              15,
+              19,
+              23,
+              27,
+              31,
+              35,
+              39,
+              43,
+              47,
+              51,
+              55,
+              59
+            ],
+            "name": "Timeline 1",
+            "fps": 60
+          }
+        ],
+        "warnings": [
+          "Timelines use normal speed, full duration and continuous sampling."
+        ],
+        "stateCount": 1,
+        "file": "cubic_value_test",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/cubic_value_test.riv",
+        "bytes": 366,
+        "riveLoaded": true,
+        "hiveStatus": "warnings",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 16,
+            "riveChanged": 15,
+            "hiveChanged": 15,
+            "premultipliedRGBA_MAE": 0.004906875,
+            "pixelsOver10Percent": 0
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Unsupported Rive object type 174. Import requires the vector and timeline subset.",
+        "file": "test_elastic",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/test_elastic.riv",
+        "bytes": 197,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 2
+          }
+        ]
+      },
+      {
+        "clips": [],
+        "warnings": [],
+        "stateCount": 0,
+        "error": "Expected a Rive artboard.",
+        "file": "time_based_interpolation",
+        "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/time_based_interpolation.riv",
+        "bytes": 618,
+        "riveLoaded": true,
+        "hiveStatus": "rejected",
+        "riveMachines": 1,
+        "timelines": [
+          {
+            "name": "Timeline 1",
+            "fps": 60,
+            "duration": 60,
+            "samples": 3,
+            "riveChanged": 0
+          }
+        ]
+      }
+    ]
+  },
+  "rig": {
+    "bonesPerMesh": 16,
+    "build": "Swift -O whole-module optimization, C++ release",
+    "delivery": {
+      "jsDefaultPathsMatched": 60,
+      "jsWind12PathsMatched": 0,
+      "nativeInputChangesPose": true,
+      "nativePoseChanges": true,
+      "nativeResizeRecenters": true,
+      "reimportedMeshCount": 0,
+      "reimportedPixelsChange": false,
+      "rivWarnings": [
+        "Bone transforms and constraints use the static pose.",
+        "Inputs without a state machine were omitted.",
+        "Layer scripts are omitted.",
+        "Mesh deformation and layouts are baked into the static pose."
+      ],
+      "riveCanvasVersion": "2.61.0",
+      "riveFramesComparedWithFirst": 59,
+      "riveFramesDifferentFromFirst": 0
+    },
+    "height": 600,
+    "influencesPerVertex": 2,
+    "platform": "macOS offscreen Core Graphics",
+    "rows": [
+      {
+        "bones": 16,
+        "layers": 19,
+        "maxVertexError": 5.422982071392023e-14,
+        "medianMs": 0.0822915,
+        "meshes": 1,
+        "over30HzBudget": 0,
+        "over60HzBudget": 0,
+        "p95Ms": 0.106583
+      },
+      {
+        "bones": 160,
+        "layers": 181,
+        "maxVertexError": 1.2250424425677882e-13,
+        "medianMs": 0.5325835,
+        "meshes": 10,
+        "over30HzBudget": 0,
+        "over60HzBudget": 0,
+        "p95Ms": 0.686708
+      },
+      {
+        "bones": 800,
+        "layers": 901,
+        "maxVertexError": 1.227776161923187e-13,
+        "medianMs": 2.4144370000000004,
+        "meshes": 50,
+        "over30HzBudget": 0,
+        "over60HzBudget": 0,
+        "p95Ms": 2.613958
+      },
+      {
+        "bones": 1600,
+        "layers": 1801,
+        "maxVertexError": 1.5136603361137222e-13,
+        "medianMs": 4.802187,
+        "meshes": 100,
+        "over30HzBudget": 0,
+        "over60HzBudget": 0,
+        "p95Ms": 5.006167
+      }
+    ],
+    "timedFrames": 180,
+    "verifiedFrames": 60,
+    "verticesPerMesh": 81,
+    "warmupFrames": 12,
+    "width": 960
+  },
+  "telemetry": {
+    "checks": 25200,
+    "hits": 12,
+    "misses": 48,
+    "warnings": [
+      "Input property bindings were omitted.",
+      "Text and image layers export as empty transform groups."
+    ],
+    "reset": 60,
+    "frames": 3600,
+    "web": {
+      "checks": 25200,
+      "hits": 12,
+      "misses": 48,
+      "reset": 60
+    },
+    "rive": {
+      "hits": 12,
+      "misses": 48,
+      "reset": 60,
+      "wrong": 0,
+      "distinctAngles": 1
+    }
+  },
+  "chase": {
+    "environment": {
+      "chip": "Apple M4",
+      "ramGiB": 16,
+      "macOS": "26.5.1",
+      "versions": {
+        "node": "v24.7.0",
+        "playwright": "1.65.2",
+        "canvas-lite": "2.61.0",
+        "webgl2": "2.61.0"
+      },
+      "chrome": "159.0.8154.113",
+      "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))",
+      "webgl": "enabled"
+    },
+    "files": {
+      "Pip.hivepack": {
+        "bytes": 7682,
+        "gzip": 7705
+      },
+      "Pip.js": {
+        "bytes": 102394,
+        "gzip": 13429
+      },
+      "Pip.riv": {
+        "bytes": 17512,
+        "gzip": 7489
+      },
+      "Chase.hivepack": {
+        "bytes": 67264,
+        "gzip": 65929
+      },
+      "Chase.js": {
+        "bytes": 293974,
+        "gzip": 45864
+      },
+      "Chase.riv": {
+        "bytes": 175065,
+        "gzip": 57518
+      },
+      "canvas-lite.js": {
+        "bytes": 515280,
+        "gzip": 124747
+      },
+      "canvas-lite.wasm": {
+        "bytes": 939774,
+        "gzip": 386675
+      },
+      "webgl2.js": {
+        "bytes": 716684,
+        "gzip": 167148
+      },
+      "webgl2.wasm": {
+        "bytes": 2866296,
+        "gzip": 1185128
+      }
+    },
+    "medians": {
+      "hive": {
+        "firstUpdateMs": 14.599999964237213,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.7999999999995,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 328.89504967293544,
+        "cpuMsPerUpdate": 5.48135635512058,
+        "rendererDeltaMiB": 39.8515625
+      },
+      "canvas-lite": {
+        "firstUpdateMs": 77.89999997615814,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 330.43698893022076,
+        "cpuMsPerUpdate": 5.507054274732126,
+        "rendererDeltaMiB": 105.9921875
+      },
+      "webgl2": {
+        "firstUpdateMs": 102.25,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.799999999999272,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 331.622870607309,
+        "cpuMsPerUpdate": 5.526818147960356,
+        "rendererDeltaMiB": 77.7890625
+      }
+    },
+    "results": [
+      {
+        "engine": "hive",
+        "firstUpdateMs": 13.5,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 313.59964368899637,
+        "cpuMsPerUpdate": 5.2264435162755225,
+        "rendererDeltaMiB": 39.859375
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 80.60000002384186,
+        "elapsedMs": 6416.400000000001,
+        "updates": 385,
+        "hz": 60.00249361012405,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 329.9058213418286,
+        "cpuMsPerUpdate": 5.498201849500544,
+        "rendererDeltaMiB": 103.46875
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 248.29999995231628,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 293.87157066614805,
+        "cpuMsPerUpdate": 4.897732293972308,
+        "rendererDeltaMiB": 77.921875
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 104.5,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.799999999999272,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 288.8964222053234,
+        "cpuMsPerUpdate": 4.814815306702487,
+        "rendererDeltaMiB": 77.265625
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 59.5,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 308.9104396560675,
+        "cpuMsPerUpdate": 5.148293363660238,
+        "rendererDeltaMiB": 106.34375
+      },
+      {
+        "engine": "hive",
+        "firstUpdateMs": 13.200000047683716,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 421.8413299918501,
+        "cpuMsPerUpdate": 7.030396648726511,
+        "rendererDeltaMiB": 39.84375
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 77.29999995231628,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 263.01212955929583,
+        "cpuMsPerUpdate": 4.383353319751339,
+        "rendererDeltaMiB": 106.96875
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 205.70000004768372,
+        "elapsedMs": 6416.400000000001,
+        "updates": 385,
+        "hz": 60.00249361012405,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 315.23771061585757,
+        "cpuMsPerUpdate": 5.253743497131399,
+        "rendererDeltaMiB": 77.90625
+      },
+      {
+        "engine": "hive",
+        "firstUpdateMs": 13.799999952316284,
+        "elapsedMs": 6416.3,
+        "updates": 385,
+        "hz": 60.00342876735813,
+        "p95GapMs": 16.799999999999727,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 290.5571531455482,
+        "cpuMsPerUpdate": 4.842342497994237,
+        "rendererDeltaMiB": 40.0625
+      },
+      {
+        "engine": "hive",
+        "firstUpdateMs": 20.299999952316284,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 363.1973548105532,
+        "cpuMsPerUpdate": 6.053132018550427,
+        "rendererDeltaMiB": 39.625
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 100,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.799999999999272,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 379.72895838823604,
+        "cpuMsPerUpdate": 6.328651588306796,
+        "rendererDeltaMiB": 77.90625
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 83.60000002384186,
+        "elapsedMs": 6416.3,
+        "updates": 385,
+        "hz": 60.00342876735813,
+        "p95GapMs": 16.800000000000182,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 338.22908972700355,
+        "cpuMsPerUpdate": 5.636829372507463,
+        "rendererDeltaMiB": 106.453125
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 99.5,
+        "elapsedMs": 6416.5,
+        "updates": 385,
+        "hz": 60.0015584820385,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 366.54365695915163,
+        "cpuMsPerUpdate": 6.108902272411419,
+        "rendererDeltaMiB": 77.46875
+      },
+      {
+        "engine": "hive",
+        "firstUpdateMs": 15.399999976158142,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.799999999999955,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 317.2760924047908,
+        "cpuMsPerUpdate": 5.287715115080778,
+        "rendererDeltaMiB": 39.671875
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 78.5,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.799999999999272,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 330.96815651861294,
+        "cpuMsPerUpdate": 5.5159066999637085,
+        "rendererDeltaMiB": 105.640625
+      },
+      {
+        "engine": "canvas-lite",
+        "firstUpdateMs": 70.20000004768372,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 385.3521303636861,
+        "cpuMsPerUpdate": 6.422268595494949,
+        "rendererDeltaMiB": 104.015625
+      },
+      {
+        "engine": "hive",
+        "firstUpdateMs": 18.699999928474426,
+        "elapsedMs": 6416.400000000001,
+        "updates": 385,
+        "hz": 60.00249361012405,
+        "p95GapMs": 16.799999999999272,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 340.5140069410801,
+        "cpuMsPerUpdate": 5.674997595160381,
+        "rendererDeltaMiB": 39.984375
+      },
+      {
+        "engine": "webgl2",
+        "firstUpdateMs": 98.70000004768372,
+        "elapsedMs": 6416.4,
+        "updates": 385,
+        "hz": 60.00249361012406,
+        "p95GapMs": 16.700000000000728,
+        "gapsOver25Ms": 0,
+        "cpuMsPerSec": 348.00803059876034,
+        "cpuMsPerUpdate": 5.799892798789314,
+        "rendererDeltaMiB": 77.671875
+      }
+    ],
+    "fidelity": {
+      "rive": "2.61.0",
+      "canvas": "1.2.1",
+      "width": 960,
+      "height": 540,
+      "fps": 30,
+      "frames": 192,
+      "pixels": 99532800,
+      "meanAbsoluteChannelError": 0.4906744041495199,
+      "rootMeanSquaredChannelError": 1.4867827469044115,
+      "worstFrameByMAE": {
+        "frame": 34,
+        "mae": 0.5119122942386831,
+        "pixelsOver10": 3575
+      },
+      "percentPixelsAnyChannelDiffAbove10": 0.5759357719264403
+    },
+    "coverage": {
+      "Partial": 31,
+      "Working": 4,
+      "Planned": 15
+    }
+  }
+}

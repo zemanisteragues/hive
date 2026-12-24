@@ -1,0 +1,64 @@
+{
+  "chromium": "159.0.8154.113",
+  "maxNativeVertexError": 2.1248079284398613e-13,
+  "frames": 60,
+  "inputs": [
+    0,
+    12,
+    -33.25,
+    45
+  ],
+  "samplesPerPose": 32,
+  "tolerance": 0.01,
+  "js": {
+    "bytes": 120792,
+    "poses": 240,
+    "matchingFrames": {
+      "0": 60,
+      "12": 60,
+      "45": 60,
+      "-33.25": 60
+    },
+    "worst": {
+      "frame": 40,
+      "wind": 45,
+      "error": 0.00006814541685329421
+    },
+    "resetError": 0.00002307663525356108,
+    "playingError": 0.000024325304100446327
+  },
+  "html": {
+    "bytes": 120638,
+    "poses": 240,
+    "matchingFrames": {
+      "0": 60,
+      "12": 60,
+      "45": 60,
+      "-33.25": 60
+    },
+    "worst": {
+      "frame": 40,
+      "wind": 45,
+      "error": 0.00006814541685329421
+    },
+    "resetError": 0.00002307663525356108,
+    "playingError": 0.000024325304100446327
+  },
+  "previous": {
+    "bytes": 118970,
+    "poses": 240,
+    "matchingFrames": {
+      "0": 60,
+      "12": 0,
+      "45": 0,
+      "-33.25": 0
+    },
+    "worst": {
+      "frame": 27,
+      "wind": 45,
+      "error": 49.03109767374438
+    },
+    "resetError": 0.00002307663525356108,
+    "playingError": 13.372563598962454
+  }
+}

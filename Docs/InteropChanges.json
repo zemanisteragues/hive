@@ -1,0 +1,814 @@
+{
+  "summary": {
+    "selected": 15,
+    "officialLoaded": 14,
+    "clean": 1,
+    "withWarnings": 7,
+    "rejected": 6,
+    "matchedClips": 15,
+    "rive": "2.61.0",
+    "canvas": "1.2.1",
+    "source": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70",
+    "license": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/LICENSE"
+  },
+  "rows": [
+    {
+      "warnings": [],
+      "error": "Unsupported Rive object type 128. Import requires the vector and timeline subset.",
+      "clips": [],
+      "file": "ball_test",
+      "stateCount": 0,
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/ball_test.riv",
+      "bytes": 995,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Unsupported Rive object type 514. Import requires the vector and timeline subset.",
+      "file": "coin",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/coin.riv",
+      "bytes": 1674,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Vertical",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 3,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "idle",
+          "fps": 60,
+          "tracks": 4,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Roll_over",
+          "fps": 60,
+          "tracks": 4,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            7,
+            15,
+            23,
+            31,
+            39,
+            47,
+            55,
+            63,
+            71,
+            79,
+            87,
+            95,
+            103,
+            111,
+            119
+          ],
+          "name": "Press",
+          "fps": 60,
+          "tracks": 29,
+          "duration": 120
+        }
+      ],
+      "file": "rocket",
+      "warnings": [
+        "Animated colors were omitted. Static paints are retained.",
+        "Animated component references were omitted.",
+        "Clipping shapes were imported without their mask effect.",
+        "Draw rules were omitted. Layer order is static.",
+        "Empty shapes were converted to groups.",
+        "Rounded straight vertices were converted to sharp corners.",
+        "Timelines use normal speed, full duration and continuous sampling.",
+        "Unsupported animated properties were omitted."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/rocket.riv",
+      "bytes": 4598,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "idle",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 0,
+          "hiveChanged": 0,
+          "premultipliedRGBA_MAE": 0.3732326388888889,
+          "pixelsOver10Percent": 0.5838888888888889
+        },
+        {
+          "name": "Roll_over",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 11,
+          "hiveChanged": 11,
+          "premultipliedRGBA_MAE": 0.38404487847222224,
+          "pixelsOver10Percent": 0.5909548611111111
+        },
+        {
+          "name": "Press",
+          "fps": 60,
+          "duration": 120,
+          "samples": 16,
+          "riveChanged": 13,
+          "hiveChanged": 13,
+          "premultipliedRGBA_MAE": 0.7251788628472222,
+          "pixelsOver10Percent": 1.0246180555555555
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Expected a positive bone length.",
+      "file": "solar-system",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/solar-system.riv",
+      "bytes": 1858,
+      "riveLoaded": false,
+      "hiveStatus": "rejected"
+    },
+    {
+      "stateCount": 2,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Off",
+          "fps": 60,
+          "tracks": 1,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "On",
+          "fps": 60,
+          "tracks": 1,
+          "duration": 60
+        }
+      ],
+      "file": "light_switch",
+      "warnings": [
+        "Conditional entry was resolved using the original input defaults."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/light_switch.riv",
+      "bytes": 319,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "riveInteraction": {
+        "input": "On",
+        "transitions": [
+          "On",
+          "Off",
+          "On"
+        ]
+      },
+      "timelines": [
+        {
+          "name": "Off",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 0,
+          "hiveChanged": 0,
+          "premultipliedRGBA_MAE": 0.004704,
+          "pixelsOver10Percent": 0
+        },
+        {
+          "name": "On",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 0,
+          "hiveChanged": 0,
+          "premultipliedRGBA_MAE": 0.012224,
+          "pixelsOver10Percent": 0.0736
+        }
+      ]
+    },
+    {
+      "stateCount": 3,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "IdleClosed",
+          "fps": 60,
+          "tracks": 3,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Open",
+          "fps": 60,
+          "tracks": 2,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Closed",
+          "fps": 60,
+          "tracks": 3,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            7,
+            15,
+            23,
+            31,
+            39,
+            47,
+            55,
+            63,
+            71,
+            79,
+            87,
+            95,
+            103,
+            111,
+            119
+          ],
+          "name": "Example",
+          "fps": 60,
+          "tracks": 3,
+          "duration": 120
+        }
+      ],
+      "file": "lock_icon_demo",
+      "warnings": [
+        "Rounded straight vertices were converted to sharp corners.",
+        "Straight-path skin weights were approximated on a 4 × 4 mesh.",
+        "Trim effects were omitted. The full paths are editable.",
+        "Unsupported animated properties were omitted."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/lock_icon_demo.riv",
+      "bytes": 1400,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "IdleClosed",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 0,
+          "hiveChanged": 0,
+          "premultipliedRGBA_MAE": 0.342433,
+          "pixelsOver10Percent": 0.28
+        },
+        {
+          "name": "Open",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 6,
+          "hiveChanged": 6,
+          "premultipliedRGBA_MAE": 0.0580128125,
+          "pixelsOver10Percent": 0.087875
+        },
+        {
+          "name": "Closed",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 8,
+          "hiveChanged": 8,
+          "premultipliedRGBA_MAE": 0.08791325,
+          "pixelsOver10Percent": 0.122175
+        },
+        {
+          "name": "Example",
+          "fps": 60,
+          "duration": 120,
+          "samples": 16,
+          "riveChanged": 8,
+          "hiveChanged": 8,
+          "premultipliedRGBA_MAE": 0.0806773125,
+          "pixelsOver10Percent": 0.10915
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Animation 1",
+          "fps": 60,
+          "tracks": 2,
+          "duration": 60
+        }
+      ],
+      "file": "two_bone_ik",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/two_bone_ik.riv",
+      "bytes": 313,
+      "riveLoaded": true,
+      "hiveStatus": "clean",
+      "riveMachines": 0,
+      "timelines": [
+        {
+          "name": "Animation 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 15,
+          "hiveChanged": 15,
+          "premultipliedRGBA_MAE": 0.00780525,
+          "pixelsOver10Percent": 0.013
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Unsupported Rive object type 435. Import requires the vector and timeline subset.",
+      "file": "ik_anim_test",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/ik_anim_test.riv",
+      "bytes": 2122,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "fall_down",
+          "fps": 60,
+          "duration": 200,
+          "samples": 3,
+          "riveChanged": 2
+        }
+      ]
+    },
+    {
+      "stateCount": 3,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Timeline 1",
+          "fps": 60,
+          "tracks": 1,
+          "duration": 60
+        },
+        {
+          "sampledFrames": [
+            0,
+            7,
+            15,
+            23,
+            31,
+            39,
+            47,
+            55,
+            63,
+            71,
+            79,
+            87,
+            95,
+            103,
+            111,
+            119
+          ],
+          "name": "Entry",
+          "fps": 60,
+          "tracks": 0,
+          "duration": 120
+        }
+      ],
+      "file": "state_machine_triggers",
+      "warnings": [
+        "A listener without a target was omitted.",
+        "An empty Entry timeline preserves the initial pose.",
+        "Any State transitions were expanded onto the imported states.",
+        "Artboard layout styles were omitted.",
+        "Unrecognized Rive extension fields were skipped."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/state_machine_triggers.riv",
+      "bytes": 292,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "riveInteraction": {
+        "input": "Trigger 1",
+        "transitions": [
+          "Timeline 1"
+        ]
+      },
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 15,
+          "hiveChanged": 15,
+          "premultipliedRGBA_MAE": 0.0001815,
+          "pixelsOver10Percent": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Unsupported Rive object type 92. Import requires the vector and timeline subset.",
+      "file": "smi_test",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/smi_test.riv",
+      "bytes": 462,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Unsupported Rive object type 128. Import requires the vector and timeline subset.",
+      "file": "click_event",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/click_event.riv",
+      "bytes": 802,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "red",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        },
+        {
+          "name": "green",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            19,
+            39,
+            59,
+            79,
+            99,
+            119,
+            139,
+            159,
+            179,
+            199,
+            219,
+            239,
+            259,
+            279,
+            299
+          ],
+          "name": "Untitled 1",
+          "fps": 60,
+          "tracks": 0,
+          "duration": 300
+        }
+      ],
+      "file": "trim_path_linear",
+      "warnings": [
+        "Trim effects were omitted. The full paths are editable."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/trim_path_linear.riv",
+      "bytes": 435,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 0,
+      "timelines": [
+        {
+          "name": "Untitled 1",
+          "fps": 60,
+          "duration": 300,
+          "samples": 16,
+          "riveChanged": 0,
+          "hiveChanged": 0,
+          "premultipliedRGBA_MAE": 7.894637937819756,
+          "pixelsOver10Percent": 7.7300275482093666
+        }
+      ]
+    },
+    {
+      "stateCount": 1,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Timeline 1",
+          "fps": 60,
+          "tracks": 1,
+          "duration": 60
+        }
+      ],
+      "file": "cubic_value_test",
+      "warnings": [
+        "Timelines use normal speed, full duration and continuous sampling."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/cubic_value_test.riv",
+      "bytes": 366,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 15,
+          "hiveChanged": 15,
+          "premultipliedRGBA_MAE": 0.004906875,
+          "pixelsOver10Percent": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 1,
+      "clips": [
+        {
+          "sampledFrames": [
+            0,
+            3,
+            7,
+            11,
+            15,
+            19,
+            23,
+            27,
+            31,
+            35,
+            39,
+            43,
+            47,
+            51,
+            55,
+            59
+          ],
+          "name": "Timeline 1",
+          "fps": 60,
+          "tracks": 1,
+          "duration": 60
+        }
+      ],
+      "file": "test_elastic",
+      "warnings": [
+        "Elastic easing was sampled at whole frames with linear interpolation."
+      ],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/test_elastic.riv",
+      "bytes": 197,
+      "riveLoaded": true,
+      "hiveStatus": "warnings",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 16,
+          "riveChanged": 15,
+          "hiveChanged": 15,
+          "premultipliedRGBA_MAE": 0.00149775,
+          "pixelsOver10Percent": 0
+        }
+      ]
+    },
+    {
+      "stateCount": 0,
+      "clips": [],
+      "error": "Expected a Rive artboard.",
+      "file": "time_based_interpolation",
+      "warnings": [],
+      "url": "https://raw.githubusercontent.com/rive-app/rive-runtime/8f62ac2b48e5742f29d8db31fd52f4f02baebd70/tests/unit_tests/assets/time_based_interpolation.riv",
+      "bytes": 618,
+      "riveLoaded": true,
+      "hiveStatus": "rejected",
+      "riveMachines": 1,
+      "timelines": [
+        {
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 60,
+          "samples": 3,
+          "riveChanged": 0
+        }
+      ]
+    }
+  ]
+}

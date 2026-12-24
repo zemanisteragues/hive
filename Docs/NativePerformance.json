@@ -1,0 +1,70 @@
+[
+  {
+    "meshes": 1,
+    "renderSHA256": "fb9fff0eb453800bfac678d5559a242b48a7f0abceb243f4313f8e3d8283d9cb",
+    "before": {
+      "medianMs": 0.08165625,
+      "p95Ms": 0.086625,
+      "maxVertexError": 5.422982071392023e-14,
+      "over60HzBudget": 0
+    },
+    "after": {
+      "medianMs": 0.046521,
+      "p95Ms": 0.050417000000000003,
+      "maxVertexError": 2.23196692134837e-13,
+      "over60HzBudget": 0
+    },
+    "speedup": 1.755255690978268
+  },
+  {
+    "meshes": 10,
+    "renderSHA256": "6f04e359bc20dba9a31814cdd5e24aa2fb223fad72655d349cc99345e1022c33",
+    "before": {
+      "medianMs": 0.513396,
+      "p95Ms": 0.5325415,
+      "maxVertexError": 1.2250424425677882e-13,
+      "over60HzBudget": 0
+    },
+    "after": {
+      "medianMs": 0.17344824999999997,
+      "p95Ms": 0.18325000000000002,
+      "maxVertexError": 3.534417274776775e-13,
+      "over60HzBudget": 0
+    },
+    "speedup": 2.959937618280957
+  },
+  {
+    "meshes": 50,
+    "renderSHA256": "cb4919c4a3872341014059749e6c8a7e7ffe6b5a68fa059c204dd7c37ed1628c",
+    "before": {
+      "medianMs": 2.4028020000000003,
+      "p95Ms": 2.5155209999999997,
+      "maxVertexError": 1.227776161923187e-13,
+      "over60HzBudget": 0
+    },
+    "after": {
+      "medianMs": 0.69785425,
+      "p95Ms": 0.7179169999999999,
+      "maxVertexError": 4.2469419276666843e-13,
+      "over60HzBudget": 0
+    },
+    "speedup": 3.4431287048835775
+  },
+  {
+    "meshes": 100,
+    "renderSHA256": "50907cad12c36c38e109b3c425fb972cff2fa134ec3e5026f27fa7d707c21389",
+    "before": {
+      "medianMs": 4.7399895,
+      "p95Ms": 4.881978999999999,
+      "maxVertexError": 1.5136603361137222e-13,
+      "over60HzBudget": 0
+    },
+    "after": {
+      "medianMs": 1.3250312499999999,
+      "p95Ms": 1.3866874999999999,
+      "maxVertexError": 4.74393712526917e-13,
+      "over60HzBudget": 0
+    },
+    "speedup": 3.5772661965519683
+  }
+]

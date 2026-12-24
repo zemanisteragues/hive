@@ -1,0 +1,333 @@
+{
+  "environment": {
+    "chip": "Apple M4",
+    "ramGiB": 16,
+    "macOS": "26.5.1",
+    "versions": {
+      "node": "v24.7.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "chrome": "159.0.8154.113",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))",
+    "webgl": "enabled"
+  },
+  "files": {
+    "Pip.hivepack": {
+      "bytes": 7682,
+      "gzip": 7705
+    },
+    "Pip.js": {
+      "bytes": 102394,
+      "gzip": 13429
+    },
+    "Pip.riv": {
+      "bytes": 17512,
+      "gzip": 7489
+    },
+    "Chase.hivepack": {
+      "bytes": 67264,
+      "gzip": 65929
+    },
+    "Chase.js": {
+      "bytes": 293974,
+      "gzip": 45864
+    },
+    "Chase.riv": {
+      "bytes": 175065,
+      "gzip": 57518
+    },
+    "canvas-lite.js": {
+      "bytes": 515280,
+      "gzip": 124747
+    },
+    "canvas-lite.wasm": {
+      "bytes": 939774,
+      "gzip": 386675
+    },
+    "webgl2.js": {
+      "bytes": 716684,
+      "gzip": 167148
+    },
+    "webgl2.wasm": {
+      "bytes": 2866296,
+      "gzip": 1185128
+    }
+  },
+  "medians": {
+    "hive": {
+      "firstUpdateMs": 14.599999964237213,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.7999999999995,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 328.89504967293544,
+      "cpuMsPerUpdate": 5.48135635512058,
+      "rendererDeltaMiB": 39.8515625
+    },
+    "canvas-lite": {
+      "firstUpdateMs": 77.89999997615814,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 330.43698893022076,
+      "cpuMsPerUpdate": 5.507054274732126,
+      "rendererDeltaMiB": 105.9921875
+    },
+    "webgl2": {
+      "firstUpdateMs": 102.25,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.799999999999272,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 331.622870607309,
+      "cpuMsPerUpdate": 5.526818147960356,
+      "rendererDeltaMiB": 77.7890625
+    }
+  },
+  "results": [
+    {
+      "engine": "hive",
+      "firstUpdateMs": 13.5,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.799999999999727,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 313.59964368899637,
+      "cpuMsPerUpdate": 5.2264435162755225,
+      "rendererDeltaMiB": 39.859375
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 80.60000002384186,
+      "elapsedMs": 6416.400000000001,
+      "updates": 385,
+      "hz": 60.00249361012405,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 329.9058213418286,
+      "cpuMsPerUpdate": 5.498201849500544,
+      "rendererDeltaMiB": 103.46875
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 248.29999995231628,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.799999999999727,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 293.87157066614805,
+      "cpuMsPerUpdate": 4.897732293972308,
+      "rendererDeltaMiB": 77.921875
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 104.5,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.799999999999272,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 288.8964222053234,
+      "cpuMsPerUpdate": 4.814815306702487,
+      "rendererDeltaMiB": 77.265625
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 59.5,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 308.9104396560675,
+      "cpuMsPerUpdate": 5.148293363660238,
+      "rendererDeltaMiB": 106.34375
+    },
+    {
+      "engine": "hive",
+      "firstUpdateMs": 13.200000047683716,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 421.8413299918501,
+      "cpuMsPerUpdate": 7.030396648726511,
+      "rendererDeltaMiB": 39.84375
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 77.29999995231628,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 263.01212955929583,
+      "cpuMsPerUpdate": 4.383353319751339,
+      "rendererDeltaMiB": 106.96875
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 205.70000004768372,
+      "elapsedMs": 6416.400000000001,
+      "updates": 385,
+      "hz": 60.00249361012405,
+      "p95GapMs": 16.799999999999727,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 315.23771061585757,
+      "cpuMsPerUpdate": 5.253743497131399,
+      "rendererDeltaMiB": 77.90625
+    },
+    {
+      "engine": "hive",
+      "firstUpdateMs": 13.799999952316284,
+      "elapsedMs": 6416.3,
+      "updates": 385,
+      "hz": 60.00342876735813,
+      "p95GapMs": 16.799999999999727,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 290.5571531455482,
+      "cpuMsPerUpdate": 4.842342497994237,
+      "rendererDeltaMiB": 40.0625
+    },
+    {
+      "engine": "hive",
+      "firstUpdateMs": 20.299999952316284,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 363.1973548105532,
+      "cpuMsPerUpdate": 6.053132018550427,
+      "rendererDeltaMiB": 39.625
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 100,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.799999999999272,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 379.72895838823604,
+      "cpuMsPerUpdate": 6.328651588306796,
+      "rendererDeltaMiB": 77.90625
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 83.60000002384186,
+      "elapsedMs": 6416.3,
+      "updates": 385,
+      "hz": 60.00342876735813,
+      "p95GapMs": 16.800000000000182,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 338.22908972700355,
+      "cpuMsPerUpdate": 5.636829372507463,
+      "rendererDeltaMiB": 106.453125
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 99.5,
+      "elapsedMs": 6416.5,
+      "updates": 385,
+      "hz": 60.0015584820385,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 366.54365695915163,
+      "cpuMsPerUpdate": 6.108902272411419,
+      "rendererDeltaMiB": 77.46875
+    },
+    {
+      "engine": "hive",
+      "firstUpdateMs": 15.399999976158142,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.799999999999955,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 317.2760924047908,
+      "cpuMsPerUpdate": 5.287715115080778,
+      "rendererDeltaMiB": 39.671875
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 78.5,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.799999999999272,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 330.96815651861294,
+      "cpuMsPerUpdate": 5.5159066999637085,
+      "rendererDeltaMiB": 105.640625
+    },
+    {
+      "engine": "canvas-lite",
+      "firstUpdateMs": 70.20000004768372,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 385.3521303636861,
+      "cpuMsPerUpdate": 6.422268595494949,
+      "rendererDeltaMiB": 104.015625
+    },
+    {
+      "engine": "hive",
+      "firstUpdateMs": 18.699999928474426,
+      "elapsedMs": 6416.400000000001,
+      "updates": 385,
+      "hz": 60.00249361012405,
+      "p95GapMs": 16.799999999999272,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 340.5140069410801,
+      "cpuMsPerUpdate": 5.674997595160381,
+      "rendererDeltaMiB": 39.984375
+    },
+    {
+      "engine": "webgl2",
+      "firstUpdateMs": 98.70000004768372,
+      "elapsedMs": 6416.4,
+      "updates": 385,
+      "hz": 60.00249361012406,
+      "p95GapMs": 16.700000000000728,
+      "gapsOver25Ms": 0,
+      "cpuMsPerSec": 348.00803059876034,
+      "cpuMsPerUpdate": 5.799892798789314,
+      "rendererDeltaMiB": 77.671875
+    }
+  ],
+  "fidelity": {
+    "rive": "2.61.0",
+    "canvas": "1.2.1",
+    "width": 960,
+    "height": 540,
+    "fps": 30,
+    "frames": 192,
+    "pixels": 99532800,
+    "meanAbsoluteChannelError": 0.4906744041495199,
+    "rootMeanSquaredChannelError": 1.4867827469044115,
+    "worstFrameByMAE": {
+      "frame": 34,
+      "mae": 0.5119122942386831,
+      "pixelsOver10": 3575
+    },
+    "percentPixelsAnyChannelDiffAbove10": 0.5759357719264403
+  },
+  "coverage": {
+    "Partial": 31,
+    "Working": 4,
+    "Planned": 15
+  }
+}
