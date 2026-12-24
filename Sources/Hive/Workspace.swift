@@ -77,6 +77,7 @@ struct Workspace: View {
         }
         .frame(minWidth: 1050, minHeight: 695)
         .ignoresSafeArea()
+        .playbackClock(running: editor.playing || editor.player != nil, advance: editor.tick)
         .background(UI.panel.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .tint(UI.accent)

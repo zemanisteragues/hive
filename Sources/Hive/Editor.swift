@@ -73,7 +73,6 @@ final class Editor {
     private var redoStack: [HistoryItem] = []
     private var gesture: Project?
     @ObservationIgnored private let sampler = PoseSampler()
-    @ObservationIgnored private var clock: Task<Void, Never>?
     @ObservationIgnored private var recovery: Task<Void, Never>?
     @ObservationIgnored private var notification: Task<Void, Never>?
     private var forward = true
@@ -161,8 +160,6 @@ final class Editor {
     func scrub(_ value: Double) { stop(); frame = min(Double(clip.duration), max(0, value)); forward = true }
 
     func stop() {
-        clock?.cancel()
-        clock = nil
         player = nil
         playing = false
         preview = false
@@ -190,28 +187,13 @@ final class Editor {
         guard value else { stop(); return }
         if clip.loop != .pingpong { forward = true; if frame >= Double(clip.duration) { frame = 0 } }
         playing = true
-        startClock()
     }
     func setPlayer(_ value: MachinePlayer?) {
         guard let value else { stop(); return }
         player = value
-        startClock()
     }
     func send(_ event: MachineEvent, _ ids: [ID]) {
         if let player { self.player = sendMachineEvent(board.machine, player, event, ids) }
-    }
-    private func startClock() {
-        guard clock == nil else { return }
-        clock = Task { [weak self] in
-            var last = CACurrentMediaTime()
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(16))
-                guard !Task.isCancelled, let self else { return }
-                let now = CACurrentMediaTime()
-                tick(now - last)
-                last = now
-            }
-        }
     }
     func tick(_ elapsed: Double) {
         if let player {

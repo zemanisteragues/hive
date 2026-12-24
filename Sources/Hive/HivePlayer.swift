@@ -89,7 +89,19 @@ public struct HiveView: View {
     @State private var hovered: [ID] = []
     @State private var inside = false
     @State private var pressed: [ID]?
-    public init(player: HivePlayer) { self.player = player }
+    @State private var visible = false
+    private let preferredFramesPerSecond: Int
+    @Environment(\.scenePhase) private var scenePhase
+
+    public init(player: HivePlayer) {
+        self.init(player: player, preferredFramesPerSecond: 120)
+    }
+
+    /// A display-link preference in the range 10...120. The OS selects the actual cadence.
+    public init(player: HivePlayer, preferredFramesPerSecond: Int) {
+        self.player = player
+        self.preferredFramesPerSecond = preferredFramesPerSecond
+    }
     public var body: some View {
         let scene = player.scene
         let board = player.board
@@ -143,15 +155,11 @@ public struct HiveView: View {
                         }
                     })
         }
-        .task(id: player.paused) {
-            var last = CACurrentMediaTime()
-            while !player.paused && !Task.isCancelled {
-                try? await Task.sleep(for: .milliseconds(16))
-                if Task.isCancelled { return }
-                let now = CACurrentMediaTime()
-                player.advance(seconds: now - last)
-                last = now
-            }
-        }
+        .onAppear { visible = true }
+        .onDisappear { visible = false }
+        .playbackClock(
+            running: visible && !player.paused && scenePhase != .background,
+            preferredFramesPerSecond: preferredFramesPerSecond,
+            advance: player.advance(seconds:))
     }
 }
