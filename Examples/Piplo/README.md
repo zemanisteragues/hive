@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open [the home screen](http://127.0.0.1:5210/) or [the live inspector](http://127.0.0.1:5210/?live). On desktop the inspector appears next to the animated characters. On smaller screens, open **Profile → Hive live**. To use the page offline, run `npm run offline` and open `dist/Piplo.html` in the Hive repository root. This single file embeds the font, illustrations and JavaScript.
+Open [the home screen](http://127.0.0.1:5211/) or [the live inspector](http://127.0.0.1:5211/?live). On desktop the inspector appears next to the animated characters. On smaller screens, open **Profile → Hive live**. To use the page offline, run `npm run offline` and open `dist/Piplo.html` in the Hive repository root. This single file embeds the font, illustrations and JavaScript.
 
 The demo starts on lesson three of a five-phrase Spanish unit. The flag switches courses. French and Italian start at lesson one. Use **Guidebook** to look up each phrase. After lesson three, tap the chest to collect gems. Practice a completed lesson to restore a heart.
 
@@ -37,5 +37,4 @@ On macOS, run `npm run export:hive` after saving. The [export script](../../Scri
 
 - `npm test` checks lesson progression, rewards, answer options and stored profiles.
 - `npm run test:browser` builds both formats, then tests desktop and mobile behaviors, Hive SVG playback, pause and resume, interactions and the offline file in installed Google Chrome.
-- `npm run build` writes the hosted version to this directory’s `dist/`. Stop the development server before using `npm run start` on the same port.
-
+- `npm run build` writes the hosted version to this directory’s `dist/`. Run `npm run start` to preview that build on port 5210. Development runs separately on port 5211.

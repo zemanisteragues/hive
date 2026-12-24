@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5210 --strictPort",
+    "dev": "vite --host 127.0.0.1 --port 5211 --strictPort",
     "build": "tsc --noEmit && vite build",
     "offline": "tsc --noEmit && vite build --mode offline",
     "start": "vite preview --host 127.0.0.1 --port 5210 --strictPort",
