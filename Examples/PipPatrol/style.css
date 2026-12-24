@@ -1,0 +1,103 @@
+*{box-sizing:border-box}
+:root{--ink:#173b3a;--pine:#17665e;--cream:#fffae8;--gold:#ffd15b}
+body{
+  min-height:100svh;margin:0;display:grid;place-items:center;color:var(--ink);
+  background:radial-gradient(ellipse 70% 65% at -8% 115%,#78c998 65%,transparent 65.3%),
+    radial-gradient(ellipse 80% 70% at 105% 118%,#89d5ac 70%,transparent 70.3%),
+    radial-gradient(#27877321 1.5px,transparent 1.7px) center/22px 22px,#b4edda;
+  font:600 16px ui-rounded,"Avenir Next","Trebuchet MS",sans-serif
+}
+.symbols,#status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main{width:min(94vw,960px, 135svh);padding:20px 0}
+header,.stats,.logo,.row,footer{display:flex;align-items:center;justify-content:space-between}
+header{margin-bottom:18px}
+.logo{gap:12px}
+.logo svg{background:var(--gold);fill:var(--ink);width:50px;height:50px;border:3px solid;border-radius:34%;padding:5px;transform:rotate(-12deg)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,4.5vw,48px);line-height:1;font-weight:1000;letter-spacing:-.028em;transform:rotate(-3deg);text-shadow:1px 3px var(--cream)}
+.stats{gap:clamp(15px,3vw,36px)}
+small,.row{display:block;font-weight:900;text-transform:uppercase;letter-spacing:.12em;font-size:12px}
+strong{font-size:25px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+#lives{color:#ff5368;-webkit-text-stroke:1.4px #763043;letter-spacing:3px;white-space:nowrap}
+#lives i{font-style:normal;color:transparent}
+button{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #7828bc;outline-offset:3px;z-index:1}
+button:disabled{cursor:default}
+#pause,#start{border:3px solid;border-radius:16px;background:var(--gold);box-shadow:0 4px var(--ink);font-weight:900}
+#pause{width:48px;height:46px;font-size:20px}
+#pause:disabled{background:var(--cream);opacity:.58}
+#start{width:100%;padding:14px 3px;font-size:20px;margin-top:28px}
+#pause:enabled:active,#start:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}
+.game{display:grid;grid-template-columns:1fr 1.95fr;gap:clamp(15px,2.3vw,28px);align-items:center}
+#board,.panel{border:4px solid var(--ink);box-shadow:0 7px var(--ink);border-radius:32px}
+#board{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(7px,1.1vw,14px);
+  padding:clamp(10px,1.4vw,18px);background:var(--pine)
+}
+.tile{position:relative;border:0;aspect-ratio:1;background:#e0f5ee;border-radius:20%;padding:0;box-shadow:0 4px #0f4142;transition:transform .14s}
+.tile:enabled:hover{transform:translateY(-3px)}
+.tile:enabled:active{transform:scale(.96)}
+.panda{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:inherit}
+.badge{position:absolute;top:-2%;right:-2%;width:34%;aspect-ratio:1;background:var(--cream);border:2px solid;border-radius:50%;padding:2%;display:grid;place-items:center;box-shadow:0 2px #19383933}
+.badge svg,#sample svg{height:100%;width:100%;stroke:#3d2936;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.tile b{position:absolute;bottom:5%;left:6%;width:16%;border-radius:35%;background:var(--pine);color:white;font-size:clamp(12px,1.5vw,18px);padding:2px}
+.tile.good{outline:5px solid #74ff88;z-index:1;transform:scale(1.03)}
+.tile.bad{outline:5px solid #fa576e;transform:rotate(-4deg);z-index:1}
+.panel{text-align:center;background:var(--cream);padding:clamp(20px,2.8vw,36px) clamp(15px,2.3vw,27px)}
+#sample{display:grid;place-items:center;width:46%;aspect-ratio:1;margin:0 auto 16px;border-radius:50%;padding:5%;background:#fff2c4;border:2px dashed #daa552}
+#prompt{color:var(--pine);letter-spacing:.2em}
+h2{font-size:clamp(26px,3vw,38px);letter-spacing:-.04em;font-weight:1000;line-height:1.15;margin:4px 0 10px}
+p{font-size:clamp(14px,1.5vw,17px);line-height:1.4;color:#406961}
+.row{display:flex;letter-spacing:.04em;margin:26px 0 8px}
+.track{background:#cce6d3;border:2px solid;border-radius:10px;overflow:hidden}
+#timer{height:12px;background:#36ba87;transform-origin:left}
+#timer.low{background:#ed5e49}
+footer{margin:24px 8px 0;font-size:14px}
+footer b{display:inline-block;min-width:24px;text-align:center;border:1px solid;border-bottom-width:3px;padding:2px 5px;font-size:13px;border-radius:7px;background:#ffffff88}
+@media(max-width:730px),(max-aspect-ratio:1/1){
+  main{width:min(94vw,57svh,555px);padding:14px 0}
+  .game{grid-template-columns:1fr;gap:18px}
+  .panel{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:14px;gap:10px}
+  .mission{display:flex;align-items:center;gap:10px;flex:1}
+  #sample{width:clamp(42px,13vw,72px);margin:0;flex:none;padding:4px}
+  .control{width:37%}
+  h2{font-size:21px;margin:2px 0 3px}
+  p{font-size:12px;line-height:1.25}
+  .row,small{font-size:10px;letter-spacing:0}
+  .row{margin:0 0 4px}
+  #start{border-radius:12px;padding:7px 0;margin-top:9px;font-size:14px}
+  #timer{height:8px}
+  #board,.panel{border-width:3px;box-shadow:0 4px var(--ink);border-radius:22px}
+  .logo{gap:5px}
+  .logo svg,#pause{width:35px;height:35px;padding:3px;border:2px solid;border-radius:12px}
+  .stats{gap:10px}
+  strong{font-size:18px}
+  #lives{letter-spacing:1px;-webkit-text-stroke:.8px #763043}
+  footer{margin:16px 3px 0;font-size:12px}
+  footer b{font-size:11px;min-width:18px}
+}
+@media(max-width:370px){.logo svg{display:none}.panel{padding:10px}#sample{width:34px}}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+
+@media (min-width:550px) and (max-height:550px) and (orientation:landscape){
+  main{width:min(94vw,155svh);padding:8px 0}
+  header{margin-bottom:9px}
+  .stats{gap:12px}
+  .logo svg,#pause{width:31px;height:31px;border:2px solid;border-radius:10px;padding:2px}
+  h1{font-size:25px}
+  strong{font-size:18px}
+  small{font-size:10px}
+  .game{display:grid;grid-template-columns:1fr min(73svh,52vw);gap:16px}
+  .panel{display:block;text-align:center;border-width:3px;padding:12px}
+  .mission{display:block}
+  #sample{width:15svh;padding:4px;margin:0 auto 7px}
+  h2{font-size:21px;margin:0}
+  p{font-size:12px}
+  .control{width:100%}
+  .row{margin:10px 0 4px}
+  #timer{height:6px}
+  #start{font-size:14px;padding:7px;margin-top:10px}
+  #board{gap:7px;padding:8px;border-radius:20px;border-width:3px}
+  .tile b{font-size:10px}
+  footer{display:none}
+}
