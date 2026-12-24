@@ -125,7 +125,7 @@ export function HiveStats({ players, running, toggle }: { players: Players, runn
         <td>{kb(sizes[asset].pack)}</td><td>{kb(sizes[asset].js)}</td>
       </tr>)}</tbody>
     </table>
-    <p>Each JS file includes the player and artwork, before bundling or compression.</p>
+    <p>Both characters share one {kb(sizes.runtime)} player. Sizes are before bundling or compression.</p>
     <button className="primary wide" onClick={toggle}>
       {running ? <><Pause size={19} /> Pause animations</> : <><Play size={19} /> Play animations</>}
     </button>

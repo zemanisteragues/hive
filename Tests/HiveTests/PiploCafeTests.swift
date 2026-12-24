@@ -279,7 +279,7 @@ struct PiploCafeTests {
         let bounce = try #require(source.clips.first { $0.name == "Bounce" })
         try #require(idle.loop == .loop && bounce.loop == .once)
         try #require(source.machine.inputs.contains { $0.name == "Tap" && $0.type == .trigger })
-        let js = try WebExport.data(source, clip: idle, format: .module)
+        let js = try WebExport.data(source, clip: idle, format: .sharedModule)
         if let module = root?.appending(path: "src/hive/Cafe.js") {
             try FileManager.default.createDirectory(
                 at: module.deletingLastPathComponent(), withIntermediateDirectories: true)
