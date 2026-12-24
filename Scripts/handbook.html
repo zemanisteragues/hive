@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hive · Engineering handbook</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#231f39;--muted:#68637e;--accent:#6137c8;--line:#e6e2ef;--lavender:#f2edff}
+body{margin:0;color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body>div{display:grid;grid-template-columns:276px minmax(0,1fr);max-width:1490px;margin:auto}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #9f81ef;outline-offset:3px}
+aside{position:sticky;top:0;height:100dvh;overflow:auto;padding:38px 20px;background:#f9f8fc;border-right:1px solid var(--line)}
+aside>a{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:25px;font-weight:850;letter-spacing:-1px;color:var(--ink)}
+aside>a i{display:block;width:10px;height:33px;transform:skewY(-24deg);background:#713fe4;border-radius:3px;box-shadow:-12px -4px #9770f6,12px 4px #47249e;margin:0 14px}
+small,figcaption{font-size:12px;letter-spacing:1.25px;font-weight:720;text-transform:uppercase;color:var(--muted)}
+input{display:block;margin:28px 0 20px;width:100%;padding:11px 12px;border:1px solid #d6d0e3;border-radius:10px;background:white;font:inherit;font-size:15px}
+nav a,#hits a{display:block;padding:11px;border-radius:8px;text-decoration:none;font-size:15px;font-weight:600;color:#504b64}
+nav a{display:flex;align-items:baseline}
+nav a span{font:12px ui-monospace,monospace;margin-right:10px;color:#817694}
+nav a[aria-current],nav a:hover,#hits a:hover{color:#5231b8;background:#eae3ff}
+#hits:empty{display:none}
+#hits{max-height:45vh;overflow:auto;margin-bottom:16px;font-size:14px;overflow-wrap:anywhere}
+#hits a{font-weight:400;font-size:13px;line-height:1.5;border-bottom:1px solid var(--line)}
+#hits b{display:block;color:var(--accent)}
+aside footer{border-top:1px solid var(--line);padding:16px 10px;margin-top:24px;font-size:14px}
+aside footer a{display:block;margin-block:10px;text-decoration:none}
+main{min-width:0;padding:48px clamp(24px,5vw,76px) 110px}
+main>header{border-bottom:1px solid var(--line);padding-bottom:28px}
+main>header strong{display:block;font-size:clamp(27px,3.5vw,48px);line-height:1.14;letter-spacing:-.055em;margin:.25em 0}
+header small,article:before{color:var(--accent)}
+article{padding:48px 0;border-bottom:1px solid var(--line);min-width:0;counter-increment:chapter}
+article:before{content:"CHAPTER 0" counter(chapter);font:600 12px ui-monospace,monospace;letter-spacing:1.8px}
+article h1,article h2,article h3{letter-spacing:-.035em;line-height:1.25}
+article h1{font-size:clamp(29px,3vw,41px);margin:6px 0 24px}
+article h2{font-size:26px;margin:42px 0 12px}
+article h3{font-size:20px;margin-top:32px}
+p,li{max-width:85ch}
+li+li{margin-top:8px}
+main :target{scroll-margin-top:24px}
+main :is(p,li,tr,h2,h3):target{background:#fff2c3}
+main :is(p,li,td,th,a){overflow-wrap:anywhere}
+main code{font: .89em/1.5 ui-monospace,"SFMono-Regular",monospace;background:#f4f2f8;border-radius:5px;padding:2px 4px;color:#4d3672}
+main pre{padding:16px;background:#29253c;overflow:auto;border-radius:10px}
+main pre code{background:none;color:#f6f3ff;padding:0}
+.sheet,figure{border:1px solid var(--line);border-radius:12px;overflow:auto;margin:20px 0 32px}
+.sheet table{width:100%;min-width:610px;border-collapse:collapse;font-size:14px;line-height:1.5}
+.sheet th,.sheet td{padding:12px 14px;vertical-align:top;text-align:left}
+.sheet th{color:#463c63;background:#f4f1fb}
+.sheet td{border-top:1px solid var(--line)}
+.sheet tr:hover{background:#fbfaff}
+.sheet td:first-child{min-width:125px}
+figure{padding:14px}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px}
+figcaption button{font:inherit;font-size:13px;font-weight:600;border:0;flex-shrink:0;color:var(--accent);background:var(--lavender);padding:9px 13px;border-radius:9px;cursor:pointer}
+.pane{margin-top:15px;overflow:auto}
+.pane>svg{display:block;margin:auto;height:auto}
+.pane.full>svg{width:max-content}
+@media(max-width:820px){
+body>div{display:block}
+aside{height:auto;position:static;padding:18px;border:0;border-bottom:1px solid var(--line)}
+aside small,aside footer{display:none}
+input{margin:15px 0 12px}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+nav a{padding:7px 3px;font-size:13px}
+nav a span{margin-right:5px;font-size:10px}
+main{padding:24px 16px 72px}
+article{padding:28px 0}
+article h2{font-size:23px}
+figure{padding:9px}
+}
+@media print{
+aside,button{display:none}
+body>div{display:block}
+main{padding:0;font-size:11pt}
+article+article{break-before:page}
+figure,tr{break-inside:avoid}
+.sheet,.pane,pre{overflow:visible}
+.sheet table{min-width:0;font-size:9pt}
+main pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.pane>svg{width:100%!important;max-height:85vh}
+}
+</style>
+</head>
+<body>
+<div>
+<aside>
+<a href="#top"><i aria-hidden="true"></i>Hive</a>
+<input type="search" placeholder="Search the handbook" aria-label="Search the handbook">
+<div id="hits" aria-live="polite"></div>
+<nav aria-label="Chapters"></nav>
+<footer><a href="README.md">All documentation ↗</a><a href="../README.md">Project README ↗</a></footer>
+</aside>
+<main id="top">
+<header><small>Hive / Engineering</small><strong>Engineering handbook</strong>From the editable project to the frame on screen.</header>
+<!-- CHAPTERS -->
+</main>
+</div>
+<script>
+const nav = document.querySelector('nav')
+const articles = [...document.querySelectorAll('article')]
+const index = []
+articles.forEach((article, i) => {
+  const name = { Operations: 'Operations', RefreshRates: 'Playback timing' }[article.id] ??
+    article.querySelector('h1').textContent.replace(/^Hive /i,'').replace(/^./, c => c.toUpperCase())
+  const link = document.createElement('a')
+  const num = document.createElement('span')
+  num.textContent = '0' + (i + 1)
+  link.append(num, name)
+  link.href = '#' + article.id
+  nav.append(link)
+  let section = name
+  for (const node of article.querySelectorAll('h2,h3,p,li,tr,pre')) {
+    if (/^H/.test(node.tagName)) section = node.textContent
+    if (!node.id) node.id = 'item-' + index.length
+    index.push({id:node.id,section,text:node.textContent.replace(/\s+/g,' ').trim()})
+  }
+})
+function track() {
+  const active = articles.findLastIndex(a => a.getBoundingClientRect().top < innerHeight * .35)
+  const link = nav.children[Math.max(0, active)]
+  if (!link.hasAttribute('aria-current')) {
+    nav.querySelector('[aria-current]')?.removeAttribute('aria-current')
+    link.setAttribute('aria-current', 'location')
+  }
+}
+track()
+addEventListener('scroll', track, {passive:true})
+for (const figure of document.querySelectorAll('figure')) {
+  const pane = figure.querySelector('.pane')
+  const button = document.createElement('button')
+  button.textContent = 'Full size'
+  button.onclick = () => {
+    const full = pane.classList.toggle('full')
+    const svg = pane.querySelector('svg')
+    svg.style.width = full ? svg.viewBox.baseVal.width + 'px' : '100%'
+    button.textContent = full ? 'Fit diagram' : 'Full size'
+  }
+  figure.querySelector('figcaption').append(button)
+}
+const search = document.querySelector('input')
+const hits = document.querySelector('#hits')
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase()
+  hits.replaceChildren()
+  if (!q) return
+  for (const item of index) {
+    const at = item.text.toLowerCase().indexOf(q)
+    if (at === -1) continue
+    const a = document.createElement('a')
+    a.href = '#' + item.id
+    const b = document.createElement('b')
+    b.textContent = item.section
+    a.append(b, (at > 32 ? '…' : '') + item.text.slice(Math.max(0, at - 32), at + q.length + 55))
+    hits.append(a)
+    if (hits.children.length === 24) break
+  }
+  if (!hits.children.length) hits.textContent = 'No matches'
+})
+search.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && hits.firstElementChild) hits.firstElementChild.click()
+})
+</script>
+</body>
+</html>

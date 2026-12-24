@@ -2,13 +2,37 @@
 
 Hive is a native macOS editor for interactive vector animation. It includes a SwiftUI editor, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player. Projects are versioned JSON files with the `.hive` extension. Files stay local unless you choose a shared folder or distribute an export.
 
+[Engineering handbook](Docs/Handbook.html) · [Documentation index](Docs/README.md) · [Architecture](Docs/Architecture.md) · [ER diagrams](Docs/EntityRelationships.md) · [Data dictionary](Docs/DataDictionary.md) · [Build and test](Docs/Operations.md)
+
 ![Hive editor showing the editable Orbit Buddy example](Docs/Editor.png)
 
 ## Try the learning app
 
-[Piplo](Examples/Piplo/README.md) uses two Hive state machines on a responsive language-learning home screen. Tap the red panda or coffee cup, try a café lesson and open **Hive live** to watch clip changes. Run `npm ci && npm run dev` in `Examples/Piplo`, or use `npm run offline` there to generate `dist/Piplo.html` in the repository root.
+[Piplo](Examples/Piplo/README.md) is a responsive React and TypeScript language-learning demo. Six original Hive artboards power the dashboard, the guidebook and rewards, and a ten-scene tour with eleven actor instances. Try a café lesson, switch between Spanish, French and Italian, or open the inspector to see which clip and renderer are active.
 
-The [scrolling tour](http://127.0.0.1:5211/?tour) places eleven Hive characters across ten scenes. [Explore the scroll measurements](Docs/PiploScroll.html) or [review the trials](Docs/PiploScroll.json). The benchmark compares two builds of the same tour and samples the public Duolingo homepage separately.
+```sh
+cd Examples/Piplo
+npm ci
+npm run dev
+```
+
+Open [the learning path](http://127.0.0.1:5211/), [Hive live](http://127.0.0.1:5211/?live) or [the scrolling tour](http://127.0.0.1:5211/?tour). To build a single offline file run `npm run offline` from the same directory and open `dist/Piplo.html` in the repository root.
+
+| Try it | What moves | Editable project |
+| --- | --- | --- |
+| [Turn a phrasebook page](http://127.0.0.1:5211/?tour#guidebook) | A mailbird pushes off the book, spreads its wings, delivers letters and lands. The guidebook on the path uses the same player. | [Library](Examples/Piplo/art/Library.hivepack), 10,318 bytes |
+| [Open the treasure chest](http://127.0.0.1:5211/?tour#treasure) | A hinged lid swings back, coins tumble and gems fan out. Complete lesson three to see the same animation when collecting a reward. | [Vault](Examples/Piplo/art/Vault.hivepack), 12,095 bytes |
+
+[![Mailbird and letters taking flight above an open guidebook](Examples/Piplo/Library.png)](http://127.0.0.1:5211/?tour#guidebook)
+
+## High-refresh playback
+
+- The **macOS editor and SwiftUI player** follow the display clock and request up to 120 Hz. `HiveView(player: player, preferredFramesPerSecond: 60)` selects a lower preference. See the [iPhone host setting](Docs/iOS.md#display-cadence).
+- **Piplo** targets 30 idle updates/s. Select 60 or 120 Hz for interactions in Settings, Hive live or the tour. Motion preferences, visibility and pause controls still apply. The hosted app loads the new illustrations separately when needed.
+- **JavaScript** exports support `player.setFrameRates(30, 120)`. The [web API](Docs/Web.md#control-playback-cost) explains how the shared callback, independent clocks, Canvas reuse and SVG fallback work.
+- **Verification** covers simulated clocks through 240 Hz. A visible Chrome run on this Mac reached 74.9 active updates/s on both new scenes with the 120 limit, versus about 60 at the lower setting. Physical 120 Hz presentation still needs device verification. [Read the test method and results](Docs/RefreshRates.md) or run `npm run bench:refresh -- --headed` in `Examples/Piplo`.
+
+The [scroll comparison](Docs/PiploScroll.html) and [raw trials](Docs/PiploScroll.json) measured the earlier four-artboard tour. They compare two Piplo builds and sample the public Duolingo page separately. Those results predate the mailbird, chest and higher interaction cap.
 
 ## Play the games
 
@@ -32,7 +56,7 @@ node Scripts/bench-horse.mjs
 
 [Explore web playback results](Docs/WebSpeed.html) or [repeat the tests](Docs/WebSpeed.md). Compare synchronized playback, mixed and independent poses, Pip Patrol, memory use and export sizes. The [earlier performance report](Docs/Performance.html) covers native mesh rendering and Graveyard Dash.
 
-## What’s new in 0.3
+## Editor and runtime features
 
 [Browse the Rive feature inventory](Docs/Parity.html) or [read the Markdown version](Docs/Coverage.md). All six priority areas have initial implementations and remaining gaps. Keep a Hive project as your editable master. Use 0.3 or later for documents with meshes, layouts or scripts. Older versions can discard these features when saving.
 
@@ -47,7 +71,7 @@ node Scripts/bench-horse.mjs
 
 ## Run
 
-Open `dist/Hive.app` on the build Mac. The bundle is signed locally for testing. To build from source, use macOS 14 or later and a Swift 6.2 toolchain with the macOS SDK. Development used Xcode 26.3 on Apple silicon. There are no third-party package dependencies.
+Open `dist/Hive.app` on the build Mac. The bundle is signed locally for testing. To build from source, use macOS 14 or later and a Swift 6.2 toolchain with the macOS SDK. Development used Xcode 26.3 on Apple silicon. The Swift package has no third-party package dependencies. Piplo has its own npm lockfile.
 
 ```sh
 swift run Hive
@@ -173,6 +197,8 @@ The example above uses Orbit Buddy. [View the example graph](Docs/StateMachine.p
 
 ## Engineering and verification
 
+The [handbook](Docs/Handbook.html) brings together the [component architecture](Docs/Architecture.md), [runtime sequence and state diagrams](Docs/RuntimeFlows.md), [entity relationships](Docs/EntityRelationships.md), [field dictionary](Docs/DataDictionary.md), [timing tests](Docs/RefreshRates.md) and [operations guide](Docs/Operations.md). The [documentation index](Docs/README.md) links all example guides, benchmark reports and raw trials.
+
 - `Sources/HiveEngine` contains the C++ sampler and a C-compatible boundary. The caller owns the contiguous key, range and output buffers. Sampling performs binary search and bracketed cubic time inversion without heap allocation in the C++ loop.
 - `Sources/Hive` contains the document model, validation, editing transactions, renderer and playback. The editor and public player use the same pose sampler, binding logic and constraint solver.
 - `Sources/HiveDesktop` launches the macOS application. `Scripts/package-app.sh` generates the icon, assembles the bundle and verifies its local signature.
@@ -183,4 +209,4 @@ The example above uses Orbit Buddy. [View the example graph](Docs/StateMachine.p
 - `xcrun swift Scripts/check-web.swift Examples/Pip/Pip.html` verifies WebKit playback. See the [Rive test instructions](Docs/Riv.md) for independent official runtime checks.
 - `python3 Scripts/build-coverage.py` regenerates the searchable HTML report from the Markdown inventory.
 
-See the [coverage notes](Docs/Coverage.md) for limitations and the documented Rive workflows used as references.
+Use [the handbook build steps](Docs/Operations.md#build-the-offline-handbook) to refresh the offline reader after documentation changes. See the [coverage notes](Docs/Coverage.md) for limitations and the documented Rive workflows used as references.
