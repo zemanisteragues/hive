@@ -131,6 +131,20 @@
 
 .tour .tour-art, .tour .tour-actor { position: absolute }
 .tour .tour-art { inset: 0; width: 100%; pointer-events: none; overflow: visible }
+.tour .journey-art { position: absolute; width: 88%; top: 5%; left: 6% }
+.tour .tour-unlock {
+  margin-top: 26px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #9f4800;
+  padding: 10px 17px;
+  gap: 9px;
+  border: 2px solid #ffcc61;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px #ffcc61;
+}
+.tour .tour-unlock:active { transform: translateY(3px) }
 .tour .tour-character { display: block; width: 100%; aspect-ratio: 400 / 350; border-radius: 42% }
 .tour .tour-character:focus-visible { outline-offset: -15px }
 .tour .tour-character[data-hive=Pip] { aspect-ratio: 1 }
@@ -240,7 +254,7 @@
   .tour .tour-flags, .tour .tour-order { justify-content: center }
   .tour .tour-flags button { min-width: 28% }
   .tour .tour-order { font-size: 19px }
-  .tour .tour-quest, .tour .tour-book { margin-inline: auto }
+  .tour .tour-quest, .tour .tour-book, .tour .tour-unlock { margin-inline: auto }
   .tour .tour-book b { font-size: 19px }
   .tour footer { min-height: 114px }
   .tour footer .tour-brand { display: none }

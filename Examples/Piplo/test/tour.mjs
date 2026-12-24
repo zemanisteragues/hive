@@ -42,6 +42,8 @@ async function openTour(t, options) {
   assert.equal(await page.locator('[data-scene]').count(), 10)
   assert.equal(await page.locator('#start .stage > div').count(), 0, 'distant actors should mount lazily')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+    .some(r => /\/(Library|Vault)-[^/]+\.js$/.test(r.name))), false)
   return page
 }
 
@@ -79,6 +81,23 @@ for (const mobile of [false, true]) {
     await page.locator('.tour-sample[lang=fr]').waitFor()
     await page.locator('#languages .stage > div').waitFor()
     await checkPaints(page, true)
+    for (const [id, asset, action] of [
+      ['guidebook', 'Library', 'Next phrase'], ['treasure', 'Vault', 'Try opening the chest'],
+    ]) {
+      await page.locator('#' + id).evaluate(node => node.scrollIntoView())
+      const actor = page.locator('[data-hive=' + asset + '] canvas')
+      await actor.waitFor()
+      await checkPaints(page, true)
+      // A real state transition replaces the idle surface after its fade.
+      const idle = await actor.elementHandle()
+      await page.getByRole('button', { name: action }).click()
+      await page.waitForFunction(canvas => !canvas.isConnected, idle)
+      await actor.waitFor()
+      await checkPaints(page, true)
+      await page.getByRole('button', { name: 'Pause animations' }).click()
+      await checkPaints(page, false)
+      await page.getByRole('button', { name: 'Play animations' }).click()
+    }
     await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
     await page.locator('#start [data-hive="Cafe"] .stage > div').waitFor()
     await checkPaints(page, true)

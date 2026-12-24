@@ -32,10 +32,10 @@ function boundary(rootMargin: string) {
   }
 }
 
-const nearby = boundary('360px 0px')
+export const nearby = boundary('360px 0px')
 const onscreen = boundary('0px')
 
-export function useCharacter(mount: Mount, running: boolean, register?: (p?: Player) => void) {
+export function useCharacter(mount: Mount | undefined, running: boolean, register?: (p?: Player) => void) {
   const host = useRef<HTMLSpanElement>(null)
   const player = useRef<Player | undefined>(undefined)
   const { rate } = usePlayback()
@@ -46,13 +46,15 @@ export function useCharacter(mount: Mount, running: boolean, register?: (p?: Pla
   }, [rate])
   const allow = useRef<(enabled: boolean) => void>(() => {})
   useEffect(() => {
+    if (!mount) return
+    const create = mount
     const node = host.current!
     let enabled = false
     let visible = false
     function prepare() {
       if (player.current) return
       // Hive falls back to SVG for clips requiring grouped transparency.
-      const p = mount(node, { renderer: 'canvas', autoplay: false })
+      const p = create(node, { renderer: 'canvas', autoplay: false })
       p.setFrameRates(30, currentRate.current)
       player.current = p
       register?.(p)
@@ -68,6 +70,7 @@ export function useCharacter(mount: Mount, running: boolean, register?: (p?: Pla
     const stopPreload = nearby(node, near => { if (near) prepare() })
     const stopVisibility = onscreen(node, value => { visible = value; sync() })
     return () => {
+      allow.current = () => {}
       stopPreload()
       stopVisibility()
       player.current?.destroy()

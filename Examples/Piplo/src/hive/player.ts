@@ -8,6 +8,7 @@ export interface Player {
   setFrameRates(idle: number, active?: number): boolean
   set(name: string, value: number): boolean
   fire(name: string): boolean
+  reset(): void
   play(): void
   pause(): void
   destroy(): void

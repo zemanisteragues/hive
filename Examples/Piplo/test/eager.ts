@@ -3,10 +3,16 @@
 import { useEffect, useRef } from 'react'
 import type { Mount, Player } from '../src/hive/player'
 
-export function useCharacter(mount: Mount, running: boolean, register?: (player?: Player) => void) {
+export function nearby(_node: Element, ready: (visible: boolean) => void) {
+  ready(true)
+  return () => {}
+}
+
+export function useCharacter(mount: Mount | undefined, running: boolean, register?: (player?: Player) => void) {
   const host = useRef<HTMLSpanElement>(null)
   const player = useRef<Player | undefined>(undefined)
   useEffect(() => {
+    if (!mount) return
     const handle = mount(host.current!, { autoplay: false, renderer: 'svg' })
     player.current = handle
     register?.(handle)

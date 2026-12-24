@@ -5,6 +5,7 @@ import { Quests, Week } from './Progress'
 import { answer, choicesFor, claimChest, courses, initialProfile, lessons, standings, type Profile } from './course'
 import { RateControl } from './Playback'
 import { HiveStats, type Players } from './Animation'
+import Journey from './Journey'
 import pipMark from './art/pip.svg'
 
 export type Page = 'quests' | 'league' | 'profile' | 'settings' | 'stats' | 'practice' |
@@ -94,6 +95,9 @@ export function Panels({ page, open, players, running, ...actions }: ProfileActi
     switch (page) {
       case 'guide': return <>
         <h2 id="dialog-title"><BookOpen /> Café guidebook</h2>
+        <div className="guide-art">
+          <Journey asset="Library" running={running} cue={1} />
+        </div>
         <p>Five phrases in {courses[language].title} for your next café visit.</p>
         <div className="list">{lessons.map(lesson => <div key={lesson.en}>
           <b lang={language}>{lesson[language]}</b><span>{lesson.en}</span></div>)}</div>
@@ -103,6 +107,9 @@ export function Panels({ page, open, players, running, ...actions }: ProfileActi
         const collected = profile.chests[language]
         return <>
           <h2 id="dialog-title"><Icon name={collected ? 'gem' : 'chest'} size={40} /> {collected ? 'Reward collected' : 'Treasure chest'}</h2>
+          <div className="reward-art">
+            <Journey asset="Vault" running={running} interactive={collected} cue={collected ? 1 : 0} />
+          </div>
           <p>{collected ? '20 gems from this chest are in your collection.' : done >= 3 ?
             'You finished three café lessons. Your 20 gems are ready!' :
             'Complete lesson 3 to collect 20 gems.'}</p>

@@ -132,6 +132,9 @@ export function HiveStats({ players, running, toggle }: { players: Players, runn
       </tr>)}</tbody>
     </table>
     <p>Both characters share one {kb(sizes.runtime)} player. Sizes are before bundling or compression.</p>
+    <div className="scene-links">
+      <a href="?tour#guidebook">Mailbird ↗</a><a href="?tour#treasure">Gem shower ↗</a>
+    </div>
     <button className="primary wide" onClick={toggle}>
       {running ? <><Pause size={19} /> Pause animations</> : <><Play size={19} /> Play animations</>}
     </button>

@@ -560,8 +560,20 @@ th:last-child, td:last-child { text-align: right }
 }
 .playback-rate select:focus-visible { outline: 3px solid #977ffe; outline-offset: 3px }
 .playback-rate svg { position: absolute; top: 50%; right: 9px; transform: translateY(-50%); pointer-events: none }
+.scene-links { display: flex; justify-content: space-around; gap: 6px; font-size: 14px; color: var(--deep); font-weight: 850 }
+.scene-links a:hover { text-decoration: underline }
 .panel th, .panel td { white-space: nowrap }
 .panel td[data-rate] { color: var(--deep); font-weight: 900 }
+.journey-art { display: block; width: 100%; aspect-ratio: 400 / 350; border-radius: 35% }
+.journey-art:focus-visible { outline-offset: -8px }
+.guide-art, .reward-art {
+  width: min(100%, 31vh, 268px);
+  aspect-ratio: 400 / 350;
+  margin: 13px auto 0;
+  background: radial-gradient(closest-side, #ede7ff 95%, transparent 96%);
+}
+.guide-art { width: min(100%, 23vh, 215px) }
+.reward-art { background: radial-gradient(closest-side, #fff0bf 95%, transparent 96%) }
 @media (max-width: 360px) {
   .panel table, .panel th { font-size: 11px }
 }

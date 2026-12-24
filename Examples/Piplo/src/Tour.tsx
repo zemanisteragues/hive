@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowDown, ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import Journey from './Journey'
 import { RateControl } from './Playback'
 import { TourCharacter } from './TourCharacter'
 import { Icon, type IconName } from './Icons'
@@ -187,7 +188,8 @@ function Trail({ running }: { running: boolean }) {
   </>
 }
 
-function Celebration({ treasure = false, running }: { treasure?: boolean, running: boolean }) {
+function Celebration({ cue, running }: { cue?: number, running: boolean }) {
+  const treasure = cue !== undefined
   return <>
     <Art>
       <circle cx="276" cy="240" r="212" fill={treasure ? '#ffde79' : '#eeeaff'}/>
@@ -202,48 +204,35 @@ function Celebration({ treasure = false, running }: { treasure?: boolean, runnin
       <Spark x={112} y={321} size={26} color="#fff"/>
       <Spark x={403} y={103} size={17} color="#fff"/>
       {treasure ? <>
-        <Stamp name="gem" x={70} y={145} size={78} rotation={-23}/>
-        <Stamp name="gem" x={423} y={47} size={101} rotation={19}/>
-        <Stamp name="gem" x={225} y={16} size={61} rotation={-10}/>
+        <Stamp name="gem" x={28} y={105} size={70} rotation={-23}/>
+        <Stamp name="gem" x={423} y={35} size={81} rotation={19}/>
+        <Spark x={237} y={33} color="#fff"/>
       </> : <>
         <Stamp name="xp" x={99} y={23} size={95} rotation={-14}/>
         <Stamp name="target" x={441} y={61} size={103} rotation={17}/>
         <Stamp name="medal" x={17} y={290} size={108} rotation={-18}/>
       </>}
     </Art>
-    <Actor running={running} asset="Trophy" x={treasure ? 115 : 65} y={treasure ? 39 : 47} width={430}/>
-    {treasure && <Art>
-      <Stamp name="chest" x={24} y={228} size={213} rotation={-6}/>
-      <Stamp name="gem" x={178} y={354} size={96} rotation={14}/>
-      <Spark x={111} y={235} color="#fff"/>
-    </Art>}
+    {treasure ? <Journey asset="Vault" running={running} cue={cue}/> :
+      <Actor running={running} asset="Trophy" x={65} y={47} width={430}/>}
   </>
 }
 
-function Study({ running }: { running: boolean }) {
+function Study({ running, cue }: { running: boolean, cue: number }) {
   return <>
     <Art>
-      <circle cx="283" cy="234" r="214" fill="#d9ccff"/>
-      <g transform="rotate(-13 272 230)">
-        <rect x="73" y="50" width="372" height="342" rx="26" fill="#5e42c6"/>
-        <rect x="73" y="42" width="372" height="332" rx="26" fill="#8360e7"/>
-        <rect x="88" y="66" width="342" height="291" rx="16" fill="#d8d2ff"/>
-        <rect x="88" y="57" width="342" height="291" rx="16" fill="#fff"/>
-        <path d="M130 105h90m-90 42h267m-267 38h267m-267 38h267" stroke="#e6ddff" strokeWidth="14"/>
-        <path d="M130 105h90" stroke="#a58df5" strokeWidth="14"/>
-        <path d="M349 52h47v73l-24-15-23 15Z" fill="#ff6376"/>
-        <path d="M349 52h29v56l-6-4-23 15Z" fill="#ff8792"/>
-        {[119, 180, 241, 302].map(y => <g key={y}>
-          <circle cx="110" cy={y} r="12" fill="#7256ca"/>
-          <path d={`M58 ${y}h55`} stroke="#462f97" strokeWidth="18"/>
-          <path d={`M58 ${y-4}h55`} stroke="#9c8cf1" strokeWidth="12"/>
-        </g>)}
-      </g>
-      <Stamp name="cards" x={383} y={55} size={144} rotation={6}/>
-      <Spark x={55} y={318}/>
-      <Spark x={480} y={326} color="#fff"/>
+      <circle cx="280" cy="237" r="216" fill="#dcd3ff"/>
+      <Cloud x={60} y={115} scale={1.12} color="#f6f4ff"/>
+      <Cloud x={355} y={161} scale={1.31} color="#f6f4ff"/>
+      <path d="M92 267C-25 165 92 38 207 88S357 115 432 58" fill="none"
+        stroke="#ad96f9" strokeWidth="5" strokeDasharray="9 14"/>
+      <Stamp name="cards" x={396} y={25} size={109} rotation={15}/>
+      <Spark x={45} y={146} size={13} color="#9980ff"/>
+      <Spark x={496} y={255} color="#fff"/>
+      <Spark x={191} y={47} size={11}/>
+      <ellipse cx="280" cy="381" rx="228" ry="51" fill="#c2b0ff"/>
     </Art>
-    <Actor running={running} asset="Cafe" x={72} y={88} width={408}/>
+    <Journey asset="Library" running={running} cue={cue}/>
   </>
 }
 
@@ -283,9 +272,12 @@ function Friends({ running }: { running: boolean }) {
   </>
 }
 
-function Phrasebook({ language }: { language: Language }) {
+function Phrasebook({ language, onTurn }: { language: Language, onTurn: () => void }) {
   const [index, setIndex] = useState(1)
-  const move = (step: number) => setIndex((index + step + lessons.length) % lessons.length)
+  function move(step: number) {
+    setIndex((index + step + lessons.length) % lessons.length)
+    onTurn()
+  }
   return <div className="tour-book">
     <button onClick={() => move(-1)} aria-label="Previous phrase"><ChevronLeft /></button>
     <div aria-live="polite" aria-atomic="true">
@@ -298,6 +290,12 @@ function Phrasebook({ language }: { language: Language }) {
 
 export function Tour({ running, toggle }: { running: boolean, toggle: () => void }) {
   const [language, setLanguage] = useState<Language>('es')
+  const [turns, turn] = useState(0)
+  const [opens, unlock] = useState(0)
+  useEffect(() => {
+    // A bookmarked section may only exist after the lazy tour has loaded.
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [])
   return <div className="tour" id="top">
     <header>
       <div className="tour-bar">
@@ -354,10 +352,10 @@ export function Tour({ running, toggle }: { running: boolean, toggle: () => void
         </div>
       </Stop>
 
-      <Stop slug="guidebook" scene={<Study running={running} />}>
+      <Stop slug="guidebook" scene={<Study running={running} cue={turns}/>}>
         <h2>Need a word?<br/><em>Take a peek.</em></h2>
         <p>Keep all five phrases close with the café guidebook. Flip through a few in {courses[language].title} right here.</p>
-        <Phrasebook language={language}/>
+        <Phrasebook language={language} onTurn={() => { if (running) turn(n => n + 1) }}/>
       </Stop>
 
       <Stop slug="hearts" scene={<Hearts running={running} />}>
@@ -365,9 +363,12 @@ export function Tour({ running, toggle }: { running: boolean, toggle: () => void
         <p>A wrong answer costs a heart. Read the hint, try again and win a heart back by reviewing a lesson you’ve finished.</p>
       </Stop>
 
-      <Stop slug="treasure" scene={<Celebration running={running} treasure />}>
+      <Stop slug="treasure" scene={<Celebration running={running} cue={opens} />}>
         <h2>Find a little <em>treasure.</em></h2>
         <p>After lesson three, tap the chest on your path to collect 20 gems. A fresh chest awaits you in each language.</p>
+        {running && <button className="tour-unlock" onClick={() => unlock(n => n + 1)}>
+          <Icon name="gem" size={31}/>{opens ? 'Shower me in gems again' : 'Try opening the chest'}
+        </button>}
       </Stop>
 
       <Stop slug="return" scene={<Flight running={running} night />}>

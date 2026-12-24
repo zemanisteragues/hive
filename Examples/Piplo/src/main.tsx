@@ -50,6 +50,7 @@ function App() {
   const [local, saved] = useState(true)
   const players: Players = useRef({})
   const running = useMotion(profile.motion)
+  const dashboardRunning = running && (!page || page === 'stats')
   const { language } = profile
   const done = profile.progress[language]
   const finished = done === lessons.length
@@ -120,9 +121,9 @@ function App() {
                 {finished ? 'Review' : 'Continue'} <ArrowRight size={22} strokeWidth={3} />
               </button>
             </div>
-            <Animation asset="Pip" players={players} running={running} message={courses[language].greeting} />
+            <Animation asset="Pip" players={players} running={dashboardRunning} message={courses[language].greeting} />
           </section>
-          <Path profile={profile} players={players} running={running} start={start}
+          <Path profile={profile} players={players} running={dashboardRunning} start={start}
             guide={() => open('guide')} chest={() => open('reward')} />
           <a className="tour-link" href="?tour">Explore Piplo’s animated tour <ArrowRight size={19} /></a>
         </div>

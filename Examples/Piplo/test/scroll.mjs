@@ -180,6 +180,10 @@ async function trial(variant, url, roundNumber) {
       }))
     } else {
       await page.locator('[data-scene="hello"] [data-hive] :is(svg, canvas)').first().waitFor()
+      if (variant === 'eager') {
+        await page.waitForFunction(() => [...document.querySelectorAll('[data-hive]')]
+          .every(actor => actor.querySelector('.stage > div')))
+      }
       const mounted = await page.locator('[data-hive] :is(canvas, svg)').count()
       const actors = await page.locator('[data-hive]').count()
       assert.ok(actors >= 10 && (variant === 'eager' ? mounted === actors : mounted < actors))
