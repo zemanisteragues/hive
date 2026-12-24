@@ -11,6 +11,7 @@
     "export:hive": "../../Scripts/export-piplo.sh",
     "test": "node --test test/*.test.mjs",
     "bench:scroll": "node test/scroll.mjs",
+    "bench:refresh": "node test/refresh.mjs",
     "test:browser": "npm run build && npm run offline && node test/browser.mjs && node test/tour.mjs"
   },
   "dependencies": {
