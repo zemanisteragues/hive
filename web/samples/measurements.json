@@ -1,0 +1,116 @@
+{
+  "method": "Each .hive file contains the exact editable JSON bytes inside its matching .hivepack. The packed size includes the 12-byte HivePack v1 header and the checksummed zlib stream. Every pair was checked by decompressing and recompressing the project byte for byte. Reduction is the difference in file sizes divided by the .hive size. These figures measure file size on disk, before any HTTP compression.",
+  "webExport": "The optional JS size measures the browser module exported from each scene before bundling. The web player uses this separate module and a shared runtime. The module sizes exclude that runtime.",
+  "runtimeBytes": 26999,
+  "samples": [
+    {
+      "id": "Library",
+      "name": "Library",
+      "hiveBytes": 121771,
+      "packBytes": 10318,
+      "jsBytes": 102169,
+      "reductionPercent": 91.53,
+      "width": 400,
+      "height": 350,
+      "layers": 115,
+      "tracks": 91,
+      "keyframes": 631,
+      "clips": [
+        "Idle",
+        "Flight"
+      ],
+      "trigger": "Tap"
+    },
+    {
+      "id": "Vault",
+      "name": "Vault",
+      "hiveBytes": 177201,
+      "packBytes": 12095,
+      "jsBytes": 149119,
+      "reductionPercent": 93.17,
+      "width": 400,
+      "height": 350,
+      "layers": 197,
+      "tracks": 129,
+      "keyframes": 815,
+      "clips": [
+        "Idle",
+        "Treasure"
+      ],
+      "trigger": "Tap"
+    },
+    {
+      "id": "Pip",
+      "name": "Pip",
+      "hiveBytes": 78194,
+      "packBytes": 7681,
+      "jsBytes": 91421,
+      "reductionPercent": 90.18,
+      "width": 640,
+      "height": 640,
+      "layers": 97,
+      "tracks": 48,
+      "keyframes": 311,
+      "clips": [
+        "Hello",
+        "Hop",
+        "Listen"
+      ],
+      "trigger": "Jump"
+    },
+    {
+      "id": "Cafe",
+      "name": "Café",
+      "hiveBytes": 57209,
+      "packBytes": 5927,
+      "jsBytes": 52582,
+      "reductionPercent": 89.64,
+      "width": 300,
+      "height": 260,
+      "layers": 68,
+      "tracks": 36,
+      "keyframes": 202,
+      "clips": [
+        "Idle",
+        "Bounce"
+      ],
+      "trigger": "Tap"
+    },
+    {
+      "id": "Travel",
+      "name": "Travel",
+      "hiveBytes": 60074,
+      "packBytes": 6148,
+      "jsBytes": 54782,
+      "reductionPercent": 89.77,
+      "width": 400,
+      "height": 350,
+      "layers": 68,
+      "tracks": 34,
+      "keyframes": 208,
+      "clips": [
+        "Idle",
+        "Bounce"
+      ],
+      "trigger": "Tap"
+    },
+    {
+      "id": "Trophy",
+      "name": "Trophy",
+      "hiveBytes": 84055,
+      "packBytes": 6788,
+      "jsBytes": 80688,
+      "reductionPercent": 91.92,
+      "width": 400,
+      "height": 350,
+      "layers": 94,
+      "tracks": 71,
+      "keyframes": 308,
+      "clips": [
+        "Idle",
+        "Bounce"
+      ],
+      "trigger": "Tap"
+    }
+  ]
+}
