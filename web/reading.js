@@ -48,23 +48,51 @@
     const descriptions = ['Nia looks back.', 'At the top of the jump.', 'Moss catches his boot.',
       'Moss hits the road.', 'Moss lifts his head.']
     const caption = $('#moment')
+    // Some hosts serve the complete MP4 even for Range requests. In that case
+    // Chrome can play it but cannot seek. Fetch this short clip once on demand
+    // and let the browser seek within the local Blob for the rest of the page.
+    const original = video.src
+    let clip
+    async function loadClip() {
+      const response = await fetch(original)
+      if (!response.ok) throw new Error('Video unavailable')
+      return URL.createObjectURL(await response.blob())
+    }
     $('.cues').hidden = false
     markers.forEach((button, i) => {
       const frame = Number(button.dataset.frame)
       button.setAttribute('aria-label', 'Frame ' + frame + '. ' + descriptions[i])
-      button.onclick = () => {
+      button.onclick = async () => {
         video.pause()
         const time = (frame + 0.5) / 30
+        for (const marker of markers) marker.setAttribute('aria-pressed', String(marker === button))
+        if (!video.seekable.length || video.seekable.end(0) < time) {
+          caption.textContent = 'Frame ' + frame + ' · Loading…'
+          try {
+            clip ??= loadClip()
+            const url = await clip
+            // Playback or a different frame may have been selected meanwhile.
+            if (button.getAttribute('aria-pressed') !== 'true') return
+            if (video.src !== url) {
+              video.src = url
+              video.preload = 'auto'
+            }
+          } catch {
+            clip = null
+            if (button.getAttribute('aria-pressed') !== 'true') return
+            button.setAttribute('aria-pressed', 'false')
+            caption.textContent = 'Could not load this frame. Try again or use the video controls.'
+            return
+          }
+        }
         if (video.readyState === 0) {
           video.onloadedmetadata = () => {
             video.onloadedmetadata = null
             video.currentTime = time
           }
-          video.preload = 'auto'
         } else {
           video.currentTime = time
         }
-        for (const marker of markers) marker.setAttribute('aria-pressed', String(marker === button))
         caption.textContent = 'Frame ' + frame + ' · ' + descriptions[i]
       }
     })
