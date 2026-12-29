@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hive — Interactive vector animation for Mac</title>
+    <meta
+      name="description"
+      content="Animate vector artwork in a native Mac editor. Try interactive Hive scenes, compare real file sizes and download Hive for Apple silicon."
+    />
+    <meta name="theme-color" content="#101014" />
+    <meta property="og:title" content="Hive — Interactive vector animation for Mac" />
+    <meta
+      property="og:description"
+      content="Draw, animate and add interactions. Download Hive and open the editable examples on your Mac."
+    />
+    <meta property="og:image" content="https://hive.vimanyusharma.com/assets/Editor.png" />
+    <link rel="icon" type="image/svg+xml" href="/hive.svg" />
+    <link
+      rel="preload"
+      href="/assets/manrope-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="modulepreload" href="/players/Chase.js" />
+    <script type="module" src="/site.js"></script>
+  </head>
+  <body id="top">
+    <svg
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <defs>
+        <symbol id="get" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></symbol>
+        <symbol id="apple" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M16.8 1c.14 1.64-.6 3-1.38 3.91-.91 1.05-2.35 1.91-3.75 1.79-.17-1.48.54-2.97 1.37-3.89A5.77 5.77 0 0 1 16.8 1ZM21.43 17.08c-.45 1.24-.67 1.8-1.27 2.77-.92 1.47-2.19 3.31-3.76 3.32-1.4.01-1.77-.93-3.67-.92-1.91.01-2.31.94-3.71.93-1.57-.02-2.78-1.69-3.7-3.16-2.54-4.07-2.81-8.83-1.24-11.1C5.19 7.31 6.96 6.38 8.63 6.38c1.7 0 2.77.95 4.16.95 1.35 0 2.19-.96 4.14-.96 1.49 0 3.07.81 4.19 2.19-3.68 2.04-3.09 7.25.31 8.52Z"
+          />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z" fill="currentColor" /></symbol>
+        <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4" /></symbol>
+        <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6" /></symbol>
+        <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5" /></symbol>
+        <symbol id="tap" viewBox="0 0 24 24">
+          <path d="m7 7 3 14 3-6 5 5 2-2-5-5 6-3zM3 3l1.5 1.5M2 9H1m8-7V1M3 15l1.5-1.5M13.5 4.5 15 3" />
+        </symbol>
+        <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      </defs>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="frame">
+      <a class="brand" href="#top"><img src="hive.svg" alt="" width="39" height="39" />Hive</a>
+      <nav aria-label="Primary">
+        <a href="#examples">Examples</a><a href="#sizes">File sizes</a><a href="#editor">Editor</a>
+      </nav>
+      <a class="nav-get" href="#download"
+        >Download Hive <svg><use href="#get" /></svg
+      ></a>
+    </header>
+    <main id="main">
+      <div class="hero frame">
+        <div class="lead">
+          <p class="eyebrow"><i></i> Vector animation for Mac</p>
+          <h1>Draw it.<br /><span>Make it move.</span></h1>
+          <p class="intro">
+            Animate vector artwork with keyframes, then make it respond to taps and clicks. Play your scenes
+            on the web or in a SwiftUI app.
+          </p>
+          <div class="actions">
+            <a class="primary" data-zip href="/downloads/Hive-0.3.0-macOS-arm64.zip" download
+              ><svg><use href="#apple" /></svg>Download for Mac</a
+            >
+            <a class="link" href="#examples"
+              >Try examples <svg><use href="#arrow" /></svg
+            ></a>
+          </div>
+          <p class="meta">Apple silicon · macOS 14+ · <a href="#download">Unnotarized preview</a></p>
+        </div>
+        <div class="film" id="film" role="group" aria-label="Midnight Sprint animation player">
+          <div class="titlebar">
+            <span class="lights" aria-hidden="true"><b></b><b></b><b></b></span
+            ><span>Midnight Sprint<span class="ext">.hivepack</span></span
+            ><button id="expandButton" class="icon" aria-label="Expand player" title="Expand player">
+              <svg><use href="#expand" /></svg>
+            </button>
+          </div>
+          <button class="scene" aria-label="Play Midnight Sprint" id="screen">
+            <img
+              width="960"
+              height="540"
+              src="assets/Chase.png"
+              fetchpriority="high"
+              alt="Nia outruns Moss past a haunted house"
+            /><span id="stage"></span>
+          </button>
+          <div class="transport">
+            <button id="playButton" aria-label="Play" class="icon">
+              <svg><use href="#play" /></svg>
+            </button>
+            <button id="rewind" aria-label="Restart" title="Restart" class="icon">
+              <svg><use href="#restart" /></svg>
+            </button>
+            <div class="scrubber">
+              <span class="ticks"></span><span class="keys"></span>
+              <input
+                type="range"
+                min="0"
+                max="191"
+                value="0"
+                step="1"
+                aria-label="Animation frame"
+                id="seek"
+              />
+            </div>
+            <span id="clock">00:00</span><span class="fps">30 fps</span>
+          </div>
+        </div>
+      </div>
+      <section id="examples" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Interactive examples</p>
+            <h2>Give them a tap.</h2>
+          </div>
+          <p>
+            Try each animation, then download the project to see how it works. Both file types open in Hive
+            with every layer and keyframe intact.
+          </p>
+        </div>
+        <div id="gallery"></div>
+        <p class="footnote">
+          Sizes compare the original <code>.hive</code> JSON to the same project stored as a compact
+          <code>.hivepack</code>. Web previews use exported JavaScript and a shared player.
+          <a href="samples/measurements.json" download
+            >Get the measurements <svg><use href="#get" /></svg
+          ></a>
+        </p>
+      </section>
+      <section id="sizes" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">File sizes</p>
+            <h2>One scene, five formats.</h2>
+          </div>
+          <p>
+            Compare the actual files on disk. HivePack keeps the project editable. A rendered video or GIF
+            captures one performance.
+          </p>
+        </div>
+        <div class="compare">
+          <div class="formats">
+            <div class="switch" role="group" aria-label="Compare a scene">
+              <button data-scene="Chase" aria-pressed="true">Midnight Sprint</button
+              ><button data-scene="Pip" aria-pressed="false">Pip the panda</button>
+            </div>
+            <div class="preview">
+              <img
+                id="poster"
+                loading="lazy"
+                src="assets/Chase.png"
+                width="960"
+                height="540"
+                alt="Midnight Sprint"
+              />
+            </div>
+            <p id="specs"></p>
+          </div>
+          <div class="comparison">
+            <div class="chart-head"><b>Download a format</b><span>Size on disk</span></div>
+            <div id="bars"></div>
+            <p id="difference" aria-live="polite"></p>
+          </div>
+        </div>
+        <details>
+          <summary>How are the sizes measured?</summary>
+          <p>
+            Each row links to the exact file measured, before network compression. 1 kB is 1,000 bytes. The
+            compact file contains the editable JSON compressed with zlib and a 12-byte header. Savings use the
+            original JSON as the baseline. Player code is separate.
+          </p>
+          <p>
+            Hive produced the experimental Rive runtime exports. The MP4s and GIFs are rendered recordings, so
+            duration, resolution and encoder settings affect their size. The Pip scene here has a solid
+            background. The interactive gallery uses a separate Pip project built for a transparent
+            background.
+          </p>
+        </details>
+      </section>
+      <section id="editor" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Inside Hive</p>
+            <h2>Direct every detail.</h2>
+          </div>
+          <div class="switch" role="group" aria-label="Editor view">
+            <button data-shot="Editor" aria-pressed="true">Timeline</button
+            ><button data-shot="StateMachine" aria-pressed="false">State machine</button>
+          </div>
+        </div>
+        <div class="editor-preview">
+          <img
+            id="editorImage"
+            src="assets/Editor.png"
+            loading="lazy"
+            width="1410"
+            height="910"
+            alt="Hive’s timeline and keyframes in the Orbit Buddy project"
+          />
+        </div>
+        <p class="editor-description" aria-live="polite">
+          Draw paths, group layers and set keyframes. Adjust timing and easing directly on the timeline.
+        </p>
+      </section>
+      <section class="frame block download" id="download">
+        <div>
+          <img src="hive.svg" width="62" height="62" alt="" />
+          <h2>Get Hive for Mac.</h2>
+          <p>Version 0.3.0 · Apple silicon · macOS 14 or later</p>
+          <a class="primary" data-zip href="downloads/Hive-0.3.0-macOS-arm64.zip" download
+            ><svg><use href="#apple" /></svg>Download Hive <span id="zipSize">3.29 MB</span></a
+          >
+        </div>
+        <div class="release">
+          <h3>Before you open Hive</h3>
+          <p>
+            This preview is signed locally and hasn’t been notarized by Apple. macOS may block it when you
+            first open it.
+            <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener"
+              >Read Apple’s guidance ↗</a
+            >
+          </p>
+          <p>
+            Unzip the download and move Hive to Applications. Open a sample project and press Space to play
+            it.
+          </p>
+          <a href="downloads/Hive-0.3.0-macOS-arm64.zip.sha256" download
+            >Download SHA-256 checksum <svg><use href="#get" /></svg
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer class="frame">
+      <a class="brand" href="#top"><img src="hive.svg" alt="" width="32" height="32" />Hive</a
+      ><a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
+    </footer>
+    <noscript>Turn on JavaScript to play the examples. The Mac download works without it.</noscript>
+  </body>
+</html>
