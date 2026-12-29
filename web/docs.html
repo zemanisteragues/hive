@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hive Docs — Edit, animate and troubleshoot</title>
+    <meta name="description" content="Follow seven Hive guides for Mac. Open your first scene, animate a bounce, debug clicks, recover a project and export for the web." />
+    <meta name="theme-color" content="#101014" />
+    <link rel="icon" type="image/svg+xml" href="/hive.svg" />
+    <link rel="preload" href="/assets/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/reading.css" />
+    <script defer src="/reading.js"></script>
+  </head>
+  <body id="top" class="reading docs">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="frame">
+      <a class="brand" href="/"><img src="/hive.svg" alt="" width="39" height="39" />Hive</a>
+      <nav aria-label="Primary">
+        <a href="/#examples">Examples</a><a href="/#sizes">File sizes</a><a href="/#editor">Editor</a>
+        <a href="/docs" aria-current="page">Docs</a><a href="/blog">Blog</a>
+      </nav>
+      <a class="nav-get" href="/#download">Download Hive
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+      </a>
+    </header>
+    <main class="frame" id="main">
+      <aside class="directory" aria-label="Guide directory">
+        <h1>Documentation</h1>
+        <div class="finder" role="search" hidden>
+          <div class="query">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" placeholder="Search guides" aria-label="Search guides" id="search" autocomplete="off" />
+            <button type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+          <div class="matches" role="status"></div>
+        </div>
+        <nav aria-label="Guides">
+          <a data-entry href="#start"><span>01</span>Install and open a project</a>
+          <a data-entry href="#keyframes"><span>02</span>Animate with keyframes</a>
+          <a data-entry href="#interactions"><span>03</span>Test taps and triggers</a>
+          <a data-entry href="#files"><span>04</span>Save, pack and recover</a>
+          <a data-entry href="#export"><span>05</span>Choose an export</a>
+          <a data-entry href="#web"><span>06</span>Embed on the web</a>
+          <a data-entry href="#troubleshooting"><span>07</span>Troubleshooting</a>
+        </nav>
+        <a class="journal-ref" href="/blog">Read the Hive blog ↗</a>
+      </aside>
+      <div class="guides">
+        <article id="start" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 01</p>
+          <h2>Your first project in Hive</h2>
+          <p class="standfirst">Start with a character you can play, edit and save. Orbit Buddy comes with the Mac app, so you can try the timeline before drawing a single shape.</p>
+          <figure><a href="/assets/Editor.png"><img src="/assets/Editor.png" alt="Orbit Buddy in Animate mode with Layers on the left, Transform on the right and a timeline below." width="1410" height="910" /></a>
+            <figcaption>Orbit Buddy in Animate mode. Open the image for a closer look at the controls.</figcaption>
+          </figure>
+          <h3>Install the Mac preview</h3>
+          <ol>
+            <li>Check <strong>About This Mac</strong> for an Apple silicon chip and macOS 14 or later. The 0.3.0 download is for these Macs.</li>
+            <li>Read the <a href="/#download">preview and signing notes</a>. Download the ZIP, unzip it, then move Hive into Applications.</li>
+            <li>Open Hive. If macOS blocks it, stop and review <a href="#troubleshooting">the launch guidance</a>. You can still <a href="/#examples">try the samples in your browser</a>.</li>
+          </ol>
+          <h3>Play an animation and try an interaction</h3>
+          <ol>
+            <li>Choose <strong>File → Open Orbit Buddy example</strong>. Select <strong>Animate</strong> at the top and press <kbd>Space</kbd> to play the Idle clip. Press it again to pause.</li>
+            <li>Drag the playhead across the ruler. The purple diamonds mark keyframes. Open the menu beside <strong>Idle</strong> to try <strong>Wave</strong> or <strong>Curious</strong>.</li>
+            <li>Click <strong>Preview</strong>. Move the pointer over the robot, then click it. Look for a head tilt and a wave. Choose <strong>Exit Preview</strong> to get your tools back.</li>
+            <li>Use <strong>File → Save As…</strong> to keep an editable <code>.hive</code> file. Give it a distinctive name so you can spot your version later.</li>
+          </ol>
+          <aside><strong>No Mac handy?</strong> Open the <a href="/#film">Midnight Sprint player</a>. Pause it and drag the playhead to inspect the jump. The <a href="/blog#timing">timing breakdown</a> gives you five frames to look for.</aside>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#keyframes">Animate with keyframes →</a></div>
+        </article>
+        <article id="keyframes" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 02</p>
+          <h2>Animate a simple bounce</h2>
+          <p class="standfirst">Give a circle three poses. You’ll see which changes affect the artwork everywhere and which ones happen at a particular frame.</p>
+          <h3>Set the starting pose</h3>
+          <ol>
+            <li>Choose <strong>File → New project</strong> and select <strong>Design</strong>. Press <kbd>O</kbd> for the ellipse tool. Drag a circle near the bottom of the artboard.</li>
+            <li>Press <kbd>V</kbd> and select the circle. In <strong>Transform</strong>, note the <strong>Y</strong> value. You’ll use that number for the landing.</li>
+            <li>Switch to <strong>Animate</strong>. Open the clip menu and choose <strong>Animation settings…</strong>. For this exercise, set a duration of 30 frames at 30 fps and choose looping playback.</li>
+          </ol>
+          <h3>Key the rise and the landing</h3>
+          <ol>
+            <li>Move the playhead to frame 15. Reduce <strong>Y</strong> by 80. The circle should rise. On the first edit after frame zero, Hive also keys the original value at zero.</li>
+            <li>At frame 30, restore the original <strong>Y</strong> value. Expand the layer in the timeline and check for diamonds at 0, 15 and 30.</li>
+            <li>Play with <kbd>Space</kbd>. Drag the middle diamond from 15 to 10. The rise takes less time and the fall takes longer, even though the height stays the same.</li>
+          </ol>
+          <aside><strong>Only one pose?</strong> Verify that you changed Y in Animate. Design changes the base artwork. The diamond beside a property toggles its key, so clicking a filled diamond removes that key.</aside>
+          <h3>Refine the movement</h3>
+          <p>Double-click a key or use <strong>Easing</strong> to change how the circle travels between poses. Step with comma and period to compare the spacing near the top. Use <kbd>⌘ Z</kbd> to undo a drag, or Option-drag a key to copy it.</p>
+          <p>See how a larger scene uses the same principle in <a href="/blog#timing">Midnight Sprint</a>.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#interactions">Test taps and triggers →</a></div>
+        </article>
+        <article id="interactions" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 03</p>
+          <h2>Make Pip respond to a click</h2>
+          <p class="standfirst">Space plays one animation. Preview runs the state machine that decides which animation should play next. Compare the two using Pip the red panda.</p>
+          <a class="sample-link" href="/samples/Pip.hivepack" download>Download Pip · .hivepack ↓</a>
+          <ol>
+            <li>Choose <strong>File → Open…</strong> and select the downloaded project. In Animate, look for the three clips <strong>Hello</strong>, <strong>Listen</strong> and <strong>Hop</strong>.</li>
+            <li>Click <strong>Preview</strong>. Hover over Pip to enter Listen. Click to jump, wait for Pip to land, then move the pointer away. Look for a return to Hello.</li>
+            <li>Choose <strong>Exit Preview → State Machine</strong>. Press <strong>Run</strong> and use the inputs. Switch <strong>Hover</strong> on and fire <strong>Jump</strong>. Compare the active state with the clip you saw in Preview.</li>
+          </ol>
+          <figure><a href="/assets/StateMachine.png"><img src="/assets/StateMachine.png" loading="lazy" width="1410" height="910" alt="Orbit Buddy’s State Machine view with input controls and transitions between animation states." /></a>
+            <figcaption>The same controls in Orbit Buddy. Follow the arrows between states in the graph.</figcaption></figure>
+          <h3>Trace an unresponsive click</h3>
+          <p>If firing Jump works, check the <strong>Listeners</strong> tab. The click listener targets the Pip layer and fires Jump. Clicking empty space can miss that target. Pointer enter and leave separately set the Hover value.</p>
+          <p>If firing Jump also fails, stop the test and click a transition label. Check that the current state has an outgoing transition to Hop guarded by Jump. In this project, both Hello and Listen have one. Give Hop time to finish before testing again.</p>
+          <aside><strong>Try another project.</strong> In <a href="/samples/Vault.hivepack" download>Treasure chest</a>, look for the <strong>Tap</strong> trigger and the <strong>Treasure</strong> clip. The name of the event can differ from the name of the animation.</aside>
+          <p>Read <a href="/blog#pip">why Pip needs both a trigger and a Boolean</a>.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#files">Save, pack and recover →</a></div>
+        </article>
+        <article id="files" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 04</p>
+          <h2>Keep an editable copy</h2>
+          <p class="standfirst">A Hive project holds artwork, clips and interaction rules. A compact project keeps the same editable data in a smaller file. Use each for a different part of your workflow.</p>
+          <h3>Send a project to someone else</h3>
+          <ol>
+            <li>Save a named working file with <strong>File → Save As…</strong>. Keep this <code>.hive</code> as the master. Press <kbd>⌘ S</kbd> after each round of edits.</li>
+            <li>Choose <strong>Export → Compact Hive project</strong> to create a <code>.hivepack</code>. Give the recipient the compact file to open in Hive.</li>
+            <li>Open the pack yourself with <kbd>⌘ O</kbd>. Check a layer, a clip and an interaction in Preview. Saving this editable copy prompts you for a new <code>.hive</code> location.</li>
+          </ol>
+          <aside><strong>Try a matched pair.</strong> Compare the Café project as <a href="/samples/Cafe.hive" download>editable JSON</a> and a <a href="/samples/Cafe.hivepack" download>compact file</a>. Both contain the same Idle and Bounce clips.</aside>
+          <h3>Recover an unsaved change</h3>
+          <p>Hive keeps a single recovery draft after edits settle. Before making further edits, check <code>~/Library/Application Support/Hive/Draft.hive</code> in Finder using Go → Go to Folder. If it exists, copy it to a safe location first.</p>
+          <ol>
+            <li>Choose <strong>File → Open recovery draft</strong> or open your copied draft.</li>
+            <li>Check the artboard and recent edits. Use <strong>Save As…</strong> with a fresh name so you preserve any earlier version.</li>
+            <li>If the draft belongs to another project, check your last manual save or a backup. Later edits can replace the one recovery slot.</li>
+          </ol>
+          <p>For a look inside the two formats, see <a href="/blog#packing">what gets smaller in a HivePack</a>.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#export">Choose an export →</a></div>
+        </article>
+        <article id="export" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 05</p>
+          <h2>Choose the right export</h2>
+          <p class="standfirst">First decide what the recipient needs to do. Someone reviewing a pose needs a different file from someone testing a click.</p>
+          <h3>Capture one pose or one clip</h3>
+          <ol>
+            <li>Select the artboard, open <strong>Animate</strong> and choose a clip. Pause on the pose you want for a still.</li>
+            <li>Choose <strong>Export → PNG image</strong> for a bitmap or <strong>SVG image</strong> for a vector still. To capture movement, choose <strong>Animated GIF</strong>, <strong>MP4 video</strong> or <strong>Animated SVG</strong>.</li>
+            <li>Open the result outside Hive. Check the first pose, the last pose and the background. A clip export follows the selected timeline, so a recorded click sequence requires a separate recording.</li>
+          </ol>
+          <aside><strong>Black background or missing audio?</strong> Hive’s MP4 output uses black behind transparent areas and writes silent H.264 video. Set a solid artboard background before export if you need a specific color. GIF playback is capped at 25 fps.</aside>
+          <h3>Keep interactions</h3>
+          <p>For an offline demonstration, select <strong>Interactive web page</strong> and open the resulting HTML. For an existing website, use a <a href="#web">JavaScript module</a>. For further editing in Hive, send a <a href="#files">compact project</a>.</p>
+          <h3>Exchange a Rive file</h3>
+          <p>Use <strong>Rive runtime file (experimental)</strong> for supported v7 vector scenes. Read the conversion warnings before continuing. Text and images can become empty groups, and scripts, bindings and live meshes do not carry over. Keep your Hive master and test the result in the receiving runtime.</p>
+          <p>Compare the <a href="/formats/Chase.mp4" download>Midnight Sprint MP4</a> with its <a href="/formats/Chase.hivepack" download>editable project</a>, or <a href="/#sizes">compare all five formats</a>.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#web">Embed on the web →</a></div>
+        </article>
+        <article id="web" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 06</p>
+          <h2>Put Pip on a web page</h2>
+          <p class="standfirst">Use a standalone HTML export for a file you can double-click. Use a JavaScript module when your own page needs to control the character.</p>
+          <h3>Connect a button to Jump</h3>
+          <ol>
+            <li>Open <a href="/samples/Pip.hivepack" download>Pip’s compact project</a> and select <strong>Export → JavaScript module</strong>. Save the file as <code>Pip.js</code>.</li>
+            <li>Put the following markup in an HTML page beside that module. The square container gives the player a visible area.</li>
+          </ol>
+          <pre tabindex="0" aria-label="HTML and JavaScript for the Jump button"><code>&lt;div id="pip" style="width:240px;aspect-ratio:1"&gt;&lt;/div&gt;
+&lt;button id="jump"&gt;Jump&lt;/button&gt;
+&lt;script type="module"&gt;
+  import mountPip from "./Pip.js"
+  const pip = mountPip(document.querySelector("#pip"))
+  document.querySelector("#jump").onclick = () =&gt; pip.fire("Jump")
+&lt;/script&gt;</code></pre>
+          <ol start="3">
+            <li>Serve both files from the same site over HTTP or HTTPS. Load the page and click <strong>Jump</strong>. Look for a hop followed by a return to the greeting.</li>
+            <li>If your page removes the character without reloading, call <code>pip.destroy()</code> before removing its container to release the listeners and animation updates.</li>
+          </ol>
+          <h3>Debug an empty container</h3>
+          <p>Check that the element has a width and height. In the browser’s network panel, inspect the response for <code>Pip.js</code>. It should contain JavaScript with a JavaScript content type. A missing file can produce an HTML fallback page even with a successful response.</p>
+          <aside><strong>Two different exports.</strong> The Mac editor’s module includes its player. The gallery on this site uses a shared runtime for multiple scenes. Export your own module from the project for the single-file example above.</aside>
+          <p>For a still character, inspect <code>pip.paused</code>, <code>pip.state</code> and <code>pip.inputs</code> inside the module. Input names are case-sensitive. See <a href="/blog#pip">how Pip’s graph works</a>.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="#troubleshooting">Troubleshooting →</a></div>
+        </article>
+        <article id="troubleshooting" tabindex="-1">
+          <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 07</p>
+          <h2>Troubleshooting</h2>
+          <p class="standfirst">Start with a fresh sample so you can tell whether the problem follows the project, the exporter or the player.</p>
+          <h3>macOS blocks the app</h3>
+          <p>Hive 0.3.0 is a locally signed preview for Apple silicon on macOS 14 or later. It hasn’t been notarized by Apple. Read <a href="https://support.apple.com/en-us/102445">Apple’s guidance on opening apps</a> and keep system protections enabled. If you can’t run this build, the <a href="/#examples">interactive gallery</a> works in a browser.</p>
+          <p>If you suspect an incomplete download, get the <a href="/downloads/Hive-0.3.0-macOS-arm64.zip.sha256" download>checksum file</a> beside the original ZIP. In Terminal, from that folder, run the command below. An <strong>OK</strong> result checks that the ZIP matches the supplied digest. Apple’s notarization check is separate.</p>
+          <pre tabindex="0" aria-label="Verify the ZIP"><code>shasum -a 256 -c Hive-0.3.0-macOS-arm64.zip.sha256</code></pre>
+          <h3>The canvas looks empty</h3>
+          <p>Press <kbd>⇧ 1</kbd> to fit the artboard. Check the layer’s visibility and opacity. For imported SVG artwork, try a simplified copy with embedded paint and text converted to paths. Complex CSS, filters and external resources can be lost. Imported GIF artwork uses a single frame.</p>
+          <h3>The timeline plays but taps do nothing</h3>
+          <p>Choose <strong>Preview</strong> and click the character. If there’s no reaction, use <strong>State Machine → Run</strong> and fire the trigger directly. Follow the <a href="#interactions">Pip checklist</a> to test the listener separately from the transition.</p>
+          <h3>The web scene is still or out of date</h3>
+          <p>Bring the tab to the foreground and scroll the scene into view. This site pauses offscreen previews and respects reduced motion. Try tapping a gallery card. For your own site, check the <a href="#web">module path and container size</a>, re-export from the correct artboard and confirm that the page loads the new file.</p>
+          <h3>A project or export looks incomplete</h3>
+          <p>Keep the original file. Open <a href="/samples/Trophy.hivepack" download>Victory</a> to check normal project loading. If only the converted file is incomplete, review the <a href="#export">format limits</a>. If edits are missing from a working file, check the <a href="#files">recovery draft</a> before making new changes.</p>
+          <div class="follow"><a href="#main">All guides ↑</a><a href="/blog">Explore the blog →</a></div>
+        </article>
+      </div>
+    </main>
+    <footer class="frame">
+      <a class="brand" href="/"><img src="/hive.svg" alt="" width="32" height="32" />Hive</a>
+      <nav aria-label="Resources"><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
+      <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
+    </footer>
+  </body>
+</html>

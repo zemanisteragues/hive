@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hive Blog — Notes on motion</title>
+    <meta name="description" content="Explore animation timing, input design and file compression through the interactive Hive sample projects." />
+    <meta name="theme-color" content="#101014" />
+    <link rel="icon" type="image/svg+xml" href="/hive.svg" />
+    <link rel="preload" href="/assets/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/reading.css" />
+    <script defer src="/reading.js"></script>
+  </head>
+  <body id="top" class="reading blog">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="frame">
+      <a class="brand" href="/"><img src="/hive.svg" alt="" width="39" height="39" />Hive</a>
+      <nav aria-label="Primary">
+        <a href="/#examples">Examples</a><a href="/#sizes">File sizes</a><a href="/#editor">Editor</a>
+        <a href="/docs">Docs</a><a href="/blog" aria-current="page">Blog</a>
+      </nav>
+      <a class="nav-get" href="/#download">Download Hive
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+      </a>
+    </header>
+    <main class="frame" id="main">
+      <div id="journal" tabindex="-1">
+        <div class="mast">
+          <div>
+            <p class="eyebrow"><i></i> Hive blog</p>
+            <h1>Notes on <span>motion.</span></h1>
+          </div>
+          <div class="finder" role="search" hidden>
+          <div class="query">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input type="search" placeholder="Search articles" aria-label="Search articles" id="search" autocomplete="off" />
+            <button type="button" aria-label="Clear search" hidden>×</button>
+          </div>
+          <div class="matches" role="status"></div>
+        </div>
+        </div>
+        <div class="stories">
+          <a data-entry href="#timing" class="story featured">
+            <div class="cover"><img src="/assets/Chase.png" alt="" width="960" height="540" /></div>
+            <div class="byline">
+              <p class="eyebrow">Animation</p>
+              <h2>How to land a joke in 17 frames</h2>
+              <p>Nia clears a pumpkin. Moss catches his boot. Pause Midnight Sprint at five frames to see how a glance, a shadow and a slowing camera set up the fall.</p>
+              <strong>Read article <span aria-hidden="true">↗</span></strong>
+            </div>
+          </a>
+          <a data-entry href="#pip" class="story short">
+            <div class="cover"><img src="/assets/Pip.png" alt="" width="640" height="640" /></div>
+            <div class="byline">
+              <p class="eyebrow">Interaction</p>
+              <h2>Why Pip needs two kinds of input</h2>
+              <p>A click lasts an instant. A pointer can linger for minutes. Pip’s three clips show how a character can remember the difference.</p>
+              <strong>Read article <span aria-hidden="true">↗</span></strong>
+            </div>
+          </a>
+          <a data-entry href="#packing" class="story short">
+            <div class="cover"><span class="pack-art" aria-hidden="true"><span>78,194 B</span><span>↓</span><b>7,681 B</b></span></div>
+            <div class="byline">
+              <p class="eyebrow">File formats</p>
+              <h2>What fits in a 7,681-byte panda?</h2>
+              <p>Follow Pip from editable JSON to a compact project and then to a browser. Each file answers a different question about size.</p>
+              <strong>Read article <span aria-hidden="true">↗</span></strong>
+            </div>
+          </a>
+        </div>
+        <p class="more">Looking for a specific control? <a href="/docs">Browse all seven guides →</a></p>
+      </div>
+      <article id="timing" tabindex="-1">
+        <a class="back" href="#journal">← All articles</a>
+        <p class="eyebrow"><i></i> Animation</p>
+        <h2>How to land a joke in 17 frames</h2>
+        <p>At frame 108, a boot meets a pumpkin. At frame 125, Moss hits the road. There’s a little over half a second between those poses. That’s a tight window to explain what went wrong, which is why the scene starts telling the joke much earlier.</p>
+          <figure class="screening">
+            <video controls playsinline muted preload="none" width="960" height="540" poster="/assets/Chase.png" src="/formats/Chase.mp4" aria-label="Midnight Sprint, a silent chase. Nia jumps over a pumpkin and Moss trips and falls."></video>
+            <div class="cues" role="group" aria-label="Pause the video at a frame" hidden>
+              <button data-frame="47">47</button><button data-frame="88">88</button><button data-frame="108">108</button><button data-frame="125">125</button><button data-frame="166">166</button>
+            </div>
+            <figcaption>Midnight Sprint · 192 frames at 30 fps. <span id="moment" aria-live="polite">Play the chase once, then pause at a key pose.</span></figcaption>
+          </figure>
+          <h3>A glance gives the chase a direction</h3>
+          <p>Stop at <strong>frame 47</strong>. Nia’s legs carry her forward while she looks behind her. Follow that glance and you find Moss. The two characters have different arm swings and strides, but the look ties them together. Cover Nia’s face with a finger and watch how much harder it gets to read the relationship.</p>
+          <p>At <strong>frame 88</strong> Nia is at the top of her jump. Look down at her shadow. It shrinks as she rises. That tiny patch of darkness gives you a fixed reference for the road, so you can judge the distance between her feet and the pumpkin.</p>
+          <h3>Give the second runner a different answer</h3>
+          <p>By the time Moss gets there, we know exactly how high a runner needs to jump. At <strong>108</strong> his boot catches. The camera starts to slow. Try alternating between frames 108 and <strong>125</strong> and following the pumpkin instead of the characters. Slowing the view gives the fall room to register.</p>
+          <p>The hit is quick. The recovery takes longer. It’s another 41 frames before Moss lifts his head at <strong>166</strong>. Nia has left the frame. The circling stars keep our attention on the character who’s still trying to work out what happened.</p>
+          <h3>Try a quieter impact</h3>
+          <p>Open <a href="/formats/Chase.hivepack" download>the editable chase</a> in Hive and save a copy. Inspect <strong>The chase</strong> in Animate. At frame 125, find <strong>Impact and stars</strong> in Layers and toggle its visibility. Replay the stumble with the dust and sparks hidden. Can you still tell exactly when Moss touches down?</p>
+          <p>That’s a useful test for a scene of your own. Set up a clean pair of contact poses, time the gap between them, then add the smallest accent that makes the landing clearer. The <a href="/docs#keyframes">three-key bounce exercise</a> is a good place to try it.</p>
+        <div class="follow"><a href="#journal">All articles ↑</a><a href="#pip">Why Pip needs two kinds of input →</a></div>
+      </article>
+      <article id="pip" tabindex="-1">
+        <a class="back" href="#journal">← All articles</a>
+        <p class="eyebrow"><i></i> Interaction</p>
+        <h2>Why Pip needs two kinds of input</h2>
+        <p>Move a pointer over Pip in the <a href="/#examples">interactive gallery</a> and the ears twitch. Click and the little red panda jumps. Now try two versions of that jump. In one, leave the pointer over Pip. In the other, move away before landing. The jump looks the same, but the pose that follows can change.</p>
+          <figure class="pip-demo">
+            <div class="pip-view">
+              <div id="pip-stage" aria-hidden="true"></div>
+              <img src="/assets/Pip.png" width="640" height="640" alt="Pip, a red panda with a striped tail." />
+            </div>
+            <div class="pip-controls">
+              <h3>Follow the states</h3>
+              <p>Try Hover and Jump in the project’s State Machine view.</p>
+              <div id="pip-test" hidden>
+                <div class="pip-buttons"><button id="hover" aria-pressed="false">Hover off</button><button id="jump">Jump</button></div>
+                <output id="pip-state" aria-live="polite">State · Hello</output>
+              </div>
+              <a href="/samples/Pip.hivepack" download>Download this project ↓</a>
+            </div>
+          </figure>
+          <h3>What should survive the click?</h3>
+          <p>Imagine using one on/off switch for both actions. Turning it on can start a jump. If it stays on, what tells the character to stop jumping? Turning it off after takeoff loses a useful piece of information. We still want to know if the pointer is nearby.</p>
+          <p>Open Pip’s <strong>State Machine</strong> in Hive. The click sends <strong>Jump</strong>, a trigger. Think of it as a single request. The player checks it on an update and clears it. <strong>Hover</strong> is a Boolean. Pointer enter sets it to true and pointer leave sets it to false. It keeps that value between updates.</p>
+          <h3>Read the arrows out of Hop</h3>
+          <p><strong>Hello</strong> lasts four seconds and loops. <strong>Listen</strong> loops every two. Both states can enter <strong>Hop</strong> when Jump fires. Hop plays once for 66 frames at 60 fps, giving us 1.1 seconds to change our minds about where the pointer belongs.</p>
+          <p>Both exits wait for Hop to finish. The first checks Hover and takes Pip to Listen if it’s on. The remaining route leads back to Hello. That order matters because the general route would otherwise have a chance to take every landing.</p>
+          <h3>A test for your own character</h3>
+          <p>Draw three boxes for the poses before, during and after an action. Write down what starts the action and what the character should remember when it ends. A trigger is useful for the start. A lasting value gives the exit a choice.</p>
+          <p>Try the <a href="/docs#interactions">listener checklist</a> to trace Pip’s graph in the editor, or <a href="/docs#web">connect Jump to an HTML button</a>.</p>
+        <div class="follow"><a href="#journal">All articles ↑</a><a href="#packing">What fits in a 7,681-byte panda? →</a></div>
+      </article>
+      <article id="packing" tabindex="-1">
+        <a class="back" href="#journal">← All articles</a>
+        <p class="eyebrow"><i></i> File formats</p>
+        <h2>What fits in a 7,681-byte panda?</h2>
+        <p>Download the gallery’s <a href="/samples/Pip.hive" download>Pip.hive</a> and <a href="/samples/Pip.hivepack" download>Pip.hivepack</a>. The first is 78,194 bytes. The second is 7,681. Open them in Hive and you’ll find the same 97 layers, 48 tracks and 311 keyframes. Where did the other 70,513 bytes go?</p>
+          <h3>The useful repetition in a drawing</h3>
+          <p>Open the larger file in a text editor and look for the <code>layers</code> array. Each shape has properties in common with many of its neighbors. Keys in an animation track also share a structure. A human-readable file spells those names out repeatedly. A compressor can describe repeated stretches of data more economically.</p>
+          <p>HivePack wraps the project in a 12-byte header and a checksummed zlib stream. Unpacking this pair yields the exact original JSON. No one had to simplify Pip’s tail, remove the Listen clip or bake a frame into a picture.</p>
+          <figure class="byte-table">
+            <table>
+              <caption>Three editable gallery scenes · bytes on disk</caption>
+              <thead><tr><th scope="col">Project</th><th scope="col">JSON</th><th scope="col">Pack</th><th scope="col">Saved</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><a href="/samples/Cafe.hivepack" download>Café</a></th><td>57,209</td><td>5,927</td><td>89.64%</td></tr>
+                <tr><th scope="row"><a href="/samples/Pip.hivepack" download>Pip</a></th><td>78,194</td><td>7,681</td><td>90.18%</td></tr>
+                <tr><th scope="row"><a href="/samples/Vault.hivepack" download>Vault</a></th><td>177,201</td><td>12,095</td><td>93.17%</td></tr>
+              </tbody>
+            </table>
+            <figcaption>Subtract the packed size from the JSON size and divide by the JSON size. <a href="/samples/measurements.json" download>Download the six sample measurements</a>.</figcaption>
+          </figure>
+          <h3>Why is the web page bigger?</h3>
+          <p>The browser needs instructions for drawing and running the character. On this site the gallery’s Pip module takes 91,421 bytes. A separate 26,999-byte player is shared with the other gallery scenes. Those numbers describe files before HTTP compression. The browser can also cache a shared file across requests.</p>
+          <p>That’s why a small project on disk can have a larger delivery cost. For a web page, inspect what the browser actually receives on its first visit and on a repeat visit. For a project handoff, compare the editable files themselves.</p>
+          <h3>Check which panda you measured</h3>
+          <p>The <a href="/#sizes">five-format comparison</a> uses a second Pip project with a solid background. It packs to 7,682 bytes. The transparent gallery version above comes in one byte smaller. Keeping each pair together is a small habit that makes a size comparison reproducible.</p>
+          <p>Try <a href="/docs#files">packing your own editable scene</a>, then <a href="/docs#export">choose an export</a> for the people who will play it.</p>
+        <div class="follow"><a href="#journal">All articles ↑</a><a href="#timing">How to land a joke in 17 frames →</a></div>
+      </article>
+    </main>
+    <footer class="frame">
+      <a class="brand" href="/"><img src="/hive.svg" alt="" width="32" height="32" />Hive</a>
+      <nav aria-label="Resources"><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
+      <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
+    </footer>
+  </body>
+</html>
