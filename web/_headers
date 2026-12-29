@@ -1,0 +1,7 @@
+/downloads/*
+  Content-Disposition: attachment
+  X-Content-Type-Options: nosniff
+/samples/*.hivepack
+  Content-Disposition: attachment
+/samples/*.hive
+  Content-Disposition: attachment
