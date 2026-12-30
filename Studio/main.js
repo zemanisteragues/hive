@@ -253,7 +253,16 @@ document.addEventListener('click',e => {
   if (!menus.includes(e.target.closest('button')?.id)) closeMenus()
 })
 for (const b of all('[data-close]')) b.onclick = () => b.closest('dialog').close()
-for (const b of all('[data-help]')) b.onclick = () => { time.stop(); $('guide').showModal() }
+function showDialog(dialog, trigger) {
+  // Menu items are hidden again before the dialog closes. Return focus to
+  // their visible trigger, including in WebKit keyboard navigation.
+  const origin = trigger?.closest('#file-menu') ? $('file') : trigger
+  dialog.onclose = () => {
+    if (!document.querySelector('dialog[open]')) origin?.focus({ preventScroll:true })
+  }
+  dialog.showModal()
+}
+for (const b of all('[data-help]')) b.onclick = () => { time.stop(); showDialog($('guide'),b) }
 function replaceWith(project) {
   const load = () => {
     time.stop()
@@ -296,7 +305,7 @@ function settings(isNew) {
       retime(clip,fps,frames)
     })
   }
-  $('settings').showModal()
+  showDialog($('settings'),document.activeElement)
   fields.namedItem('name').select()
 }
 for (const b of all('[data-settings]')) b.onclick = () => settings(false)
@@ -402,7 +411,7 @@ document.addEventListener('keydown',e => {
   else if (key === 'o') add('ellipse')
   else if (key === 't') add('text')
   else if (key === 'p') document.querySelector('[data-tool=pen]').click()
-  else if (key === '?') $('guide').showModal()
+  else if (key === '?') showDialog($('guide'),document.activeElement)
 })
 refresh(true)
 status(previousDraft ? 'Local draft' : 'Example')
