@@ -140,7 +140,7 @@ internal sealed partial class EditorWindow : Form
             var file = Path.GetFileName(e.ResultFilePath);
             var extension = Path.GetExtension(file).ToLowerInvariant();
             if (!download.Uri.StartsWith("blob:" + StudioResources.Home, StringComparison.Ordinal) ||
-                extension is not (".hive" or ".svg" or ".png" or ".webm"))
+                extension is not (".hive" or ".svg" or ".png" or ".webm" or ".mp4" or ".gif"))
                 throw new InvalidDataException("Unrecognized export type or source.");
 
             ProjectFile project = null;

@@ -11,7 +11,7 @@ namespace HiveStudio;
 internal sealed class InstallationCheck
 {
     internal string Folder { get; } = Path.Combine(Path.GetTempPath(), "HiveStudio-" + Guid.NewGuid().ToString("N"));
-    internal TaskCompletionSource<string> Saved { get; } =
+    internal TaskCompletionSource<string> Saved { get; private set; } =
         new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
     internal static Task WaitForEditor(CoreWebView2 core) =>
@@ -56,7 +56,42 @@ internal sealed class InstallationCheck
             throw new IOException("Native project opening failed to restore the edited scene.");
         ProjectFileCheck.Run(Folder);
         ProjectOpenCheck.Run(Folder);
-        Console.WriteLine("PASS Hive Studio played, keyed a rectangle, confirmed the save and protected conflicting edits.");
+        await CheckExport(core, "png", new byte[]{137,80,78,71});
+        await CheckExport(core, "svg", new byte[]{60,115,118,103});
+        await CheckExport(core, "gif", new byte[]{71,73,70,56});
+        Console.WriteLine("PASS Hive Studio played, saved, reopened the project and exported PNG, SVG and GIF.");
+    }
+
+    private async Task CheckExport(CoreWebView2 core, string extension, byte[] header)
+    {
+        Saved = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (extension == "gif")
+        {
+            await core.ExecuteScriptAsync("""
+                (() => {
+                  const button = id => document.getElementById(id).click();
+                  button('new');
+                  const form = document.querySelector('#settings form');
+                  form.elements.width.value = 128;
+                  form.elements.height.value = 96;
+                  form.elements.duration.value = 6;
+                  form.requestSubmit();
+                  button('add-rect');
+                  button('movie');
+                  document.getElementById('movie-format').value = 'gif';
+                  button('movie-submit');
+                })()
+                """);
+        }
+        else await core.ExecuteScriptAsync("document.getElementById('" + extension + "').click()");
+        var saved = Saved.Task;
+        if (await Task.WhenAny(saved, Task.Delay(20000)) != saved)
+            throw new TimeoutException("No Windows " + extension + " export completed.");
+        string path = await saved;
+        if (path != Path.Combine(Folder, "Saved." + extension)) throw new IOException("Unexpected export path.");
+        using var stream = File.OpenRead(path);
+        foreach (byte expected in header)
+            if (stream.ReadByte() != expected) throw new IOException("Invalid " + extension + " export.");
     }
 
     private static async Task WaitFor(CoreWebView2 core, string expression, string message)

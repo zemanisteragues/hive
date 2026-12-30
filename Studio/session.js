@@ -80,6 +80,8 @@ export class Session {
     const item = list[current]
     if (action === 'remove') {
       if (list.length === 1) throw Error('Keep at least one artboard and timeline.')
+      if (!isBoard && this.board.machine.states.some(s => s.clipId === item.id))
+        throw Error('Remove the associated state in Interactions before deleting this timeline.')
       list.splice(current, 1)
     } else {
       const title = name?.trim()
@@ -103,11 +105,15 @@ export class Session {
             ids.set(layer.id, id())
             layer.id = ids.get(layer.id)
           }
+          const clipMap = new Map()
           for (const clip of next.clips) {
-            clip.id = id()
+            clipMap.set(clip.id,id())
+            clip.id = clipMap.get(clip.id)
             for (const track of clip.tracks) track.layerId = ids.get(track.layerId)
             renewKeys(clip.tracks)
           }
+          for (const state of next.machine.states) state.clipId = clipMap.get(state.clipId)
+          for (const listener of next.machine.listeners) if (listener.layerId) listener.layerId = ids.get(listener.layerId)
         } else renewKeys(next.tracks)
       } else throw Error('Unknown project action.')
       next.name = title
@@ -168,6 +174,8 @@ export class Session {
     if (!layer || layer.locked) return
     const layers = this.board.layers, index = layers.indexOf(layer)
     if (action === 'remove') {
+      if (this.board.machine.listeners.some(l => l.layerId === layer.id))
+        throw Error('Remove the associated transition in Interactions before deleting this layer.')
       layers.splice(index, 1)
       for (const clip of this.board.clips) {
         clip.tracks = clip.tracks.filter(track => track.layerId !== this.selected)

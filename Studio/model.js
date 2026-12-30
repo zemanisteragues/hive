@@ -1,3 +1,4 @@
+import { validateMachine } from './machine.js'
 import { imageSource } from './images.js'
 // The editable format is Project v1 (Sources/Hive/Model.swift). Keep the Swift
 // property names and enum payloads so a saved document opens directly on Mac.
@@ -359,14 +360,6 @@ function checkBoard(board, boardIds) {
   if (!Array.isArray(board.clips) || !inRange(board.clips.length, 1, limits.clips)) {
     throw Error('Studio supports 1–128 timelines per artboard.')
   }
-  const machine = board.machine
-  const groups = ['states', 'inputs', 'listeners', 'transitions', 'bindings']
-  checkFields(machine, ['entry', ...groups], 'state machine')
-  // Legacy v1 documents may omit bindings (MachineData.init(from:)).
-  if (machine.entry !== '' || groups.some(k => !(k === 'bindings' && machine[k] == null) &&
-      (!Array.isArray(machine[k]) || machine[k].length))) {
-    throw Error('Open this interactive project in Hive for Mac to edit its state machine.')
-  }
   if (!Array.isArray(board.layers) || board.layers.length > limits.layers) {
     throw Error('Studio supports up to 500 layers.')
   }
@@ -374,6 +367,7 @@ function checkBoard(board, boardIds) {
   for (const layer of board.layers) checkLayer(layer, ids)
   const clipIds = new Set()
   for (const clip of board.clips) checkClip(clip, ids, clipIds)
+  validateMachine(board.machine, clipIds, ids, {checkFields, checkId, validText, coordinate})
 }
 
 export function parseProject(text) {

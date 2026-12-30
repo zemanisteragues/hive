@@ -12,7 +12,7 @@ assert.ok(driver, 'Use chrome, firefox or webkit for HIVE_BROWSER')
 let browser
 const modules = new Map()
 before(async () => {
-  for (const file of ['model.js', 'images.js', 'render.js']) {
+  for (const file of ['model.js', 'images.js', 'machine.js', 'render.js']) {
     modules.set('/' + file, await readFile(new URL('../Studio/' + file, import.meta.url), 'utf8'))
   }
   browser = await driver.launch(engine === 'chrome' ? { channel: 'chrome' } : {})

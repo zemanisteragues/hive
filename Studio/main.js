@@ -8,7 +8,9 @@ import { properties, updateValues } from './properties.js'
 import { timeline } from './timeline.js'
 import { stage } from './stage.js'
 import { imageLayer } from './images.js'
+import { installMedia,resetAudio } from './media.js'
 import { organizer } from './organizer.js'
+import { interactionEditor } from './interaction-editor.js'
 
 const $ = id => document.getElementById(id)
 const all = selector => document.querySelectorAll(selector)
@@ -298,6 +300,7 @@ document.addEventListener('click',e => {
   if (!menus.includes(e.target.closest('button')?.id)) closeMenus()
 })
 organizer(app, showDialog, refresh, () => canvas.busy)
+interactionEditor(app, showDialog, () => canvas.busy)
 for (const b of all('[data-close]')) b.onclick = () => b.closest('dialog').close()
 function showDialog(dialog, trigger) {
   // Menu items are hidden again before the dialog closes. Return focus to
@@ -318,6 +321,7 @@ function replaceWith(project, recovered = false, onResult) {
     time.stop()
     closeDrawers()
     canvas.tool('select')
+    resetAudio()
     state = new Session(project)
     metadata.documentId = token()
     if (recovered) state.baseline = null
@@ -460,6 +464,7 @@ document.ondrop = e => {
   }
 }
 
+installMedia(app,showDialog,download)
 function download(blob,filename) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)

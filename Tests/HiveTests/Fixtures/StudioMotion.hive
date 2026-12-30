@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "name": "Signal / 虹",
+  "boards": [
+    {
+      "id": "board-0",
+      "name": "Badge",
+      "width": 512,
+      "height": 256,
+      "background": "#FFFFFF",
+      "layers": [
+        {
+          "id": "badge",
+          "name": "badge.svg",
+          "x": 256,
+          "y": 128,
+          "width": 4,
+          "height": 3,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1,
+          "hidden": false,
+          "locked": false,
+          "fill": "none",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "radius": 0,
+          "d": "",
+          "text": "",
+          "fontSize": 48,
+          "fontFamily": "Arial",
+          "fontWeight": 500,
+          "sides": 5,
+          "innerRadius": 0.46,
+          "blur": 0,
+          "blend": "Normal",
+          "skewX": 0,
+          "evenOdd": false,
+          "lineCap": "round",
+          "lineJoin": "round",
+          "clip": false,
+          "pivotX": 0,
+          "pivotY": 0,
+          "imageData": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAYAAAC09K7GAAAAIklEQVR4AWTIMQ0AAAwCwQaJlVo7FQMrgU9+Odw+fUxUIAAAAP//gCDh6gAAAAZJREFUAwDlmgt/hAlSJAAAAABJRU5ErkJggg==",
+          "type": "image"
+        }
+      ],
+      "clips": [
+        {
+          "id": "board-0-clip-0",
+          "name": "Drift",
+          "fps": 24,
+          "duration": 12,
+          "loop": "loop",
+          "tracks": [
+            {
+              "id": "board-0-clip-0-x",
+              "layerId": "badge",
+              "prop": "x",
+              "keys": [
+                {
+                  "id": "board-0-clip-0-x-0",
+                  "frame": 0,
+                  "value": 24,
+                  "easing": {
+                    "cubic": {
+                      "_0": 0.25,
+                      "_1": -0.15,
+                      "_2": 0.6,
+                      "_3": 1.25
+                    }
+                  }
+                },
+                {
+                  "id": "board-0-clip-0-x-12",
+                  "frame": 12,
+                  "value": 388,
+                  "easing": {
+                    "easeInOut": {}
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "board-0-clip-1",
+          "name": "Bounce",
+          "fps": 24,
+          "duration": 12,
+          "loop": "pingpong",
+          "tracks": [
+            {
+              "id": "board-0-clip-1-y",
+              "layerId": "badge",
+              "prop": "y",
+              "keys": [
+                {
+                  "id": "board-0-clip-1-y-0",
+                  "frame": 0,
+                  "value": 16,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-1",
+                  "frame": 1,
+                  "value": 45.977307127936825,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-2",
+                  "frame": 2,
+                  "value": 113.94761302643506,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-3",
+                  "frame": 3,
+                  "value": 185.59227737974075,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-4",
+                  "frame": 4,
+                  "value": 234.9633020466869,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-5",
+                  "frame": 5,
+                  "value": 251.26650885364722,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-6",
+                  "frame": 6,
+                  "value": 238.40981140306658,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-7",
+                  "frame": 7,
+                  "value": 209.49504887472875,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-8",
+                  "frame": 8,
+                  "value": 179.60625159617084,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-9",
+                  "frame": 9,
+                  "value": 159.91194660412464,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-10",
+                  "frame": 10,
+                  "value": 154.79370773872284,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-11",
+                  "frame": 11,
+                  "value": 162.16852886881946,
+                  "easing": {
+                    "linear": {}
+                  }
+                },
+                {
+                  "id": "board-0-clip-1-y-12",
+                  "frame": 12,
+                  "value": 176,
+                  "easing": {
+                    "easeInOut": {}
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "machine": {
+        "entry": "",
+        "states": [],
+        "inputs": [],
+        "transitions": [],
+        "listeners": [],
+        "bindings": []
+      }
+    },
+    {
+      "id": "board-1",
+      "name": "Label",
+      "width": 512,
+      "height": 256,
+      "background": "#FFFFFF",
+      "layers": [
+        {
+          "id": "caption",
+          "name": "Text",
+          "x": 100,
+          "y": 40,
+          "width": 112,
+          "height": 41.6,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1,
+          "opacity": 1,
+          "hidden": false,
+          "locked": false,
+          "fill": "#8861EE",
+          "stroke": "none",
+          "strokeWidth": 0,
+          "radius": 0,
+          "d": "",
+          "text": "夜空 🌒",
+          "fontSize": 36,
+          "fontFamily": "Arial",
+          "fontWeight": 500,
+          "sides": 5,
+          "innerRadius": 0.46,
+          "blur": 0,
+          "blend": "Normal",
+          "skewX": 0,
+          "evenOdd": false,
+          "lineCap": "round",
+          "lineJoin": "round",
+          "clip": false,
+          "pivotX": 0,
+          "pivotY": 0,
+          "type": "text"
+        }
+      ],
+      "clips": [
+        {
+          "id": "board-1-clip-0",
+          "name": "Timeline 1",
+          "fps": 60,
+          "duration": 12,
+          "loop": "once",
+          "tracks": [
+            {
+              "id": "board-1-clip-0-opacity",
+              "layerId": "caption",
+              "prop": "opacity",
+              "keys": [
+                {
+                  "id": "board-1-clip-0-opacity-0",
+                  "frame": 0,
+                  "value": 0,
+                  "easing": {
+                    "hold": {}
+                  }
+                },
+                {
+                  "id": "board-1-clip-0-opacity-12",
+                  "frame": 12,
+                  "value": 1,
+                  "easing": {
+                    "easeInOut": {}
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "machine": {
+        "entry": "",
+        "states": [],
+        "inputs": [],
+        "transitions": [],
+        "listeners": [],
+        "bindings": []
+      }
+    }
+  ]
+}

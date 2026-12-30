@@ -302,9 +302,43 @@ dialog button { padding:0 14px }
 [data-theme=light] :is(.track,.row).chosen { background:var(--active) }
 [data-theme=light] .lane button::after { background:#583793; border-color:#40286b }
 [data-theme=light] .chosen .span { background:#ac96e2 }
+#interactions { width:min(940px,94vw); overflow-wrap:anywhere; max-height:92dvh }
+.interaction-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:26px }
+#interactions .pair { gap:10px; align-items:flex-start }
+#interactions .pair label { min-width:0; flex:1 }
+#interactions label { margin:0 0 10px }
+#interactions select { margin-top:6px }
+#interactions p { font-size:12px; color:var(--dim) }
+#interactions h3 { color:var(--ink); font-size:15px }
+#interactions form button,#trigger-list button { background:var(--active); color:var(--accent) }
+#interactions form button:hover,#trigger-list button:hover { background:var(--accent); color:#23183f }
+#trigger-list { display:flex; flex-wrap:wrap; gap:6px }
+#trigger-list button { max-width:100%; overflow:hidden; text-overflow:ellipsis }
+#state-list,#edge-list { margin:10px 0; overflow:auto; max-height:145px }
+#state-list>div,#edge-list>div { display:flex; align-items:center; justify-content:space-between; gap:6px; border-bottom:1px solid var(--line); font-size:12px }
+#state-list button,#edge-list button { padding:0 6px }
+#entry-control { border-bottom:1px solid var(--line); padding-bottom:12px }
+#machine-scene { width:100%; max-height:36dvh; display:block; margin-bottom:12px; background:var(--bg); cursor:pointer; forced-color-adjust:none }
+#machine-scene [data-layer] { pointer-events:visiblePainted }
+.preview-controls { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+#current-state { color:var(--accent) }
+@media(max-width:760px) {
+  #interactions { padding:15px }
+  .interaction-layout { grid-template-columns:minmax(0,1fr); gap:18px }
+}
 @media (forced-colors:active) {
   button,input,select,textarea { border:1px solid ButtonText }
   :is(button[aria-pressed=true],.row.chosen,.track.chosen,:focus-visible) { outline:2px solid Highlight }
   #scene,#overlay { forced-color-adjust:none }
   .lane button::after,#playhead { background:Highlight }
 }
+
+#media-options { border:0; margin:0; padding:0; min-width:0 }
+#media-options select { margin-top:6px }
+#media-options input { accent-color:var(--accent); margin-top:4px }
+#audio-name { display:block; overflow-wrap:anywhere; margin-bottom:8px }
+#waveform { width:100%; height:50px; background:#161426; border-radius:6px; margin-bottom:10px }
+#audio-settings label { margin:0 0 5px }
+#audio-settings input { display:block; height:22px; padding:0 }
+#media-progress { width:100%; accent-color:var(--accent) }
+#media footer { margin-top:14px }

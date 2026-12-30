@@ -1,5 +1,6 @@
 import { icon } from './icons.js'
 import { moveKeys } from './model.js'
+import { startAudio,stopAudio } from './media.js'
 
 const $ = id => document.getElementById(id)
 const percent = (n,d) => (100*n/d) + '%'
@@ -120,6 +121,7 @@ export function timeline(app) {
   function stop() {
     if (animation === null) return
     cancelAnimationFrame(animation)
+    stopAudio()
     animation = null
     $('play').ariaPressed = 'false'
     $('play').title = $('play').ariaLabel = 'Play'
@@ -131,12 +133,14 @@ export function timeline(app) {
     mark(null)
     const state = app.state, { fps, duration, loop } = state.clip
     const start = state.frame === duration ? 0 : state.frame
+    const clock = startAudio(state.clip,start)
     const now = performance.now()
     $('play').ariaPressed = 'true'
     $('play').title = $('play').ariaLabel = 'Pause'
     $('play').innerHTML = icon('pause')
     function advance(stamp) {
-      const elapsed = start + Math.floor(Math.max(0, stamp - now)*fps/1000)
+      const timestamp = clock?.()
+      const elapsed = timestamp == null ? start + Math.floor(Math.max(0, stamp - now)*fps/1000) : Math.floor(timestamp*fps)
       let frame = elapsed % duration
       if (loop === 'once') frame = Math.min(duration,elapsed)
       if (loop === 'pingpong') frame = duration - Math.abs(duration - (elapsed % (duration*2)))
