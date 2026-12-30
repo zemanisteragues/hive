@@ -14,3 +14,6 @@
   X-Robots-Tag: noindex
 /formats/*.riv
   X-Robots-Tag: noindex
+/benchmarks/data/*
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex

@@ -105,7 +105,7 @@
       <a class="brand" href="/"><img src="/hive.svg" alt="" width="39" height="39" />Hive</a>
       <nav aria-label="Primary">
         <a href="/#examples">Examples</a><a href="/#sizes">File sizes</a><a href="/#editor">Editor</a>
-        <a href="/docs" aria-current="location">Docs</a><a href="/blog">Blog</a>
+        <a href="/benchmarks">Benchmarks</a><a href="/docs" aria-current="location">Docs</a><a href="/blog">Blog</a>
       </nav>
       <a class="nav-get" href="/#download">Download Hive
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
@@ -158,13 +158,23 @@
   <p>Check that the element has a width and height. In the browser’s network panel, inspect the response for <code>Pip.js</code>. It should contain JavaScript with a JavaScript content type. A missing file can produce an HTML fallback page even with a successful response.</p>
   <aside><strong>Two different exports.</strong> The Mac editor’s module includes its player. The gallery on this site uses a shared runtime for multiple scenes. Export your own module from the project for the single-file example above.</aside>
   <p>For a still character, inspect <code>pip.paused</code>, <code>pip.state</code> and <code>pip.inputs</code> inside the module. Input names are case-sensitive. See <a href="/blog/pip">how Pip’s graph works</a>.</p>
+  <h2>Repeat a character with Hive 0.4.0</h2>
+  <p>Use the <a href="https://github.com/zemanisteragues/hive/releases/tag/v0.4.0">0.4.0 web starter</a> for this example. It includes the newer player. The 0.3.0 Mac preview predates these controls.</p>
+  <p>For independent characters, call <code>mountPip</code> once per host. Compatible copies share Canvas drawing work. Call <code>pip.setFrameRates(30, 60)</code> to limit updates during idle playback while keeping interactions responsive.</p>
+  <p>For a crowd moving in unison, repeat one pose on a single canvas. Give the host a width and use one label for the group. Each cell follows the same clock and has no separate pointer target.</p>
+  <pre><code>const crowd = mountPip.grid(document.querySelector("#crowd"), {
+  count: 1000, columns: 40, label: "Waving red pandas",
+  autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches
+})
+// Call crowd.destroy() before removing the host.</code></pre>
+  <p>Try the <a href="/benchmarks">live grid and browser benchmarks</a> to compare CPU time and playback rates.</p>
   <div class="follow"><a href="/docs">All guides ↑</a><a href="/docs/troubleshooting">Troubleshooting →</a></div>
 </article>
       </div>
     </main>
     <footer class="frame">
       <a class="brand" href="/"><img src="/hive.svg" alt="" width="32" height="32" />Hive</a>
-      <nav aria-label="Resources"><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
+      <nav aria-label="Resources"><a href="/benchmarks">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
       <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
     </footer>
   </body>

@@ -1,5 +1,9 @@
 /index.html / 301
 /index / 301
+/benchmarks.html /benchmarks 301
+/benchmarks/ /benchmarks 301
+/benchmarks/expanded.html /benchmarks/expanded 301
+/benchmarks/expanded/ /benchmarks/expanded 301
 /docs.html /docs 301
 /docs/ /docs 301
 /docs/start.html /docs/start 301

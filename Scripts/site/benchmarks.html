@@ -1,0 +1,152 @@
+      <div class="bench-lead">
+        <div>
+          <p class="eyebrow"><i></i> Hive 0.4.0 · 30 December 2026</p>
+          <h1>Web player <span>benchmarks</span></h1>
+          <p class="standfirst">What does it cost to animate 1,000 red pandas? Compare browser CPU time and playback clocks, then try the same character on one shared canvas.</p>
+          <div class="bench-links">
+            <a href="#players">Player results ↓</a>
+            <a href="#comparison">Hive and Rive ↓</a>
+            <a href="#measurements">Raw data ↓</a>
+          </div>
+        </div>
+        <figure id="benchmark-demo">
+          <div class="crowd-stage">
+            <div id="crowd" aria-hidden="true"></div>
+          </div>
+          <div class="crowd-panel">
+            <figcaption>Pip <span>·</span> One shared canvas</figcaption>
+            <div class="crowd-controls" hidden>
+              <label><span class="sr-only">Number of characters</span>
+                <select id="crowd-size">
+                  <option value="100">100</option>
+                  <option value="500">500</option>
+                  <option value="1000">1,000</option>
+                </select>
+              </label>
+              <button type="button" id="crowd-toggle">Play</button>
+            </div>
+          </div>
+          <p class="crowd-status sr-only" role="status">A grid of 100 copies of Pip, the red panda.</p>
+        </figure>
+      </div>
+      <section id="players" class="bench-section">
+        <p class="eyebrow">01 / Release tests</p>
+        <h2>1,000 copies of Pip</h2>
+        <p class="bench-intro">The earlier and updated players each give every character its own clock and controls. We started them together on the same clip. The <strong>shared grid</strong> draws one pose and repeats it across a canvas. Use it when the whole crowd moves together and individual characters need no input.</p>
+        <p class="bench-key"><strong>CPU</strong> measures processor time in milliseconds per second. Lower is better. <strong>Clock</strong> counts observed playback updates per second. These tests measure neither displayed FPS nor power use.</p>
+        <div class="bench-charts">
+          <div>
+            <table>
+              <caption>Chrome 159</caption>
+              <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Earlier</th><td>2,086.3<meter aria-hidden="true" max="2200" value="2086.3"></meter></td><td>19.78</td></tr>
+                <tr><th scope="row">Interactive</th><td>1,475.6<meter aria-hidden="true" max="2200" value="1475.6"></meter></td><td>20.44</td></tr>
+                <tr><th scope="row">Shared grid</th><td>312.5<meter aria-hidden="true" max="2200" value="312.5"></meter></td><td>60.00</td></tr>
+              </tbody>
+            </table>
+            <p>Interactive CPU time fell <strong>29.3%</strong>. The shared grid used <strong>85.0%</strong> less than the earlier player.</p>
+          </div>
+          <div>
+            <table>
+              <caption>Firefox 159</caption>
+              <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Earlier</th><td>1,090.8<meter aria-hidden="true" max="2200" value="1090.8"></meter></td><td>74.91</td></tr>
+                <tr><th scope="row">Interactive</th><td>851.1<meter aria-hidden="true" max="2200" value="851.1"></meter></td><td>74.91</td></tr>
+                <tr><th scope="row">Shared grid</th><td>518.2<meter aria-hidden="true" max="2200" value="518.2"></meter></td><td>74.91</td></tr>
+              </tbody>
+            </table>
+            <p>Interactive CPU time fell <strong>22.0%</strong> at the same clock rate. The shared grid saved <strong>52.5%</strong>.</p>
+          </div>
+          <div>
+            <table>
+              <caption>WebKit 27.2</caption>
+              <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Earlier</th><td>1,093.7<meter aria-hidden="true" max="2200" value="1093.7"></meter></td><td>14.68</td></tr>
+                <tr><th scope="row">Interactive</th><td>1,080.1<meter aria-hidden="true" max="2200" value="1080.1"></meter></td><td>14.61</td></tr>
+                <tr><th scope="row">Shared grid</th><td>485.2<meter aria-hidden="true" max="2200" value="485.2"></meter></td><td>74.90</td></tr>
+              </tbody>
+            </table>
+            <p>Interactive playback changed little. CPU time fell <strong>1.2%</strong> and the clock slowed slightly. The grid saved <strong>55.6%</strong>.</p>
+          </div>
+        </div>
+        <div class="bench-notes">
+          <div>
+            <h3>What if the work is fixed?</h3>
+            <p>In a separate Chrome test, each variant took 30 manual steps over three seconds. Browser CPU fell from 1,070.2 to 812.2 ms/s for interactive players, a <strong>24.1% reduction</strong>. The grid used 99.4 ms/s.</p>
+            <p>During unrestricted playback, Chrome’s GPU process used <em>more</em> CPU time with the new interactive players, rising from 1,031.8 to 1,102.9 ms/s. That process is included in the browser total.</p>
+          </div>
+          <div>
+            <h3>What happens in a game?</h3>
+            <p>In Pip Patrol, nine interactive players now target 30 updates per second at rest and 60 during interactions. Chrome CPU time fell from 743.3 to 577.0 ms/s, a <strong>22.4% reduction</strong> from uncapped playback.</p>
+            <p>All six rounds scored 2,400 points. All 72 jumps registered. The median time to observe the jump state stayed at 16.7 ms. This measures a state change in code, before any check of what reached the screen.</p>
+          </div>
+        </div>
+      </section>
+      <section id="comparison" class="bench-section">
+        <p class="eyebrow">02 / Earlier comparison</p>
+        <h2>Hive and Rive</h2>
+        <p class="bench-intro">We ran the same character through the Hive 0.4.0 release candidate (<code>e41d63a</code>) and Rive Canvas Lite and WebGL2 2.61.0. This separate study predates the changes above. Hive exported both formats. Results can differ with artwork produced in Rive’s editor.</p>
+        <div class="bench-comparison">
+          <table>
+            <caption>1,000 individual players · median of three trials</caption>
+            <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">Chrome 159</th></tr>
+              <tr><th scope="row">Hive RC</th><td>2,119.2</td><td>20.44</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,637.9</td><td>3.93</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,646.2</td><td>8.52</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">Firefox 159</th></tr>
+              <tr><th scope="row">Hive RC</th><td>1,129.5</td><td>74.91</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,046.3</td><td>2.91</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>815.3</td><td>0.97</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">WebKit 27.2</th></tr>
+              <tr><th scope="row">Hive RC</th><td>1,186.9</td><td>16.04</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>2,233.8</td><td>3.42</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,303.6</td><td>1.43</td></tr>
+            </tbody>
+          </table>
+          <div class="bench-context">
+            <h3>Where the results change</h3>
+            <p>Hive’s playback clock advanced more often in all three browsers at this density. In Chrome and Firefox, Hive also used more total CPU time than either Rive player. In WebKit, it used less.</p>
+            <p><strong>Games.</strong> In six uncapped Chrome runs per player, Rive Canvas Lite used the least CPU time in Pip Patrol at 559.1 ms/s. Rive WebGL2 used 704.8 and Hive used 775.3.</p>
+            <p><strong>Downloads.</strong> The first transfer for seven artworks and the player totaled 98.8 kB for Hive, 544.3 kB for Rive Canvas Lite and 1,382.5 kB for WebGL2 after gzip. With each runtime cached, the new artwork alone took 93.2 kB for Hive and 96.5 kB for either Rive player.</p>
+            <p><strong>Simple motion.</strong> For a three-dot loader, CSS needed just 269 bytes after gzip. Hive needed 6,182. The extended report also covers the Web Animations API, GSAP, Motion and Lottie.</p>
+            <a class="bench-report" href="/benchmarks/expanded">Explore the full comparison <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+      <section id="measurements" class="bench-section">
+        <p class="eyebrow">03 / Method and data</p>
+        <h2>Read the measurements</h2>
+        <div class="bench-notes">
+          <div>
+            <h3>One Mac, three browsers</h3>
+            <p>We tested on an Apple M4 with 16 GiB RAM and macOS 26.5.1 in headless Chrome and Playwright builds of Firefox and WebKit. These runs do not establish performance in Safari or on physical phones.</p>
+            <p>Each crowd trial used a fresh browser and 1,000 copies of one character in 30 × 30 pixel cells. We rotated the order, warmed up for 500 ms and sampled three seconds. The tables report medians of three runs. Screenshots verified motion in every occupied cell outside the timed interval.</p>
+            <p>Compare results within one browser and study. The release tests used Chrome DevTools counters in Chrome and macOS process counters in Firefox and WebKit. The earlier three-browser table used macOS counters throughout. CPU time can exceed 1,000 ms/s across cores.</p>
+          </div>
+          <div class="bench-downloads">
+            <h3>Release trials · JSON</h3>
+            <ul>
+              <li><a href="/benchmarks/data/crowd-updates.json" download>Chrome crowd</a></li>
+              <li><a href="/benchmarks/data/crowd-updates-firefox.json" download>Firefox crowd</a></li>
+              <li><a href="/benchmarks/data/crowd-updates-webkit.json" download>WebKit crowd</a></li>
+              <li><a href="/benchmarks/data/crowd-updates-matched.json" download>Chrome with 30 fixed steps</a></li>
+              <li><a href="/benchmarks/data/patrol-adaptive.json" download>Pip Patrol with adaptive playback</a></li>
+            </ul>
+            <h3>Earlier comparison</h3>
+            <ul>
+              <li><a href="/benchmarks/data/browser-trials.csv" download>Browser trials · CSV</a></li>
+              <li><a href="/benchmarks/data/measurements.csv" download>All chart values · CSV</a></li>
+              <li><a href="/benchmarks/data/results.json" download>Complete comparison data · JSON</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>

@@ -1010,6 +1010,9 @@ header nav [aria-current] {
   text-decoration: underline;
   text-underline-offset: 7px;
 }
+@media (min-width: 821px) and (max-width: 1020px) {
+  header nav { gap: 14px; font-size: 13px; }
+}
 @media (max-width: 820px) {
   header.frame {
     height: auto;
@@ -1039,6 +1042,13 @@ header nav [aria-current] {
   }
 }
 @media (max-width: 470px) {
+  header nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    text-align: center;
+  }
+  footer nav { gap: 14px; }
   footer > a:last-child {
     flex-basis: 100%;
   }

@@ -1,0 +1,163 @@
+{
+  "environment": {
+    "chip": "Apple M4",
+    "ramGiB": 16,
+    "macOS": "26.5.1",
+    "versions": {
+      "node": "v24.7.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "webkit": "27.2",
+    "cpuSource": "macOS ps"
+  },
+  "settings": {
+    "count": 1000,
+    "columns": 32,
+    "side": 30,
+    "warmupMs": 500,
+    "sampleMs": 3000,
+    "rounds": 3,
+    "manualHz": 0
+  },
+  "previous": {
+    "module": "ff57022bb2767955a7881dbb21354b719863bb1c6a31083ba75b44e6bfb45dc9",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "current": {
+    "module": "87433d78e4000dc3af0437d0541a0a673a775445c9b9e2552b5b474481b62ccd",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "runs": [
+    {
+      "engine": "baseline",
+      "round": 1,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.032,
+      "minChangedPixels": 249,
+      "medianHz": 14.841688654353561,
+      "slowestHz": 14.841688654353561,
+      "cpuMsPerSec": 1097.9924265943312,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 1,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.017,
+      "minChangedPixels": 244,
+      "medianHz": 14.584023864766325,
+      "slowestHz": 14.584023864766325,
+      "cpuMsPerSec": 1078.7225082922243,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 1,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.004,
+      "minChangedPixels": 217,
+      "medianHz": 74.90013315579228,
+      "slowestHz": 74.90013315579228,
+      "cpuMsPerSec": 491.54235860171684,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 2,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.011,
+      "minChangedPixels": 235,
+      "medianHz": 14.613085353703088,
+      "slowestHz": 14.613085353703088,
+      "cpuMsPerSec": 1080.1273968811072,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 2,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.004,
+      "minChangedPixels": 218,
+      "medianHz": 74.90013315579228,
+      "slowestHz": 74.90013315579228,
+      "cpuMsPerSec": 485.19284645018075,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "baseline",
+      "round": 2,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.065,
+      "minChangedPixels": 269,
+      "medianHz": 14.681892332789559,
+      "slowestHz": 14.681892332789559,
+      "cpuMsPerSec": 1093.6766030004758,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 3,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.004,
+      "minChangedPixels": 211,
+      "medianHz": 74.90013315579228,
+      "slowestHz": 74.90013315579228,
+      "cpuMsPerSec": 473.84084346732726,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "baseline",
+      "round": 3,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.011,
+      "minChangedPixels": 242,
+      "medianHz": 14.280969777482563,
+      "slowestHz": 14.280969777482563,
+      "cpuMsPerSec": 1070.7876196880668,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 3,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.028,
+      "minChangedPixels": 270,
+      "medianHz": 14.861294583883751,
+      "slowestHz": 14.861294583883751,
+      "cpuMsPerSec": 1094.5193537517005,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    }
+  ]
+}

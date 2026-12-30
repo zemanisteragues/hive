@@ -5,6 +5,16 @@ export const pages = {
     description: 'Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web.',
     image: 'Editor',
   },
+  '/benchmarks': {
+    title: 'Hive animation benchmarks across Chrome, Firefox and WebKit',
+    description: 'Compare Hive’s browser CPU use and playback clocks across three engines, explore the Rive comparison and try 1,000 synchronized characters on one canvas.',
+    image: 'Pip',
+  },
+  '/benchmarks/expanded': {
+    title: 'Hive and Rive web performance tests — Interactive results',
+    description: 'Explore playback, CPU use, file sizes and memory in Hive and Rive. Compare seven web animation loaders and download the trial data and methods.',
+    image: 'Chase',
+  },
   '/docs': {
     title: 'Hive Docs — Vector animation guides for Mac',
     description: 'Learn Hive with seven hands-on guides. Start with a sample project, animate keyframes, add click interactions, recover files and export to the web.',

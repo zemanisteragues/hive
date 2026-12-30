@@ -1,0 +1,163 @@
+{
+  "environment": {
+    "chip": "Apple M4",
+    "ramGiB": 16,
+    "macOS": "26.5.1",
+    "versions": {
+      "node": "v24.7.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "firefox": "159.0",
+    "cpuSource": "macOS ps"
+  },
+  "settings": {
+    "count": 1000,
+    "columns": 32,
+    "side": 30,
+    "warmupMs": 500,
+    "sampleMs": 3000,
+    "rounds": 3,
+    "manualHz": 0
+  },
+  "previous": {
+    "module": "ff57022bb2767955a7881dbb21354b719863bb1c6a31083ba75b44e6bfb45dc9",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "current": {
+    "module": "87433d78e4000dc3af0437d0541a0a673a775445c9b9e2552b5b474481b62ccd",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "runs": [
+    {
+      "engine": "baseline",
+      "round": 1,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.00378,
+      "minChangedPixels": 293,
+      "medianHz": 74.9056189201606,
+      "slowestHz": 74.9056189201606,
+      "cpuMsPerSec": 1094.7454219056124,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 1,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.00376,
+      "minChangedPixels": 295,
+      "medianHz": 74.90611766585879,
+      "slowestHz": 74.90611766585879,
+      "cpuMsPerSec": 851.0641911032401,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 1,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.0037200000000004,
+      "minChangedPixels": 237,
+      "medianHz": 74.90711517718029,
+      "slowestHz": 74.90711517718029,
+      "cpuMsPerSec": 543.3775498159501,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 2,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.00376,
+      "minChangedPixels": 295,
+      "medianHz": 74.90611766585879,
+      "slowestHz": 74.90611766585879,
+      "cpuMsPerSec": 861.4437525609341,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 2,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.0038,
+      "minChangedPixels": 236,
+      "medianHz": 74.90512018110394,
+      "slowestHz": 74.90512018110394,
+      "cpuMsPerSec": 518.2211746400372,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "baseline",
+      "round": 2,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.00378,
+      "minChangedPixels": 293,
+      "medianHz": 74.9056189201606,
+      "slowestHz": 74.9056189201606,
+      "cpuMsPerSec": 1090.540757065568,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "batch",
+      "round": 3,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.00378,
+      "minChangedPixels": 230,
+      "medianHz": 74.9056189201606,
+      "slowestHz": 74.9056189201606,
+      "cpuMsPerSec": 514.785492571011,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "baseline",
+      "round": 3,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.0037800000000003,
+      "minChangedPixels": 290,
+      "medianHz": 74.90561892016059,
+      "slowestHz": 74.90561892016059,
+      "cpuMsPerSec": 1090.7848766761374,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    },
+    {
+      "engine": "hive",
+      "round": 3,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.003780000000001,
+      "minChangedPixels": 295,
+      "medianHz": 74.90561892016058,
+      "slowestHz": 74.90561892016058,
+      "cpuMsPerSec": 848.1038883266979,
+      "gpuProcessCpuMsPerSec": null,
+      "rssDelta": null
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "environment": {
+    "chip": "Apple M4",
+    "ramGiB": 16,
+    "macOS": "26.5.1",
+    "versions": {
+      "node": "v24.7.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "chrome": "159.0.8154.113",
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Version 26.5.1 (Build 25F80))"
+  },
+  "settings": {
+    "count": 1000,
+    "columns": 32,
+    "side": 30,
+    "warmupMs": 500,
+    "sampleMs": 3000,
+    "rounds": 3,
+    "manualHz": 10
+  },
+  "previous": {
+    "module": "ff57022bb2767955a7881dbb21354b719863bb1c6a31083ba75b44e6bfb45dc9",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "current": {
+    "module": "87433d78e4000dc3af0437d0541a0a673a775445c9b9e2552b5b474481b62ccd",
+    "asset": "25bebaa4bb05ecd21fbb668a67c09da73a12705bb5644e6d8c891e1ce414c980"
+  },
+  "runs": [
+    {
+      "engine": "baseline",
+      "round": 1,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3,
+      "minChangedPixels": 246,
+      "medianHz": 10,
+      "slowestHz": 10,
+      "cpuMsPerSec": 1101.851592355506,
+      "gpuProcessCpuMsPerSec": 553.4451753127051,
+      "rssDelta": 182.109375
+    },
+    {
+      "engine": "hive",
+      "round": 1,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.0166000000000004,
+      "minChangedPixels": 246,
+      "medianHz": 9.944971159583636,
+      "slowestHz": 9.944971159583636,
+      "cpuMsPerSec": 812.2097446051454,
+      "gpuProcessCpuMsPerSec": 567.0190838175756,
+      "rssDelta": 173.171875
+    },
+    {
+      "engine": "batch",
+      "round": 1,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.0165,
+      "minChangedPixels": 246,
+      "medianHz": 9.945300845350571,
+      "slowestHz": 9.945300845350571,
+      "cpuMsPerSec": 99.4077031766772,
+      "gpuProcessCpuMsPerSec": 45.36430075832091,
+      "rssDelta": 22.09375
+    },
+    {
+      "engine": "hive",
+      "round": 2,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.0166,
+      "minChangedPixels": 246,
+      "medianHz": 9.944971159583638,
+      "slowestHz": 9.944971159583638,
+      "cpuMsPerSec": 807.2133292236707,
+      "gpuProcessCpuMsPerSec": 562.7834300759256,
+      "rssDelta": 173.765625
+    },
+    {
+      "engine": "batch",
+      "round": 2,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3,
+      "minChangedPixels": 246,
+      "medianHz": 10,
+      "slowestHz": 10,
+      "cpuMsPerSec": 99.52322732492073,
+      "gpuProcessCpuMsPerSec": 46.14296283730237,
+      "rssDelta": 22.078125
+    },
+    {
+      "engine": "baseline",
+      "round": 2,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.0166000000000004,
+      "minChangedPixels": 246,
+      "medianHz": 9.944971159583636,
+      "slowestHz": 9.944971159583636,
+      "cpuMsPerSec": 1068.2924767347333,
+      "gpuProcessCpuMsPerSec": 531.1085326768314,
+      "rssDelta": 181.984375
+    },
+    {
+      "engine": "batch",
+      "round": 3,
+      "renderers": {
+        "canvas": 1
+      },
+      "seconds": 3.0166,
+      "minChangedPixels": 246,
+      "medianHz": 9.944971159583638,
+      "slowestHz": 9.944971159583638,
+      "cpuMsPerSec": 97.69011916321281,
+      "gpuProcessCpuMsPerSec": 45.245194431390274,
+      "rssDelta": 22.109375
+    },
+    {
+      "engine": "baseline",
+      "round": 3,
+      "renderers": {
+        "svg": 1,
+        "canvas": 999
+      },
+      "seconds": 3.0166000000000004,
+      "minChangedPixels": 246,
+      "medianHz": 9.944971159583636,
+      "slowestHz": 9.944971159583636,
+      "cpuMsPerSec": 1070.1702807311406,
+      "gpuProcessCpuMsPerSec": 531.9630608073896,
+      "rssDelta": 183.546875
+    },
+    {
+      "engine": "hive",
+      "round": 3,
+      "renderers": {
+        "canvas": 1000
+      },
+      "seconds": 3.0165,
+      "minChangedPixels": 246,
+      "medianHz": 9.945300845350571,
+      "slowestHz": 9.945300845350571,
+      "cpuMsPerSec": 834.8543801183549,
+      "gpuProcessCpuMsPerSec": 580.3907993225033,
+      "rssDelta": 173.609375
+    }
+  ]
+}
