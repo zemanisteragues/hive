@@ -1,3 +1,4 @@
+import { Rig } from './rig.js'
 import { createLayer, createProject, id, limits, sample, setKey, removeKey, validateProject } from './model.js'
 
 const historyBytes = 16 * 1024 * 1024
@@ -105,6 +106,7 @@ export class Session {
             ids.set(layer.id, id())
             layer.id = ids.get(layer.id)
           }
+          reconnect(next.layers, ids)
           const clipMap = new Map()
           for (const clip of next.clips) {
             clipMap.set(clip.id,id())
@@ -162,6 +164,28 @@ export class Session {
     if (type === 'text') Object.assign(layer, {
       text: 'Hello!', fontSize: Math.round(side * 0.56), width: side * 1.75, height: side * 0.65,
     })
+    if (type === 'bone') Object.assign(layer, { height: 16, fill:'#FFBC68', stroke:'#522F12', strokeWidth:1 })
+    if (type === 'group') {
+      const selected = this.layer, pose = this.pose
+      Object.assign(layer, { x:0, y:0, fill:'none' })
+      if (selected && !selected.locked) {
+        // Translate the base and every authored pose into the new local space.
+        // This gives the group a useful mask and origin without moving artwork.
+        Object.assign(layer,{ x:pose.x, y:pose.y, width:Math.abs(pose.width), height:Math.abs(pose.height) })
+        if (selected.parentId != null) layer.parentId = selected.parentId
+        selected.parentId = layer.id
+        selected.x -= layer.x
+        selected.y -= layer.y
+        for (const clip of this.board.clips) for (const track of clip.tracks) {
+          if (track.layerId === selected.id && ['x','y'].includes(track.prop)) {
+            for (const key of track.keys) key.value -= layer[track.prop]
+          }
+        }
+        layers.splice(layers.indexOf(selected),0,layer)
+        this.selected = layer.id
+        return
+      }
+    }
     if (type === 'rect') layer.radius = Math.round(side / 9)
     if (type === 'polygon') layer.sides = 6
     const count = layers.filter(item => item.type === type).length
@@ -173,35 +197,54 @@ export class Session {
     const layer = this.layer
     if (!layer || layer.locked) return
     const layers = this.board.layers, index = layers.indexOf(layer)
+    const rig = new Rig(layers), ids = rig.subtree(layer.id)
     if (action === 'remove') {
-      if (this.board.machine.listeners.some(l => l.layerId === layer.id))
+      if (this.board.machine.listeners.some(l => ids.has(l.layerId)))
         throw Error('Remove the associated transition in Interactions before deleting this layer.')
-      layers.splice(index, 1)
-      for (const clip of this.board.clips) {
-        clip.tracks = clip.tracks.filter(track => track.layerId !== this.selected)
+      if (layers.some(l => !ids.has(l.id) && l.mesh?.bindings.some(b => ids.has(b.bone)))) {
+        throw Error('Unbind this bone from its mesh before deleting it.')
       }
-      this.selected = layers[Math.min(index, layers.length - 1)]?.id ?? null
+      if (layers.some(l => ids.has(l.id) && l.locked)) throw Error('Unlock child layers before deleting this group.')
+      this.board.layers = layers.filter(l => !ids.has(l.id))
+      for (const clip of this.board.clips) clip.tracks = clip.tracks.filter(track => !ids.has(track.layerId))
+      this.selected = this.board.layers[Math.min(index, this.board.layers.length - 1)]?.id ?? null
     } else if (action === 'duplicate') {
-      const copy = structuredClone(layer)
-      copy.id = id()
+      const copies = structuredClone(rig.ordered.filter(l => ids.has(l.id)))
+      const mapping = new Map(copies.map(l => [l.id,id()]))
+      for (const item of copies) item.id = mapping.get(item.id)
+      reconnect(copies, mapping)
+      const [copy] = copies
       copy.name = Array.from(layer.name).slice(0, 125).join('') + ' copy'
       const offset = Math.min(this.board.width, this.board.height) / 32
       copy.x += offset
       copy.y += offset
-      layers.splice(index + 1, 0, copy)
+      layers.splice(index + 1, 0, ...copies)
       for (const clip of this.board.clips) {
-        const tracks = structuredClone(clip.tracks.filter(track => track.layerId === layer.id))
+        const tracks = structuredClone(clip.tracks.filter(track => ids.has(track.layerId)))
         renewKeys(tracks)
         for (const track of tracks) {
-          track.layerId = copy.id
-          if (['x','y'].includes(track.prop)) for (const key of track.keys) key.value += offset
+          track.layerId = mapping.get(track.layerId)
+          if (track.layerId === copy.id && ['x','y'].includes(track.prop)) {
+            for (const key of track.keys) key.value += offset
+          }
           clip.tracks.push(track)
         }
       }
       this.selected = copy.id
     } else {
-      const target = index + (action === 'up' ? 1 : -1)
-      if (layers[target]) [layers[index], layers[target]] = [layers[target], layer]
+      const siblings = rig.children.get(layer.parentId ?? null)
+      const sibling = siblings[siblings.indexOf(layer) + (action === 'up' ? 1 : -1)]
+      const target = layers.indexOf(sibling)
+      if (target >= 0) [layers[index],layers[target]] = [sibling,layer]
+    }
+  }
+}
+
+function reconnect(layers, ids) {
+  for (const layer of layers) {
+    if (ids.has(layer.parentId)) layer.parentId = ids.get(layer.parentId)
+    for (const binding of layer.mesh?.bindings ?? []) {
+      if (ids.has(binding.bone)) binding.bone = ids.get(binding.bone)
     }
   }
 }

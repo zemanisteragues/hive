@@ -113,11 +113,20 @@ export function removeState(m, stateId) {
 export function player(board) {
   const m = board.machine, inputs = new Set()
   let current = m.entry, elapsed = 0
+  const parents = new Map(board.layers.map(layer => [layer.id,layer.parentId]))
   function event(kind, layerId) {
+    // Match sendMachineEvent in MachineRuntime.swift. Click/down/up also
+    // reach ancestors. Enter and leave originate at each crossed boundary.
+    const boundary = kind === 'Pointer enter' || kind === 'Pointer leave'
+    const targets = new Set()
+    let next = layerId
+    while (next != null && !targets.has(next)) {
+      targets.add(next)
+      next = boundary ? null : parents.get(next)
+    }
     for (const l of m.listeners) {
       if (l.event !== kind) continue
-      if (l.layerId != null ? l.layerId !== layerId :
-        layerId && (kind === 'Pointer enter' || kind === 'Pointer leave')) continue
+      if (l.layerId != null ? !targets.has(l.layerId) : layerId && boundary) continue
       inputs.add(l.inputId)
     }
   }

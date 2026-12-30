@@ -1,3 +1,5 @@
+import { Rig } from './rig.js'
+import { rigControls } from './rig-controls.js'
 import { createProject, decodeProject, parseProject, limits, retime, id } from './model.js'
 import { checkpoint, historyList, readCheckpoint, forgetCheckpoint } from './recovery.js'
 import { exportPNG, exportSVG } from './render.js'
@@ -105,7 +107,9 @@ function paint(playing = false) {
 }
 function inspect() {
   properties($('properties'),state,edit,settings,togglePose,time.stop)
-  const layer = state.layer, layers = state.board.layers
+  const layer = state.layer
+  if (layer) rigControls($('properties'),state,edit,paint)
+  const layers = state.board.layers.filter(l => (l.parentId ?? null) === (layer?.parentId ?? null))
   for (const button of all('[data-act]')) {
     button.disabled = !layer || layer.locked ||
       (button.dataset.act === 'down' && layer === layers[0]) ||
@@ -116,6 +120,7 @@ function inspect() {
 function select(layerId) {
   time.stop()
   time.deselect()
+  if (state.selected !== layerId) state.meshPoint = 0
   state.selected = layerId
   for (const row of all('.row,.track')) {
     const chosen = row.dataset.layer === layerId
@@ -138,9 +143,11 @@ function rebuildLayers() {
   const panel = $('layers'), fragment = document.createDocumentFragment()
   if (!layers.length) panel.innerHTML = '<p>Add a shape or text from the toolbar to get started.</p>'
   else {
-    for (const layer of [...layers].reverse()) {
+    const rig = new Rig(layers)
+    for (const layer of [...rig.ordered].reverse()) {
       const row = document.createElement('div')
       row.dataset.layer = layer.id
+      row.style.paddingLeft = (13 + 9 * Math.min(6, rig.depth.get(layer.id))) + 'px'
       row.className = 'row' + (layer.hidden ? ' off' : '')
       const name = layer.name || 'Layer'
       row.innerHTML = `<button>${icon(layer.type)}<span></span></button>
@@ -233,6 +240,8 @@ function togglePose() {
   })
 }
 function arrange(action) {
+  if (action === 'remove' && state.layer && state.board.layers.some(l => l.parentId === state.selected) &&
+      !confirm('Delete this layer and its children on all timelines? Undo restores the full group.')) return
   edit(() => state.arrange(action))
 }
 for (const button of all('[data-act]')) button.onclick = () => arrange(button.dataset.act)
@@ -252,6 +261,15 @@ for (const button of all('[data-add]')) {
   other.append(button.ariaLabel.replace('Add ','').split(' (')[0])
   button.onclick = other.onclick = () => add(button.dataset.add)
   $('shape-menu').append(other)
+}
+
+for (const type of ['group','bone']) {
+  const button = document.createElement('button')
+  button.innerHTML = icon(type)
+  button.append(type === 'group' ? 'Group selection' : 'Bone')
+  button.id = 'add-' + type
+  button.onclick = () => add(type)
+  $('shape-menu').append(button)
 }
 
 const drawers = { 'inspector':'show-properties', 'layers-panel':'show-layers' }

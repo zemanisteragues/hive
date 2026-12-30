@@ -1,4 +1,4 @@
-Hive Studio 0.7.0 | Windows test preview
+Hive Studio 0.8.0 | Windows test preview
 
 This preview is unsigned. Windows may warn you before launch. Download only from
 the Hive project, check its published SHA-256 digest and keep your system
@@ -18,7 +18,8 @@ select. Ctrl+S updates the last destination for this project. Ctrl+Shift+S
 chooses a new file. The previous version is kept as a .hive.bak file.
 To recover it, copy it to a different filename ending in .hive and open it.
 Use Hive > Recover versions for recent local edits. Save As if another
-editor changed the project. Export an animated SVG or a PNG still image.
+editor changed the project. Export SVG, PNG, GIF or a video on supported PCs. Audio
+attachments last for this editing session only. Keep the original files.
 
 The editor runs locally. The Windows app keeps its own browser profile under
 %LOCALAPPDATA%\Hive Studio\WebView2. Save your work before removing this folder

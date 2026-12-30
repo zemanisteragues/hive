@@ -76,7 +76,7 @@ kbd { font:500 11px var(--mono); border-radius:4px; background:#34343f; padding:
 #versions-list button:first-child { flex:1; display:block; text-align:left; height:auto; padding:8px; overflow-wrap:anywhere }
 #versions-list small { display:block; color:#c0bfd1; margin-top:4px }
 #export-menu { right:0; left:auto }
-#shape-menu { top:40px; left:12px }
+#shape-menu { top:40px; left:5px; max-height:calc(100% - 48px); max-width:calc(100% - 10px); min-width:0; overflow:auto }
 main { display:grid; grid-template-columns:var(--left) minmax(0,1fr) var(--right); position:relative; min-height:0 }
 aside { min-height:0; min-width:0; position:relative; display:flex; flex-direction:column; overflow:hidden }
 .pane-title { justify-content:space-between; padding:0 10px 0 17px; height:46px; flex:none; border-bottom:1px solid var(--line) }
@@ -113,6 +113,13 @@ aside { min-height:0; min-width:0; position:relative; display:flex; flex-directi
 #scene { background:repeating-conic-gradient(#61616a 0% 25%,#787880 0 50%) 0/16px 16px; overflow:hidden }
 #scene [data-layer] { cursor:move }
 #overlay { pointer-events:none; overflow:visible }
+#overlay [data-vertex] { pointer-events:all; cursor:move }
+.rig-controls label { display:block; margin-bottom:10px; font-size:12px; color:var(--dim) }
+.rig-controls input,.rig-controls select { color:var(--ink); margin-top:4px }
+#rig-clip { width:16px; height:16px; vertical-align:middle; margin:0 0 0 10px; accent-color:var(--accent) }
+.rig-controls .pair + label { display:block; margin-top:10px }
+.rig-controls .pair button.wide { font-size:12px }
+.rig-controls h3 { margin-bottom:8px }
 #overlay [data-handle] { pointer-events:all; cursor:nwse-resize }
 #stage[data-mode=pan],#stage[data-mode=pan] *:not(button) { cursor:grab }
 #stage[data-mode=pen],#stage[data-mode=pen] *:not(button) { cursor:crosshair }

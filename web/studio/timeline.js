@@ -1,3 +1,4 @@
+import { Rig } from './rig.js'
 import { icon } from './icons.js'
 import { moveKeys } from './model.js'
 import { startAudio,stopAudio } from './media.js'
@@ -59,7 +60,7 @@ export function timeline(app) {
       for (const key of track.keys) byLayer.get(track.layerId).add(key.frame)
     }
     const fragment = document.createDocumentFragment()
-    for (const layer of [...board.layers].reverse()) {
+    for (const layer of new Rig(board.layers).ordered.reverse()) {
       const row = document.createElement('div')
       row.className = 'track' + (layer.id === selected ? ' chosen' : '')
       row.dataset.layer = layer.id

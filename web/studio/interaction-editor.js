@@ -23,7 +23,7 @@ export function interactionEditor(app, showDialog, busy) {
   }
   function draw(dt = 0) {
     const board = app.state.board, pose = runner.step(dt)
-    render(svg,board,pose?.clip || app.state.clip,pose?.frame || 0)
+    render(svg,board,pose?.clip || app.state.clip,pose?.frame || 0,false)
     const label = states.get(pose?.current) ?? ''
     if (current.textContent !== label) current.textContent = label
   }
@@ -53,11 +53,13 @@ export function interactionEditor(app, showDialog, busy) {
     if (animation === null) draw()
   }
   for (const [name, kind] of [['click','Click'],['pointerdown','Pointer down'],['pointerup','Pointer up']]) {
-    svg.addEventListener(name,e => send(kind,e.target.dataset.layer))
+    svg.addEventListener(name,e => send(kind,e.target.closest('[data-layer]')?.dataset.layer))
   }
   for (const [name,kind] of [['pointerenter','Pointer enter'],['pointerleave','Pointer leave']]) {
     svg.addEventListener(name,e => {
-      if (e.target === svg || e.target.dataset.layer) send(kind,e.target.dataset.layer)
+      const id = e.target.dataset.boundary ?? e.target.dataset.layer
+      if (id && e.target.parentNode.dataset?.boundary === id) return
+      if (e.target === svg || id) send(kind,id)
     },true)
   }
 
