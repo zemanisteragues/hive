@@ -8,7 +8,7 @@ const round = n => Math.round(n * 1000) / 1000
 // Use a graph with an overshoot margin. Hold the input scale steady while a
 // handle moves and retain full authored precision until a control is edited.
 export function editMotion(session, edit) {
-  if (!session.keys.length || session.layer.locked) return
+  if (!session.keys.length || !session.editable) return
   const dialog = $('motion-editor'), form = $('motion-form'), mode = $('motion-mode')
   const plot = $('motion-plot'), handles = $('motion-handles'), hint = $('motion-hint'), apply = $('motion-apply')
   const fields = ['curve-x1','curve-y1','curve-x2','curve-y2'].map($)
