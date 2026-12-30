@@ -83,7 +83,14 @@ aside { min-height:0; min-width:0; position:relative; display:flex; flex-directi
 #layers-panel { border-right:1px solid var(--line) }
 #inspector { border-left:1px solid var(--line) }
 #properties,#layers { overflow:auto; flex:1; padding-bottom:12px; overscroll-behavior:contain }
-#board { margin:6px 7px 2px; height:35px; justify-content:flex-start; padding:0 9px; gap:9px; flex:none }
+.board-line { display:flex; margin:6px 7px 2px; align-items:center }
+#board { height:35px; justify-content:flex-start; padding:0 9px; gap:9px; flex:1; min-width:0 }
+#manage-boards { flex:none }
+#manage-clips { flex:1; min-width:0; padding:0; gap:6px; justify-content:flex-start }
+#manage-clips span { font:650 13px Space,sans-serif; color:var(--ink) }
+#manage-clips .down { width:12px }
+#manage-clips + #rate { flex:none }
+#art-name { overflow:hidden; text-overflow:ellipsis }
 #board.picked { background:var(--active) }
 #board span,.row span,.track-label span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 #layers { padding:0 7px }
@@ -196,6 +203,23 @@ dialog p,dialog li { color:#c0bfd1; line-height:1.65; margin:10px 0 }
 dialog ol { padding-left:17px }
 dialog footer { justify-content:flex-end; gap:10px; margin-top:22px }
 dialog button { padding:0 14px }
+.switcher { display:grid; grid-template-columns:repeat(4,auto); gap:5px; margin:14px 0 }
+.switcher label,.switcher select { grid-column:1/-1; margin:0 }
+.switcher button { padding:0 7px; font-size:12px }
+.switcher button:last-child { justify-self:end }
+#organizer p:empty { display:none }
+.ease-controls { display:flex; gap:5px; align-items:center; margin-bottom:10px }
+#curve { background:var(--field); color:var(--accent) }
+#motion-editor select { margin-top:6px }
+#motion-editor fieldset { padding:0; margin:10px 0; border:0; min-width:0 }
+#motion-editor label { margin-bottom:8px }
+#motion-editor input:invalid { outline:1px solid #ff96aa }
+#motion-plot { width:100%; background:var(--bg); border-radius:8px; display:block; fill:none; stroke:var(--accent); stroke-width:2; touch-action:none }
+#motion-grid { stroke:var(--line); stroke-width:1 }
+#motion-handles path { stroke:var(--dim); stroke-dasharray:4 3; stroke-width:1.3 }
+#motion-handles circle { cursor:grab; fill:var(--accent); stroke:var(--bg) }
+#motion-handles circle:active { cursor:grabbing }
+#motion-hint { color:var(--dim); min-height:3.2em; font-size:12px }
 @media(max-width:1140px){
   #draft-status,#save span { display:none }
   .tools button { width:31px }
@@ -233,6 +257,10 @@ dialog button { padding:0 14px }
   .track-label { padding:0 8px; gap:6px }
 }
 @media(max-width:520px){
+  #organizer,#motion-editor { padding:15px }
+  .switcher { gap:1px }
+  .switcher button { padding:0 3px }
+  #motion-cubic .pair { display:grid; grid-template-columns:1fr 1fr }
   :root { --left:112px }
   #project-name { width:100%; padding:0 1px; font-size:12px }
   #file { gap:1px; padding:0 3px }

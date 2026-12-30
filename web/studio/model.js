@@ -1,12 +1,13 @@
+import { imageSource } from './images.js'
 // The editable format is Project v1 (Sources/Hive/Model.swift). Keep the Swift
 // property names and enum payloads so a saved document opens directly on Mac.
 export const limits = Object.freeze({
   bytes: 8 * 1024 * 1024, fileBytes: 8 * 1024 * 1024 + 65536,
-  layers: 500, keys: 20000, dimension: 4096, fps: 240, duration: 1_000_000,
+  boards: 64, clips: 128, layers: 500, keys: 20000, dimension: 4096, fps: 240, duration: 1_000_000,
   coordinate: 1_000_000_000, name: 256, text: 16384,
 })
 
-const kinds = { rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', star: 'Star', path: 'Path', text: 'Text' }
+const kinds = { rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', star: 'Star', path: 'Path', text: 'Text', image: 'Image' }
 const properties = new Set(['x', 'y', 'width', 'height', 'rotation', 'scaleX', 'scaleY', 'opacity',
   'strokeWidth', 'radius', 'skewX', 'pivotX', 'pivotY'])
 const defaults = {
@@ -16,8 +17,8 @@ const defaults = {
   sides: 5, innerRadius: 0.46, blur: 0, blend: 'Normal', skewX: 0, evenOdd: false,
   lineCap: 'round', lineJoin: 'round', clip: false, pivotX: 0, pivotY: 0,
 }
-const advanced = ['parentId', 'imageData', 'constraint', 'mesh', 'layout', 'layoutItem', 'script']
-const layerFields = ['id', 'name', 'type', 'gradient', ...Object.keys(defaults), ...advanced]
+const advanced = ['parentId', 'constraint', 'mesh', 'layout', 'layoutItem', 'script']
+const layerFields = ['id', 'name', 'type', 'gradient', 'imageData', ...Object.keys(defaults), ...advanced]
 
 export function id() {
   // randomUUID requires a secure context. Allow local HTTP development too.
@@ -33,6 +34,7 @@ export function createProject(name = 'Untitled', width = 960, height = 600, fps 
 }
 
 export function createLayer(type, fields = {}) {
+  if (type === 'image') imageSource(fields.imageData)
   if (typeof type !== 'string' || !Object.hasOwn(kinds, type)) throw Error('Choose a supported shape or text layer.')
   return { id: id(), name: kinds[type], ...defaults, ...fields, type }
 }
@@ -281,6 +283,8 @@ function validPath(path) {
 
 function checkLayer(layer, ids) {
   checkFields(layer, layerFields, 'layer')
+  if (layer.type === 'image') imageSource(layer.imageData)
+  else if (layer.imageData != null) throw Error('Unexpected image data on a vector layer.')
   checkId(layer.id, ids)
   if (typeof layer.type !== 'string' || !Object.hasOwn(kinds, layer.type) || advanced.some(key => layer[key] != null) ||
       layer.clip !== false || layer.blend !== 'Normal' || layer.blur !== 0) {
@@ -304,9 +308,9 @@ function checkLayer(layer, ids) {
   }
 }
 
-function checkClip(clip, layerIds) {
+function checkClip(clip, layerIds, clipIds) {
   checkFields(clip, ['id', 'name', 'loop', 'fps', 'duration', 'tracks'], 'timeline')
-  checkId(clip.id)
+  checkId(clip.id, clipIds)
   checkTiming(clip.fps, clip.duration)
   if (!validText(clip.name) || !['loop', 'once', 'pingpong'].includes(clip.loop) ||
       !Array.isArray(clip.tracks) || clip.tracks.length > layerIds.size * properties.size) {
@@ -338,16 +342,22 @@ function checkClip(clip, layerIds) {
 export function validateProject(project) {
   checkFields(project, ['version', 'name', 'boards'], 'project')
   if (project.version !== 1 || !validText(project.name)) throw Error('Choose a version 1 Hive project.')
-  if (!Array.isArray(project.boards) || project.boards.length !== 1) {
-    throw Error('Studio edits one artboard at a time. Open multi-board projects in Hive for Mac.')
+  if (!Array.isArray(project.boards) || !inRange(project.boards.length, 1, limits.boards)) {
+    throw Error('Studio supports 1–64 artboards per project.')
   }
-  const [board] = project.boards
+  const boardIds = new Set()
+  for (const board of project.boards) checkBoard(board, boardIds)
+  return project
+}
+
+function checkBoard(board, boardIds) {
   checkFields(board, ['id', 'name', 'width', 'height', 'background', 'layers', 'clips', 'machine', 'game'], 'artboard')
-  checkId(board.id)
+  checkId(board.id, boardIds)
   if (!validText(board.name) || !color(board.background) || !inRange(board.width, 1, limits.dimension) ||
       !inRange(board.height, 1, limits.dimension)) throw Error('Check the artboard color and size (1–4096 pixels).')
-  if (!Array.isArray(board.clips) || board.clips.length !== 1 || board.game != null) {
-    throw Error('Studio supports one timeline. Open multi-clip projects and games in Hive for Mac.')
+  if (board.game != null) throw Error('Open this game in Hive for Mac.')
+  if (!Array.isArray(board.clips) || !inRange(board.clips.length, 1, limits.clips)) {
+    throw Error('Studio supports 1–128 timelines per artboard.')
   }
   const machine = board.machine
   const groups = ['states', 'inputs', 'listeners', 'transitions', 'bindings']
@@ -362,8 +372,8 @@ export function validateProject(project) {
   }
   const ids = new Set()
   for (const layer of board.layers) checkLayer(layer, ids)
-  checkClip(board.clips[0], ids)
-  return project
+  const clipIds = new Set()
+  for (const clip of board.clips) checkClip(clip, ids, clipIds)
 }
 
 export function parseProject(text) {
@@ -376,7 +386,9 @@ export function parseProject(text) {
   validateProject(project)
   // Mac sorts on sampling. Maintain that invariant here at import and edit
   // boundaries so playback can binary-search without touching authored data.
-  for (const track of project.boards[0].clips[0].tracks) track.keys.sort(byFrame)
+  for (const board of project.boards) {
+    for (const clip of board.clips) for (const track of clip.tracks) track.keys.sort(byFrame)
+  }
   return project
 }
 

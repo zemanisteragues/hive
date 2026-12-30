@@ -20,15 +20,18 @@
       <div class="menu" id="file-menu" hidden>
         <button id="new"><i data-icon="plus"></i>New project</button>
         <button id="open"><i data-icon="folder"></i>Open project…<kbd>Ctrl O</kbd></button>
+        <button id="import-image"><i data-icon="landscape"></i>Import image or SVG…</button>
         <button id="save-as"><i data-icon="save"></i>Save as…<kbd>Ctrl Shift S</kbd></button>
         <button id="versions"><i data-icon="undo"></i>Recover versions…</button>
         <hr>
         <button id="sample"><i data-icon="landscape"></i>Open example</button>
+        <button id="project-items"><i data-icon="board"></i>Artboards &amp; timelines</button>
         <button data-settings><i data-icon="settings"></i>Project settings</button>
         <button id="theme">Appearance · dark</button>
         <button data-help><i data-icon="help"></i>Quick guide</button>
       </div>
       <input type="file" accept=".hive,.hivepack" id="upload" hidden>
+      <input type="file" accept=".svg,.png,.jpg,.jpeg,.webp" id="image-input" hidden>
       <span class="divider"></span>
       <input id="project-name" aria-label="Project name" maxlength="128" spellcheck="false">
       <span id="draft-status" role="status"></span>
@@ -61,7 +64,10 @@
     <aside id="layers-panel" aria-label="Layers">
       <div class="pane-title"><h2>Layers</h2><button data-icon="plus" id="add-layer" aria-label="Add a layer" aria-expanded="false" aria-controls="shape-menu"></button></div>
       <div id="shape-menu" class="menu" hidden></div>
-      <button id="board" data-icon="board" aria-label="Select artboard"></button>
+      <div class="board-line">
+        <button id="board" data-icon="board" aria-label="Select artboard"></button>
+        <button id="manage-boards" data-icon="down" aria-label="Manage artboards"></button>
+      </div>
       <div id="layers"></div>
       <div id="layer-actions">
         <button data-act="up" data-icon="up" aria-label="Raise layer"></button>
@@ -91,7 +97,11 @@
   </main>
   <section id="timeline" aria-label="Timeline">
     <div id="transport">
-      <div class="track-label"><i data-icon="timeline"></i><h2>Timeline</h2><button data-settings id="rate" aria-label="Frame rate and duration"></button></div>
+      <div class="track-label">
+        <h2 class="sr">Timeline</h2>
+        <button id="manage-clips"><i data-icon="timeline"></i><span id="clip-name"></span><i data-icon="down"></i></button>
+        <button data-settings id="rate" aria-label="Frame rate and duration"></button>
+      </div>
       <div class="playback">
         <button id="prev" data-icon="prev" aria-label="Previous frame"></button>
         <button id="play" data-icon="play" aria-label="Play" aria-pressed="false"></button>
@@ -115,6 +125,53 @@
     </div>
   </section>
   <div id="message" role="status"></div>
+  <dialog id="organizer" aria-labelledby="organizer-title">
+    <section id="organizer-main">
+      <h2 id="organizer-title">Artboards &amp; timelines</h2>
+      <div id="switchers"></div>
+      <p>Timelines share the layers on their artboard. Each timeline has its own keys, speed and duration. Export uses the active timeline.</p>
+      <footer><button class="accent" data-close>Done</button></footer>
+    </section>
+    <form id="organizer-edit" hidden>
+      <h2 id="action-title"></h2>
+      <p id="action-info"></p>
+      <label id="action-label">Name<input id="item-name" maxlength="256" required></label>
+      <footer><button type="button" id="action-cancel">Cancel</button><button class="accent" type="submit" id="action-accept"></button></footer>
+    </form>
+  </dialog>
+  <dialog id="motion-editor" aria-labelledby="motion-title">
+    <form id="motion-form">
+      <h2 id="motion-title">Keyframe easing</h2>
+      <label>Motion<select id="motion-mode"><option value="cubic">Cubic Bézier</option><option value="spring">Spring</option></select></label>
+      <svg id="motion-plot" role="img" aria-label="Motion preview from the selected frame to the next key" viewBox="0 0 320 176">
+        <path id="motion-grid"></path>
+        <path id="motion-line"></path>
+        <g id="motion-handles">
+          <path></path>
+          <circle r="7" data-handle="0"></circle>
+          <circle r="7" data-handle="2"></circle>
+        </g>
+      </svg>
+      <fieldset id="motion-cubic">
+        <legend class="sr">Control points</legend>
+        <div class="pair">
+          <label>X1<input id="curve-x1" type="number" min="0" max="1" required step="any"></label>
+          <label>Y1<input id="curve-y1" type="number" min="-1000000000" max="1000000000" required step="any"></label>
+          <label>X2<input id="curve-x2" type="number" min="0" max="1" required step="any"></label>
+          <label>Y2<input id="curve-y2" type="number" min="-1000000000" max="1000000000" required step="any"></label>
+        </div>
+      </fieldset>
+      <fieldset id="motion-spring">
+        <legend class="sr">Spring settings</legend>
+        <div class="pair">
+          <label>Frequency · Hz<input type="number" id="spring-hz" min="0.05" max="30" value="3" step="any" required></label>
+          <label>Damping ratio<input type="number" id="spring-damping" min="0" max="5" value="0.42" step="any" required></label>
+        </div>
+      </fieldset>
+      <p id="motion-hint" role="status"></p>
+      <footer><button type="button" data-close>Cancel</button><button id="motion-apply" class="accent" type="submit">Apply</button></footer>
+    </form>
+  </dialog>
   <dialog id="settings" aria-labelledby="settings-title">
     <form>
       <h2 id="settings-title">Project settings</h2>
@@ -139,7 +196,7 @@
       <li>Press <strong>Play</strong>. Drag diamonds along a track to retime them. Select a diamond and press Delete to remove that pose.</li>
       <li><strong>Save</strong> downloads an editable .hive project. Export an animated SVG or a PNG of the current frame.</li>
     </ol>
-    <p>Use Hive → Recover versions for earlier local edits when storage is available. Save a copy before switching projects or devices. This preview supports one artboard and timeline with basic vector layers.</p>
+    <p>Use Hive → Recover versions for earlier local edits when storage is available. Save a copy before switching projects or devices. Choose <strong>Hive → Artboards &amp; timelines</strong> to switch scenes or create a second animation.</p>
     <p><kbd>Space</kbd> Play or pause · <kbd>← →</kbd> Nudge a layer · <kbd>Shift</kbd> ×10 · <kbd>K</kbd> Key position · <kbd>0</kbd> Fit · <kbd>Esc</kbd> Deselect</p>
     <footer><button class="accent" data-close>Got it</button></footer>
   </dialog>

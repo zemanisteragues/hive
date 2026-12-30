@@ -7,6 +7,8 @@ import { decorate, icon } from './icons.js'
 import { properties, updateValues } from './properties.js'
 import { timeline } from './timeline.js'
 import { stage } from './stage.js'
+import { imageLayer } from './images.js'
+import { organizer } from './organizer.js'
 
 const $ = id => document.getElementById(id)
 const all = selector => document.querySelectorAll(selector)
@@ -100,7 +102,7 @@ function paint(playing = false) {
   if (!playing) updateValues($('properties'),state)
 }
 function inspect() {
-  properties($('properties'),state,edit,settings,togglePose)
+  properties($('properties'),state,edit,settings,togglePose,time.stop)
   const layer = state.layer, layers = state.board.layers
   for (const button of all('[data-act]')) {
     button.disabled = !layer || layer.locked ||
@@ -165,6 +167,9 @@ function refresh(reset = false) {
   document.title = project.name + ' · Hive Studio'
   $('project-name').value = project.name
   $('art-name').textContent = board.name
+  const clipName = state.clip.name || 'Timeline ' + (state.clipIndex + 1)
+  $('clip-name').textContent = clipName
+  $('manage-clips').title = $('manage-clips').ariaLabel = clipName + ' · Manage timelines'
   $('resolution').textContent = board.width + ' × ' + board.height
   $('undo').disabled = !state.past.length
   $('redo').disabled = !state.future.length
@@ -185,7 +190,7 @@ function finish(before, cancel = false) {
     state.restore(before)
     notice(error.message)
   }
-  refresh()
+  refresh(before.boardId !== state.board.id)
 }
 
 function edit(change) {
@@ -210,9 +215,10 @@ function edit(change) {
 function backward(redo) {
   if (canvas.busy || !(redo ? state.future : state.past).length) return
   time.stop()
+  const previous = state.board.id
   state.undo(redo)
   keepDraft()
-  refresh()
+  refresh(previous !== state.board.id)
 }
 $('undo').onclick = () => backward(false)
 $('redo').onclick = () => backward(true)
@@ -291,6 +297,7 @@ for (const id of menus) {
 document.addEventListener('click',e => {
   if (!menus.includes(e.target.closest('button')?.id)) closeMenus()
 })
+organizer(app, showDialog, refresh, () => canvas.busy)
 for (const b of all('[data-close]')) b.onclick = () => b.closest('dialog').close()
 function showDialog(dialog, trigger) {
   // Menu items are hidden again before the dialog closes. Return focus to
@@ -373,7 +380,7 @@ function settings(isNew) {
   form.oninput = () => {
     const seconds = Number(fields.duration.value)/Number(fields.fps.value)
     $('timing').textContent = Number.isFinite(seconds) ? seconds.toFixed(2) + ' seconds' +
-      (isNew ? '' : ' · Changing duration rescales the keyframes.') : ''
+      (isNew ? '' : ' · Changing duration rescales keys on the active timeline only.') : ''
   }
   form.oninput()
   form.onsubmit = e => {
@@ -397,6 +404,19 @@ for (const b of all('[data-settings]')) b.onclick = () => settings(false)
 $('new').onclick = () => settings(true)
 $('sample').onclick = () => replaceWith(example())
 $('open').onclick = () => $('upload').click()
+$('import-image').onclick = () => $('image-input').click()
+$('image-input').onchange = e => { importImage(e.target.files[0]); e.target.value = '' }
+async function importImage(file) {
+  if (!file) return
+  time.stop()
+  const target = state.board
+  try {
+    const layer = await imageLayer(file,target)
+    if (state.board !== target || canvas.busy) return notice('The canvas changed. Import your image again.')
+    edit(() => state.add('image',layer))
+    if (/\.svg$/i.test(file.name)) notice('SVG imported as a single PNG layer.')
+  } catch (error) { notice(error.message) }
+}
 let opening = 0
 if (native) window.addEventListener('hive-open-project', async event => {
   const {base64,token} = event.detail ?? {}
@@ -433,7 +453,11 @@ $('upload').onchange = e => { openFile(e.target.files[0]); e.target.value = '' }
 document.ondragover = e => e.preventDefault()
 document.ondrop = e => {
   e.preventDefault()
-  if (!document.querySelector('dialog[open]')) openFile(e.dataTransfer.files[0])
+  const file = e.dataTransfer.files[0]
+  if (!document.querySelector('dialog[open]') && file) {
+    if (/\.(svg|png|jpe?g|webp)$/i.test(file.name)) importImage(file)
+    else openFile(file)
+  }
 }
 
 function download(blob,filename) {
@@ -490,8 +514,10 @@ for (const format of ['svg','png']) $(format).onclick = async () => {
   time.stop()
   const { board,clip,frame,project } = state
   try {
+    const scope = project.boards.length > 1 || board.clips.length > 1 ?
+      '-board-' + (project.boards.indexOf(board)+1) + '-timeline-' + (board.clips.indexOf(clip)+1) : ''
+    const suffix = scope + (format === 'png' ? '-' + frame : '')
     const blob = await (format === 'svg' ? exportSVG(board,clip) : exportPNG(board,clip,frame))
-    const suffix = format === 'png' ? '-' + frame : ''
     download(blob,project.name + suffix + '.' + format)
   } catch (error) { notice(error.message) }
 }

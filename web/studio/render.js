@@ -1,11 +1,12 @@
 // The editor, PNG snapshots and animated SVGs share the same geometry.
 // Project strings never become markup, CSS rules or element names.
 import { ease, easePoints, sampleLayers } from './model.js'
+import { imageSource } from './images.js'
 
 const svgNS = 'http://www.w3.org/2000/svg'
 const tags = new Map([
   ['rect', 'rect'], ['ellipse', 'ellipse'], ['polygon', 'polygon'],
-  ['star', 'polygon'], ['path', 'path'], ['text', 'text'],
+  ['star', 'polygon'], ['path', 'path'], ['text', 'text'], ['image','image'],
 ])
 const scenes = new WeakMap()
 let nextScene = 0
@@ -59,12 +60,16 @@ function paint(node, layer, previous) {
   set(node, 'stroke-linecap', layer.lineCap)
   set(node, 'stroke-linejoin', layer.lineJoin)
   switch (layer.type) {
+    case 'image':
     case 'rect':
       set(node, 'width', w)
       set(node, 'height', h)
       set(node, 'x', -w / 2)
       set(node, 'y', -h / 2)
-      set(node, 'rx', size(layer.radius))
+      if (layer.type === 'image') {
+        set(node,'preserveAspectRatio','none')
+        if (previous?.imageData !== layer.imageData) set(node,'href',imageSource(layer.imageData))
+      } else set(node, 'rx', size(layer.radius))
       break
     case 'ellipse':
       set(node, 'rx', w / 2)
@@ -290,8 +295,8 @@ function animatePoints(node, layer, clip, motion, budget) {
 function addMotion(node, layer, clip, motion, budget) {
   animate(node, 'opacity', motion.get('opacity'), alpha)
   animate(node, 'stroke-width', motion.get('strokeWidth'), size)
-  if (layer.type === 'rect') {
-    animate(node, 'rx', motion.get('radius'), size)
+  if (layer.type === 'rect' || layer.type === 'image') {
+    if (layer.type === 'rect') animate(node, 'rx', motion.get('radius'), size)
     animate(node, 'width', motion.get('width'), size)
     animate(node, 'height', motion.get('height'), size)
     animate(node, 'x', motion.get('width'), v => -size(v) / 2)
