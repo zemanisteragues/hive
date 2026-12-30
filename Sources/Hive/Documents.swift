@@ -110,6 +110,8 @@ extension Editor {
                 draft || ProjectArchive.isArchive(data) || path.pathExtension.lowercased() == "hivepack"
             // Decode first so a bad file never prompts a user to discard current work.
             // A successful Save or Save As can replace the exact file just decoded.
+            // Include a pending drag in the decision to keep that newly saved revision.
+            endGesture()
             let hadEdits = modified
             guard canReplace() else { return }
             if hadEdits, !modified, let fileURL, DocumentStore.sameFile(fileURL, path) { return }
