@@ -46,6 +46,10 @@ To create a spring, give a property two different values at least two frames apa
 
 A spring needs up to 1,200 frames per interval. If the interval exceeds that length or crosses the timeline or project limits, shorten the interval. The baked keys are editable in older Hive versions that can open the project. They contain sampled values, so frequency and damping cannot be recovered from the saved keys.
 
+## Import images
+
+Choose **Hive → Import image or SVG** or drop a PNG, JPEG, WebP or static SVG on the canvas. Studio converts the image to a single embedded PNG layer. Adjust its dimensions or set position keys like any other layer. This preserves a raster copy in the project. Keep your original artwork. SVG scripts and animated SVG input are unsupported. Each source must be at most 4096 × 4096 and 8 MiB. A PNG copy can exceed the 8 MiB project limit even if the source is small. Reduce the image dimensions in that case.
+
 ## Projects and local storage
 
 The editor reads projects on the device. It keeps a quick-start draft in the current profile when local storage is available. With IndexedDB available, **Hive → Recover versions** also keeps the last edit per document per 30-second interval, up to 12 snapshots or 32 MiB across documents. Opening a recovery copy does not overwrite a project file. Delete removes a snapshot after confirmation. Clearing browser data also removes those versions. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
@@ -61,12 +65,12 @@ Studio reads and writes Hive version 1 JSON. It also opens compatible `.hivepack
 | Supported in this preview | Limits |
 | --- | --- |
 | Up to 64 artboards and 128 timelines per artboard | Up to 4,096 pixels per dimension, 1–240 fps, up to 1,000,000 frames |
-| Flat vector layers and text | Up to 500 layers per artboard and 20,000 keys per timeline. Text metrics depend on installed fonts. |
+| Vector layers, PNG images and text | Up to 500 layers per artboard and 20,000 keys per timeline. Text metrics depend on installed fonts. |
 | Editable project data | Up to 8 MiB uncompressed. Browser draft storage may fill earlier. |
 | Motion | Linear, hold, ease, ease-in, ease-out and ease-in-out. Custom cubic curves and springs baked to keyframes are supported. |
 | Output | Animated SVG or a PNG still. Test animated SVG in a browser. Some image viewers only display the first pose. |
 
-Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for groups, state machines, embedded images, scripts, rigs, deformation, advanced effects and video or audio export. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
+Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for groups, state machines, scripts, rigs, deformation, advanced effects and video or audio export. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
 
 ## Development and verification
 
