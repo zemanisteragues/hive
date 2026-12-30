@@ -70,7 +70,7 @@ function comparison([id, [title, alt, width, height, specs]]) {
             <div class="formats">
               <h3>${title}</h3>
               <div class="preview">
-                <img loading="lazy" src="/assets/${id}.png" width="${width}" height="${height}" alt="${alt}" />
+                <img loading="lazy" src="/assets/${id}.webp" width="${width}" height="${height}" alt="${alt}" />
               </div>
               <p>${specs}</p>
             </div>

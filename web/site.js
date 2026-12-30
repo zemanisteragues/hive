@@ -207,7 +207,7 @@ document.querySelector('#sizes .switch').hidden = false
 
 switcher('[data-shot]', (b) => {
   const timeline = b.dataset.shot === 'Editor'
-  $('editorImage').src = './assets/' + b.dataset.shot + '.png'
+  $('editorImage').src = './assets/' + b.dataset.shot + '.webp'
   $('editorImage').alt = timeline ? 'Timeline and keyframes in Hive' : 'States and transitions in Hive'
   document.querySelector('.editor-description').textContent = timeline
     ? 'Draw paths, group layers and set keyframes. Adjust timing and easing directly on the timeline.'
