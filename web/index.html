@@ -128,11 +128,11 @@
     <main id="main">
       <div class="hero frame">
         <div class="lead">
-          <p class="eyebrow"><i></i> Vector animation for Mac</p>
-          <h1>Draw it.<br /><span>Make it move.</span></h1>
+          <p class="eyebrow"><i></i> Hive for Mac</p>
+          <h1>Animate<br /> <span>vector art.</span></h1>
           <p class="intro">
-            Animate vector artwork with keyframes, then make it respond to taps and clicks. Play your scenes
-            on the web or in a SwiftUI app.
+            Draw paths and set keyframes in Hive’s native Mac editor. Make your animations respond to taps
+            and clicks on the web or in a SwiftUI app.
           </p>
           <div class="actions">
             <a class="primary" data-zip href="/downloads/Hive-0.3.0-macOS-arm64.zip" download
@@ -148,11 +148,11 @@
           <div class="titlebar">
             <span class="lights" aria-hidden="true"><b></b><b></b><b></b></span
             ><span>Midnight Sprint<span class="ext">.hivepack</span></span
-            ><button id="expandButton" class="icon" aria-label="Expand player" title="Expand player">
+            ><button disabled id="expandButton" class="icon" aria-label="Expand player" title="Expand player">
               <svg><use href="#expand" /></svg>
             </button>
           </div>
-          <button class="scene" aria-label="Play Midnight Sprint" id="screen">
+          <button disabled class="scene" id="screen">
             <img
               width="960"
               height="540"
@@ -162,15 +162,16 @@
             /><span id="stage"></span>
           </button>
           <div class="transport">
-            <button id="playButton" aria-label="Play" class="icon">
+            <button disabled id="playButton" aria-label="Play" class="icon">
               <svg><use href="#play" /></svg>
             </button>
-            <button id="rewind" aria-label="Restart" title="Restart" class="icon">
+            <button disabled id="rewind" aria-label="Restart" title="Restart" class="icon">
               <svg><use href="#restart" /></svg>
             </button>
             <div class="scrubber">
               <span class="ticks"></span><span class="keys"></span>
               <input
+                disabled
                 type="range"
                 min="0"
                 max="191"
@@ -188,17 +189,116 @@
         <div class="section-head">
           <div>
             <p class="eyebrow">Interactive examples</p>
-            <h2>Give them a tap.</h2>
+            <h2>Six scenes to edit.</h2>
           </div>
           <p>
-            Try each animation, then download the project to see how it works. Both file types open in Hive
-            with every layer and keyframe intact.
+            Open either file in Hive to explore every layer and keyframe. Start with Pip and
+            <a href="/docs/interactions">learn how to trigger a jump</a>.
           </p>
         </div>
-        <div id="gallery"></div>
+        <noscript><p class="playback-note">Turn on JavaScript to play the scenes here, or download them to try in Hive.</p></noscript>
+        <div id="gallery">
+          <article>
+            <button hidden class="artwork" data-player="Library" data-trigger="Tap"
+              style="--tint:#e6ddff" aria-label="Send the mailbird flying" title="Send the mailbird flying">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Mail delivery</h3><span class="savings">91.5% smaller</span>
+            </div>
+            <p>A mailbird takes flight over an open book.</p>
+            <div class="files">
+              <a class="file" href="/samples/Library.hivepack" download title="Download Mail delivery .hivepack · 10,318 bytes"
+                ><span class="sr-only">Download Mail delivery </span>.hivepack 10.32 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Library.hive" download title="Download Mail delivery .hive · 121,771 bytes"
+                ><span class="sr-only">Download Mail delivery </span>.hive 121.77 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+          <article>
+            <button hidden class="artwork" data-player="Vault" data-trigger="Tap"
+              style="--tint:#ffeac3" aria-label="Open the treasure chest" title="Open the treasure chest">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Treasure chest</h3><span class="savings">93.2% smaller</span>
+            </div>
+            <p>A chest opens and coins spill out.</p>
+            <div class="files">
+              <a class="file" href="/samples/Vault.hivepack" download title="Download Treasure chest .hivepack · 12,095 bytes"
+                ><span class="sr-only">Download Treasure chest </span>.hivepack 12.10 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Vault.hive" download title="Download Treasure chest .hive · 177,201 bytes"
+                ><span class="sr-only">Download Treasure chest </span>.hive 177.20 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+          <article>
+            <button hidden class="artwork" data-player="Pip" data-trigger="Jump"
+              style="--tint:#cdf1e7" aria-label="Make Pip jump" title="Make Pip jump">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Pip the panda</h3><span class="savings">90.2% smaller</span>
+            </div>
+            <p>Pip listens on hover and jumps on tap.</p>
+            <div class="files">
+              <a class="file" href="/samples/Pip.hivepack" download title="Download Pip the panda .hivepack · 7,681 bytes"
+                ><span class="sr-only">Download Pip the panda </span>.hivepack 7.68 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Pip.hive" download title="Download Pip the panda .hive · 78,194 bytes"
+                ><span class="sr-only">Download Pip the panda </span>.hive 78.19 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+          <article>
+            <button hidden class="artwork" data-player="Cafe" data-trigger="Tap"
+              style="--tint:#ffdfd2" aria-label="Bounce the coffee cup" title="Bounce the coffee cup">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Café</h3><span class="savings">89.6% smaller</span>
+            </div>
+            <p>A coffee cup bounces on its saucer.</p>
+            <div class="files">
+              <a class="file" href="/samples/Cafe.hivepack" download title="Download Café .hivepack · 5,927 bytes"
+                ><span class="sr-only">Download Café </span>.hivepack 5.93 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Cafe.hive" download title="Download Café .hive · 57,209 bytes"
+                ><span class="sr-only">Download Café </span>.hive 57.21 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+          <article>
+            <button hidden class="artwork" data-player="Travel" data-trigger="Tap"
+              style="--tint:#d6ebff" aria-label="Fly the plane" title="Fly the plane">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Takeoff</h3><span class="savings">89.8% smaller</span>
+            </div>
+            <p>A plane lifts off among the clouds.</p>
+            <div class="files">
+              <a class="file" href="/samples/Travel.hivepack" download title="Download Takeoff .hivepack · 6,148 bytes"
+                ><span class="sr-only">Download Takeoff </span>.hivepack 6.15 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Travel.hive" download title="Download Takeoff .hive · 60,074 bytes"
+                ><span class="sr-only">Download Takeoff </span>.hive 60.07 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+          <article>
+            <button hidden class="artwork" data-player="Trophy" data-trigger="Tap"
+              style="--tint:#f6ddfb" aria-label="Celebrate with the trophy" title="Celebrate with the trophy">
+              <span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap" /></svg>
+            </button>
+            <div class="card-heading">
+              <h3>Victory</h3><span class="savings">91.9% smaller</span>
+            </div>
+            <p>A trophy springs up to celebrate a win.</p>
+            <div class="files">
+              <a class="file" href="/samples/Trophy.hivepack" download title="Download Victory .hivepack · 6,788 bytes"
+                ><span class="sr-only">Download Victory </span>.hivepack 6.79 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+              <a class="file" href="/samples/Trophy.hive" download title="Download Victory .hive · 84,055 bytes"
+                ><span class="sr-only">Download Victory </span>.hive 84.06 kB<svg aria-hidden="true"><use href="#get" /></svg></a>
+            </div>
+          </article>
+        </div><!-- end gallery -->
         <p class="footnote">
           Sizes compare the original <code>.hive</code> JSON to the same project stored as a compact
           <code>.hivepack</code>. Web previews use exported JavaScript and a shared player.
+          <a href="/blog/packing">See how HivePack works</a>.
           <a href="samples/measurements.json" download
             >Get the measurements <svg><use href="#get" /></svg
           ></a>
@@ -210,35 +310,97 @@
             <p class="eyebrow">File sizes</p>
             <h2>One scene, five formats.</h2>
           </div>
-          <p>
-            Compare the actual files on disk. HivePack keeps the project editable. A rendered video or GIF
-            captures one performance.
-          </p>
-        </div>
-        <div class="compare">
-          <div class="formats">
-            <div class="switch" role="group" aria-label="Compare a scene">
-              <button data-scene="Chase" aria-pressed="true">Midnight Sprint</button
-              ><button data-scene="Pip" aria-pressed="false">Pip the panda</button>
-            </div>
-            <div class="preview">
-              <img
-                id="poster"
-                loading="lazy"
-                src="assets/Chase.png"
-                width="960"
-                height="540"
-                alt="Midnight Sprint"
-              />
-            </div>
-            <p id="specs"></p>
-          </div>
-          <div class="comparison">
-            <div class="chart-head"><b>Download a format</b><span>Size on disk</span></div>
-            <div id="bars"></div>
-            <p id="difference" aria-live="polite"></p>
+          <div hidden class="switch" role="group" aria-label="Compare a scene">
+            <button data-scene="Chase" aria-pressed="true">Midnight Sprint</button
+            ><button data-scene="Pip" aria-pressed="false">Pip the panda</button>
           </div>
         </div>
+        <div id="bars">
+          <div class="compare" data-format="Chase">
+            <div class="formats">
+              <h3>Midnight Sprint</h3>
+              <div class="preview">
+                <img loading="lazy" src="/assets/Chase.png" width="960" height="540" alt="Nia outruns Moss past a haunted house" />
+              </div>
+              <p>6.4 seconds · 283 layers · MP4 at 960 × 540, 30 fps · GIF at 512 × 288, 15 fps</p>
+            </div>
+            <div class="comparison">
+              <div class="chart-head"><b>Download a format</b><span>Size on disk</span></div>
+              <div>
+                <a href="/formats/Chase.hivepack" download title="Download Midnight Sprint HivePack · 67,264 bytes">
+                  <span><span class="sr-only">Download Midnight Sprint </span><svg aria-hidden="true"><use href="#get" /></svg>HivePack</span>
+                  <span class="bar"><b style="width:1.80%"></b></span>
+                  <span class="size">67.26 kB</span>
+                </a>
+                <a href="/formats/Chase.hive" download title="Download Midnight Sprint Hive JSON · 551,745 bytes">
+                  <span><span class="sr-only">Download Midnight Sprint </span><svg aria-hidden="true"><use href="#get" /></svg>Hive JSON</span>
+                  <span class="bar"><b style="width:14.78%"></b></span>
+                  <span class="size">551.75 kB</span>
+                </a>
+                <a href="/formats/Chase.riv" download title="Download Midnight Sprint Rive (.riv) · 175,065 bytes">
+                  <span><span class="sr-only">Download Midnight Sprint </span><svg aria-hidden="true"><use href="#get" /></svg>Rive (.riv)</span>
+                  <span class="bar"><b style="width:4.69%"></b></span>
+                  <span class="size">175.06 kB</span>
+                </a>
+                <a href="/formats/Chase.mp4" download title="Download Midnight Sprint MP4 · 2,415,911 bytes">
+                  <span><span class="sr-only">Download Midnight Sprint </span><svg aria-hidden="true"><use href="#get" /></svg>MP4</span>
+                  <span class="bar"><b style="width:64.72%"></b></span>
+                  <span class="size">2.42 MB</span>
+                </a>
+                <a href="/formats/Chase.gif" download title="Download Midnight Sprint GIF · 3,732,989 bytes">
+                  <span><span class="sr-only">Download Midnight Sprint </span><svg aria-hidden="true"><use href="#get" /></svg>GIF</span>
+                  <span class="bar"><b style="width:100.00%"></b></span>
+                  <span class="size">3.73 MB</span>
+                </a>
+              </div>
+              <p class="difference">HivePack saves 484.48 kB (87.8%) over the editable JSON.</p>
+            </div>
+          </div>
+          <div class="compare" data-format="Pip">
+            <div class="formats">
+              <h3>Pip the panda</h3>
+              <div class="preview">
+                <img loading="lazy" src="/assets/Pip.png" width="640" height="640" alt="Pip the red panda on a green background" />
+              </div>
+              <p>6 seconds · 97 layers · MP4 at 640 × 640, 25 fps · GIF at 336 × 336, 20 fps</p>
+            </div>
+            <div class="comparison">
+              <div class="chart-head"><b>Download a format</b><span>Size on disk</span></div>
+              <div>
+                <a href="/formats/Pip.hivepack" download title="Download Pip the panda HivePack · 7,682 bytes">
+                  <span><span class="sr-only">Download Pip the panda </span><svg aria-hidden="true"><use href="#get" /></svg>HivePack</span>
+                  <span class="bar"><b style="width:0.30%"></b></span>
+                  <span class="size">7.68 kB</span>
+                </a>
+                <a href="/formats/Pip.hive" download title="Download Pip the panda Hive JSON · 78,198 bytes">
+                  <span><span class="sr-only">Download Pip the panda </span><svg aria-hidden="true"><use href="#get" /></svg>Hive JSON</span>
+                  <span class="bar"><b style="width:3.04%"></b></span>
+                  <span class="size">78.20 kB</span>
+                </a>
+                <a href="/formats/Pip.riv" download title="Download Pip the panda Rive (.riv) · 17,512 bytes">
+                  <span><span class="sr-only">Download Pip the panda </span><svg aria-hidden="true"><use href="#get" /></svg>Rive (.riv)</span>
+                  <span class="bar"><b style="width:0.68%"></b></span>
+                  <span class="size">17.51 kB</span>
+                </a>
+                <a href="/formats/Pip.mp4" download title="Download Pip the panda MP4 · 667,033 bytes">
+                  <span><span class="sr-only">Download Pip the panda </span><svg aria-hidden="true"><use href="#get" /></svg>MP4</span>
+                  <span class="bar"><b style="width:25.96%"></b></span>
+                  <span class="size">667.03 kB</span>
+                </a>
+                <a href="/formats/Pip.gif" download title="Download Pip the panda GIF · 2,569,405 bytes">
+                  <span><span class="sr-only">Download Pip the panda </span><svg aria-hidden="true"><use href="#get" /></svg>GIF</span>
+                  <span class="bar"><b style="width:100.00%"></b></span>
+                  <span class="size">2.57 MB</span>
+                </a>
+              </div>
+              <p class="difference">HivePack saves 70.52 kB (90.2%) over the editable JSON.</p>
+            </div>
+          </div>
+        </div><!-- end bars -->
+        <p class="footnote">
+          HivePack keeps the project editable. An MP4 or GIF captures one performance.
+          <a href="/docs/export">Choose an animation export format</a>.
+        </p>
         <details>
           <summary>How are the sizes measured?</summary>
           <p>
@@ -260,7 +422,7 @@
             <p class="eyebrow">Inside Hive</p>
             <h2>Direct every detail.</h2>
           </div>
-          <div class="switch" role="group" aria-label="Editor view">
+          <div hidden class="switch" role="group" aria-label="Editor view">
             <button data-shot="Editor" aria-pressed="true">Timeline</button
             ><button data-shot="StateMachine" aria-pressed="false">State machine</button>
           </div>
@@ -313,6 +475,5 @@
       <nav aria-label="Resources"><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
       <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
     </footer>
-    <noscript>Turn on JavaScript to play the examples. The Mac download works without it.</noscript>
   </body>
 </html>

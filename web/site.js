@@ -3,13 +3,6 @@ import mountChase from './players/Chase.js'
 const $ = (id) => document.getElementById(id)
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 const icon = (name) => '<svg aria-hidden="true"><use href="#' + name + '"/></svg>'
-const bytes = (n) => n.toLocaleString('en-US') + ' bytes'
-const size = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + ' MB' : (n / 1000).toFixed(2) + ' kB')
-const load = async (path) => {
-  const response = await fetch(path)
-  if (!response.ok) throw Error(path)
-  return response.json()
-}
 
 // Keep the web export and the scrubber on the original 30 fps timeline.
 const chase = mountChase($('stage'), { autoplay: false, label: 'Midnight Sprint' })
@@ -102,14 +95,8 @@ document.addEventListener('keydown', (e) => {
 })
 sync()
 
-const scenes = {
-  Library: ['Mail delivery', '#e6ddff', 'Send the mailbird flying'],
-  Vault: ['Treasure chest', '#ffeac3', 'Open the treasure chest'],
-  Pip: ['Pip the panda', '#cdf1e7', 'Make Pip jump'],
-  Cafe: ['Café', '#ffdfd2', 'Bounce the coffee cup'],
-  Travel: ['Takeoff', '#d6ebff', 'Fly the plane'],
-  Trophy: ['Victory', '#f6ddfb', 'Celebrate with the trophy'],
-}
+for (const control of $('film').querySelectorAll('[disabled]')) control.disabled = false
+
 const cards = new Map()
 function updateCard(item) {
   const { player, shown, active } = item
@@ -121,10 +108,7 @@ const watch = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     const item = cards.get(entry.target)
     item.shown = entry.isIntersecting
-    if (item.shown)
-      item.mount().catch(() => {
-        entry.target.textContent = 'Preview unavailable. Download the project below.'
-      })
+    if (item.shown) item.mount()
     updateCard(item)
   }
 })
@@ -138,70 +122,39 @@ motion.addEventListener('change', () => {
   cards.forEach(updateCard)
 })
 
-function makeCard(sample) {
-  const { id, packBytes, hiveBytes, reductionPercent, trigger } = sample
-  const [title, color, action] = scenes[id]
-  const card = document.createElement('article')
-  function download(ext, length) {
-    const label = title + ' .' + ext + ', ' + bytes(length)
-    return (
-      '<a class="file" href="./samples/' +
-      id +
-      '.' +
-      ext +
-      '" download title="' +
-      label +
-      '" aria-label="Download ' +
-      title +
-      ' .' +
-      ext +
-      ' ' +
-      size(length) +
-      '">.' +
-      ext +
-      ' ' +
-      size(length) +
-      icon('get') +
-      '</a>'
-    )
-  }
-  card.innerHTML =
-    '<button class="artwork" style="--tint:' +
-    color +
-    '" aria-label="' +
-    action +
-    '" title="' +
-    action +
-    '">' +
-    '<span aria-hidden="true"></span><svg class="touch" aria-hidden="true"><use href="#tap"/></svg></button>' +
-    '<div class="card-heading"><h3>' +
-    title +
-    '</h3><span class="savings">' +
-    reductionPercent.toFixed(1) +
-    '% smaller</span></div><div class="files">' +
-    download('hivepack', packBytes) +
-    download('hive', hiveBytes) +
-    '</div>'
+function enableCard(card) {
   const button = card.querySelector('button')
+  const { player: id, trigger } = button.dataset
+  const title = card.querySelector('h3').textContent
   let pending, timer, entry
   const actionRate = 60
   const item = {
     shown: false,
     active: false,
     mount() {
-      return (pending ??= import('./players/' + id + '.js').then(({ default: mount }) => {
-        const player = mount(button.firstElementChild, { autoplay: false, renderer: 'canvas', label: title })
-        item.player = player
-        entry = player.state
-        player.setFrameRates(24, actionRate)
-        updateCard(item)
-        return player
-      }))
+      return (pending ??= import('./players/' + id + '.js')
+        .then(({ default: mount }) => {
+          const player = mount(button.firstElementChild, { autoplay: false, renderer: 'canvas', label: title })
+          item.player = player
+          entry = player.state
+          player.setFrameRates(24, actionRate)
+          updateCard(item)
+          return player
+        })
+        .catch(() => {
+          // Keep the project description and downloads if a player fails to load.
+          watch.unobserve(button)
+          const note = document.createElement('p')
+          note.textContent = 'Preview unavailable. Download the project below.'
+          button.replaceWith(note)
+          return null
+        }))
     },
   }
   cards.set(button, item)
   button.onclick = async () => {
     const player = await item.mount()
+    if (!player) return
     clearTimeout(timer)
     // Scrolling away can pause an interaction before the entry state.
     // Start a fresh tap from there instead of losing its one-shot trigger.
@@ -229,12 +182,10 @@ function makeCard(sample) {
     }
     button.onpointerleave = () => item.player?.set('Hover', 0)
   }
-  $('gallery').append(card)
+  button.hidden = false
   watch.observe(button)
 }
-load('./samples/measurements.json')
-  .then((data) => data.samples.forEach(makeCard))
-  .catch(() => ($('gallery').textContent = 'Could not load examples. Refresh to try again.'))
+for (const card of $('gallery').querySelectorAll('article')) enableCard(card)
 
 function switcher(selector, select) {
   const buttons = [...document.querySelectorAll(selector)]
@@ -244,47 +195,15 @@ function switcher(selector, select) {
       select(btn)
     }
 }
-const formatNames = { hivepack: 'HivePack', hive: 'Hive JSON', riv: 'Rive (.riv)', mp4: 'MP4', gif: 'GIF' }
-load('./formats/sizes.json')
-  .then((files) => {
-    function show(name) {
-      const scene = files[name],
-        max = Math.max(...Object.values(scene))
-      const chase = name === 'Chase'
-      $('poster').src = './assets/' + name + '.png'
-      $('poster').alt = chase ? 'Midnight Sprint' : 'Pip the red panda'
-      $('specs').textContent = chase
-        ? '6.4 seconds · 283 layers · MP4 at 960 × 540, 30 fps · GIF at 512 × 288, 15 fps'
-        : '6 seconds · 97 layers · MP4 at 640 × 640, 25 fps · GIF at 336 × 336, 20 fps'
-      $('bars').replaceChildren()
-      for (const [ext, label] of Object.entries(formatNames)) {
-        const n = scene[ext]
-        const row = document.createElement('a')
-        row.href = './formats/' + name + '.' + ext
-        row.download = ''
-        row.title = 'Download ' + label + ' · ' + bytes(n)
-        row.innerHTML =
-          '<span><span class="sr-only">Download ' + name + ' </span>' +
-          icon('get') +
-          label +
-          '</span> <span class="bar"><b style="width:' +
-          (100 * n) / max +
-          '%"></b></span><span class="size">' +
-          size(n) +
-          '</span>'
-        $('bars').append(row)
-      }
-      $('difference').textContent =
-        'HivePack saves ' +
-        size(scene.hive - scene.hivepack) +
-        ' (' +
-        (100 * (1 - scene.hivepack / scene.hive)).toFixed(1) +
-        '%) over the editable JSON.'
-    }
-    show('Chase')
-    switcher('[data-scene]', (b) => show(b.dataset.scene))
-  })
-  .catch(() => ($('bars').textContent = 'Could not load sizes. Refresh to try again.'))
+// Without JavaScript the two comparisons appear one after the other.
+const panels = new Map([...$('bars').children].map((panel) => [panel.dataset.format, panel]))
+function selectScene(button) {
+  $('bars').replaceChildren(panels.get(button.dataset.scene))
+}
+selectScene(document.querySelector('[data-scene][aria-pressed="true"]'))
+switcher('[data-scene]', selectScene)
+$('bars').setAttribute('aria-live', 'polite')
+document.querySelector('#sizes .switch').hidden = false
 
 switcher('[data-shot]', (b) => {
   const timeline = b.dataset.shot === 'Editor'
@@ -294,3 +213,4 @@ switcher('[data-shot]', (b) => {
     ? 'Draw paths, group layers and set keyframes. Adjust timing and easing directly on the timeline.'
     : 'Connect clips with states and transitions. Set a trigger to jump on a click or change expression on hover.'
 })
+document.querySelector('#editor .switch').hidden = false
