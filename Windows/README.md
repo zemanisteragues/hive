@@ -62,3 +62,9 @@ The script verifies the checksum, relocates the full ZIP to a new temporary path
 - **Missing runtime or DLL.** Confirm that the entire ZIP was extracted. If the app mentions WebView2, install Microsoft’s Evergreen Runtime for x64. If policy prevents installation, use the browser editor. A developer building with a different SDK should retry with the documented SDK and package lock.
 - **Startup or saves fail.** Check free disk space and access to the local profile and save directory. Try a local writable folder outside any network sync service. Keep the window open and save another copy if a write fails.
 - **Icon and licenses.** The app icon uses the same 16, 32, 64, 128 and 256 pixel artwork as [the Mac icon generator](../Scripts/AppIcon.swift). WebView2 notices and the licenses for the bundled fonts ship under `Licenses/` in the ZIP.
+
+## Windows verification
+
+The [desktop workflow](../.github/workflows/windows-desktop.yml) launches the actual download in a fresh Windows runner profile. It opens a test project from the command line, edits via UI Automation, cancels Save As, declines an unsaved close, confirms an overwrite and checks the backup. It then opens the original through the Windows file picker and closes the clean document. The script takes input focus and is restricted to disposable hosted Windows VMs.
+
+The [hardware checklist and measurement script](PhysicalQA.md) cover real PCs, high DPI, Narrator, tablet input, longer runs and storage scenarios. Hosted measurements count visible SVG transform changes. Verifying presented frames needs a separate display trace. Use the matching [Studio guide](../Docs/Studio.md) for transitions, media and rig authoring.
