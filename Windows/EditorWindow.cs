@@ -308,14 +308,16 @@ internal sealed partial class EditorWindow : Form
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!closing && check == null && e.CloseReason == CloseReason.UserClosing)
+        // A direct WM_CLOSE can arrive with a different CloseReason from
+        // Alt+F4. Protect both paths, including shell and automation requests.
+        if (!closing && check == null && e.CloseReason != CloseReason.WindowsShutDown)
         {
             if (pendingSaves > 0)
             {
                 e.Cancel = true;
                 MessageBox.Show(this, "Wait for the save to finish before closing.", AppName);
             }
-            else if (view.CoreWebView2?.Source == StudioResources.Home)
+            else if (view.CoreWebView2 != null)
             {
                 e.Cancel = true;
                 if (!checkingClose) ConfirmClose();
@@ -330,8 +332,12 @@ internal sealed partial class EditorWindow : Form
         bool clean = false;
         try
         {
-            var read = view.CoreWebView2.ExecuteScriptAsync("document.body?.dataset.dirty !== 'false' || !!document.body.dataset.saveToken");
-            clean = await Task.WhenAny(read, Task.Delay(3000)) == read && await read == "false";
+            if (view.CoreWebView2?.Source == StudioResources.Home)
+            {
+                var read = view.CoreWebView2.ExecuteScriptAsync(
+                    "document.body?.dataset.dirty === 'false' && !document.body.dataset.saveToken");
+                clean = await Task.WhenAny(read, Task.Delay(3000)) == read && await read == "true";
+            }
         }
         catch (InvalidOperationException)
         {
