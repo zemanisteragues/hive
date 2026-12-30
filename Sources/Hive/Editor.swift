@@ -62,6 +62,7 @@ final class Editor {
     @ObservationIgnored var fileRevision: DocumentStore.Revision?
     @ObservationIgnored var documentPrompts = DocumentPrompts()
     var exporting = false
+    var showGettingStarted = false
     var showReview = false
     var showGame = false
     var editingCourse = false

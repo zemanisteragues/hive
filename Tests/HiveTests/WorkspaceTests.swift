@@ -7,6 +7,16 @@ import Testing
 private final class TestWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    // AppKit can reposition a sheet on the main display even for an offscreen parent.
+    override func beginSheet(
+        _ sheetWindow: NSWindow, completionHandler handler: ((NSApplication.ModalResponse) -> Void)? = nil
+    ) {
+        sheetWindow.alphaValue = 0
+        sheetWindow.ignoresMouseEvents = true
+        sheetWindow.animationBehavior = .none
+        super.beginSheet(sheetWindow, completionHandler: handler)
+    }
 }
 
 @MainActor
@@ -365,4 +375,56 @@ func workspaceSnapshotCanvasControlVisibility() throws {
     try #require(second.accessibilityPerformPress())
     #expect(editor.selected?.type == .rect)
     #expect(editor.board.layers.count == 1)
+}
+
+@MainActor
+@Test("Getting Started respects pending work and moves keyboard focus to Pip after confirmation")
+func workspaceSnapshotGettingStarted() throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor
+    editor.change { $0.name = "Work in progress" }
+    let project = editor.project
+    var prompts = 0
+    editor.documentPrompts.replace = { _ in
+        prompts += 1
+        return prompts == 1 ? .cancel : .discard
+    }
+    func guide(escape: Bool) throws {
+        editor.showGettingStarted = true
+        let deadline = Date(timeIntervalSinceNow: 4)
+        repeat { session.flush() } while session.window.attachedSheet == nil && Date() < deadline
+        let sheet = try #require(session.window.attachedSheet)
+        if escape {
+            let content = try #require(sheet.contentView)
+            let image = try #require(content.bitmapImageRepForCachingDisplay(in: content.bounds))
+            content.cacheDisplay(in: content.bounds, to: image)
+            let data = try #require(image.representation(using: .png, properties: [:]))
+            try data.write(to: URL(fileURLWithPath: folder).appending(path: "getting-started.png"))
+        }
+        let key = escape ? "\u{1B}" : "\r"
+        let event = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: sheet.windowNumber, context: nil,
+                characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: escape ? 53 : 36))
+        if !sheet.performKeyEquivalent(with: event) { sheet.sendEvent(event) }
+        repeat { session.flush() } while session.window.attachedSheet != nil && Date() < deadline
+        session.flush()
+        try #require(!editor.showGettingStarted && session.window.attachedSheet == nil)
+    }
+    try guide(escape: true)
+    #expect(prompts == 0 && editor.modified && editor.project == project)
+    try guide(escape: false)
+    #expect(prompts == 1 && editor.modified && editor.canUndo && editor.project == project)
+    try guide(escape: false)
+    try #require(prompts == 2 && editor.preview && !editor.modified && editor.board.name == "Pip")
+    let canvas = try #require(session.window.firstResponder as? StageCanvas)
+    try #require(canvas.scene["pip"] != nil)
+    try session.press("\r", 36)
+    editor.tick(1.0 / 60)
+    #expect(editor.board.machine.states.first { $0.id == editor.player?.stateId }?.name == "Hop")
+    try session.press("\u{1B}", 53)
+    #expect(!editor.preview && !editor.modified)
 }

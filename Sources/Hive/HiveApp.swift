@@ -36,9 +36,14 @@ struct EditorCommands: Commands {
     @FocusedValue(\.timelineCommands) var timeline
     @FocusedValue(\.canvasFocus) var canvasFocus
     var body: some Commands {
-        // Return unmodified keys to the web player and standard text commands
-        // to the course sheet. No action should edit the artboard behind them.
-        if !editor.showGame && !editor.editingCourse { workspaceCommands }
+        // Let sheets handle their own key equivalents without editing the canvas behind them.
+        if !editor.showGame && !editor.editingCourse && !editor.showGettingStarted { workspaceCommands }
+        CommandGroup(replacing: .help) {
+            Button("Getting Started") { editor.showGettingStarted = true }
+                .keyboardShortcut("/", modifiers: [.command, .shift])
+                .disabled(
+                    editor.showGame || editor.editingCourse || editor.showReview || editor.showGettingStarted)
+        }
     }
 
     @CommandsBuilder private var workspaceCommands: some Commands {

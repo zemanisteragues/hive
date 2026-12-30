@@ -236,7 +236,8 @@ private struct WindowDragArea: NSViewRepresentable {
 }
 
 private struct Viewport: View {
-    let editor: Editor
+    @Bindable var editor: Editor
+    @State private var previewRequested = false
     @State private var lastShape: Tool = .rect
     @State private var canvasFocus = CanvasFocus()
     var body: some View {
@@ -284,7 +285,25 @@ private struct Viewport: View {
                 Text(notice).fontWeight(.medium).padding(.horizontal, 15).padding(.vertical, 10).surface()
                     .allowsHitTesting(false)
             }
-        }.frame(maxWidth: .infinity, maxHeight: .infinity).clipped().background(UI.stage)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity).clipped().background(UI.stage)
+        .sheet(isPresented: $editor.showGettingStarted, onDismiss: finishGettingStarted) {
+            GettingStarted {
+                previewRequested = true
+                editor.showGettingStarted = false
+            }
+        }
+    }
+
+    private func finishGettingStarted() {
+        // Dismiss first so the normal Save / Discard / Cancel prompt can own the window.
+        guard previewRequested else { return }
+        previewRequested = false
+        guard editor.canReplace() else { return }
+        editor.replace(Pip.project())
+        editor.previewScene()
+        // Changing boards replaces the StageCanvas. Let AppKit attach the new responder.
+        RunLoop.main.perform { MainActor.assumeIsolated { _ = canvasFocus.focus() } }
     }
 
     private var tools: some View {
