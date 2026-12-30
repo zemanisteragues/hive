@@ -18,9 +18,17 @@ if ((Get-Content -Raw "$zip.sha256").Trim() -ne "$hash  $zip") { throw 'Download
 Write-Output 'Checksum OK'
 ```
 
+## Native windows and files
+
+Use **File → Open Project** or Ctrl+O to open a local project with its original path. The portable app also accepts one quoted path on the command line, for example `.\HiveStudio.exe "C:\Projects\Animation.hive"`. The native opener can update a `.hive` in place. Imported `.hivepack` files, drag-and-drop copies and files opened in the embedded editor’s Hive menu need a destination on the first save.
+
+**File → Open Recent** shows up to eight paths on this PC. Clearing Hive’s list does not clear Windows recent items. Ctrl+N opens another window. One window maintains the startup draft, while the others have their own recovery snapshots. Saving a copy is still necessary for durable storage.
+
+See [Distribution](Distribution.md) for the experimental ARM64 build, MSIX package verification, signing, file associations and update rehearsal.
+
 ## Saving and recovery
 
-Ctrl+S chooses a destination on the first save. Ctrl+Shift+S always opens Save As. Subsequent saves to the current destination check whether another writer changed or deleted the file. Use Save As to preserve both versions if a conflict is reported. A save only clears the unsaved warning for the revision Windows confirmed. Newer edits remain unsaved.
+For new projects Ctrl+S chooses a destination on the first save. Ctrl+Shift+S always opens Save As. Subsequent saves to the current destination check whether another writer changed or deleted the file. Use Save As to preserve both versions if a conflict is reported. A save only clears the unsaved warning for the revision Windows confirmed. Newer edits remain unsaved.
 
 Hive writes a temporary file beside the destination, checks its length and flushes the file. A short-lived lock coordinates Hive writers. Replacing an existing project keeps its last on-disk revision with an extra `.bak` suffix. Copy that file to a new `.hive` name to open it. A share that lacks file locking or replacement support may reject saves. Use a local copy. Do not remove another editor’s lock or rely on a sync provider to merge simultaneous edits.
 
