@@ -124,12 +124,16 @@ public static class HiveDialogDriver
     public static void DrawRectangle(Process app, IntPtr frame)
     {
         if (!Owned(app, frame) || IsDialog(frame)) throw new Exception("Missing editor frame.");
-        var root = AutomationElement.FromHandle(frame);
+        // WebView2 can publish the initial accessible toolbar before focus
+        // and the document-specific accessibility tree have settled.
+        Thread.Sleep(750);
         var draw = new PropertyCondition(AutomationElement.NameProperty, "Add rectangle (R)");
         var undo = new PropertyCondition(AutomationElement.NameProperty, "Undo (Ctrl Z)");
+        var rectangle = new PropertyCondition(AutomationElement.NameProperty, "Lock Rectangle");
         bool requested = false;
         for (int i = 0; i < 40; i++)
         {
+            var root = AutomationElement.FromHandle(frame);
             if (!requested)
             {
                 var button = root.FindFirst(TreeScope.Descendants, draw);
@@ -143,6 +147,11 @@ public static class HiveDialogDriver
             {
                 var button = root.FindFirst(TreeScope.Descendants, undo);
                 if (button != null && button.Current.IsEnabled) return;
+                if (root.FindFirst(TreeScope.Descendants, rectangle) != null) return;
+                // No Undo or layer after several seconds. Try the supported
+                // keyboard command once. The saved file must have exactly one
+                // rectangle, so a late duplicate cannot silently pass.
+                if (i == 18) Keys(app, frame, "r");
             }
             Thread.Sleep(200);
         }
