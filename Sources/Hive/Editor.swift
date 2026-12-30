@@ -56,7 +56,11 @@ final class Editor {
     var onion = false
     var notice: String?
     var problem: String?
-    var fileURL: URL?
+    var fileURL: URL? {
+        didSet { fileRevision = nil }
+    }
+    @ObservationIgnored var fileRevision: DocumentStore.Revision?
+    @ObservationIgnored var documentPrompts = DocumentPrompts()
     var exporting = false
     var showReview = false
     var showGame = false
@@ -73,11 +77,19 @@ final class Editor {
     private var redoStack: [HistoryItem] = []
     private var gesture: Project?
     @ObservationIgnored private let sampler = PoseSampler()
-    @ObservationIgnored private var recovery: Task<Void, Never>?
+    let recoveryStore: RecoveryStore
+    @ObservationIgnored private(set) var recovery: Task<Void, Never>?
+    @ObservationIgnored private(set) var draftURL: URL?
+    @ObservationIgnored private var draftCleanup: Task<Void, Never>?
     @ObservationIgnored private var notification: Task<Void, Never>?
     private var forward = true
 
-    init(project: Project = Demo.project()) {
+    init(
+        project: Project = Demo.project(),
+        recoveryDirectory: URL = URL.applicationSupportDirectory.appending(
+            path: "Hive", directoryHint: .isDirectory)
+    ) {
+        recoveryStore = RecoveryStore(directory: recoveryDirectory)
         self.project = project
         boardId = project.boards[0].id
         clipId = project.boards[0].clips[0].id
@@ -114,6 +126,7 @@ final class Editor {
     func replace(_ value: Project, url: URL? = nil) {
         stop()
         recovery?.cancel()
+        draftURL = nil
         project = value
         review = nil
         sampler.reset()
@@ -284,26 +297,50 @@ final class Editor {
         restore(next)
     }
 
-    static var draftURL: URL {
-        URL.applicationSupportDirectory.appending(path: "Hive/Draft.hive")
+    func clearRecovery() {
+        recovery?.cancel()
+        guard let url = draftURL else { return }
+        draftURL = nil
+        // A new edit may replace or cancel the debounce task before the
+        // previous session's file has been removed. Keep cleanup independent.
+        draftCleanup = Task { [recoveryStore, draftCleanup] in
+            await draftCleanup?.value
+            await recoveryStore.remove(url)
+        }
+        recovery = draftCleanup
     }
-    func scheduleRecovery() {
+
+    func terminationReply(resume: @escaping @MainActor () -> Void) -> NSApplication.TerminateReply {
+        guard canReplace() else { return .terminateCancel }
+        guard let draftCleanup else { return .terminateNow }
+        // AppKit can end the process immediately after a synchronous reply.
+        Task {
+            await draftCleanup.value
+            resume()
+        }
+        return .terminateLater
+    }
+
+    func scheduleRecovery(after delay: Duration = .milliseconds(650)) {
         guard recoveryEnabled else { return }
         recovery?.cancel()
         let snapshot = project
-        let url = Self.draftURL
-        recovery = Task.detached(priority: .utility) {
+        let url = draftURL ?? recoveryStore.newDraft(for: project.name)
+        draftURL = url
+        recovery = Task.detached(priority: .utility) { [weak self, recoveryStore] in
             do {
-                try await Task.sleep(for: .milliseconds(650))
-                let data = try JSONEncoder().encode(snapshot)
-                try FileManager.default.createDirectory(
-                    at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try await Task.sleep(for: delay)
                 try Task.checkCancellation()
-                try data.write(to: url, options: .atomic)
+                let data = try DocumentStore.encode(snapshot)
+                try await recoveryStore.write(data, to: url)
             } catch is CancellationError {
                 return
             } catch {
-                await MainActor.run { self.notify("Could not write recovery file") }
+                guard let self else { return }
+                await MainActor.run {
+                    guard !Task.isCancelled else { return }
+                    self.notify("Could not write recovery file")
+                }
             }
         }
     }

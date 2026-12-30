@@ -23,8 +23,8 @@ All 283 layers, including groups, are editable. The artwork uses vector paths an
 | File | Size | Use |
 | --- | ---: | --- |
 | [Chase.hivepack](Chase.hivepack) | 67,264 bytes | Edit in Hive or load with the [SwiftUI player](../../Docs/iOS.md). |
-| [Chase.js](Chase.js) | 294,595 bytes | Import the browser module with its built-in player. The gzip-compressed module is 46,078 bytes. |
-| [Chase.html](Chase.html) | 294,476 bytes | Open directly in a browser for standalone playback. |
+| [Chase.js](Chase.js) | 301,187 bytes | Import the browser module with its built-in player. The gzip-compressed module is 48,145 bytes. |
+| [Chase.html](Chase.html) | 300,980 bytes | Open directly in a browser for standalone playback. |
 | [Chase.riv](Chase.riv) | 175,065 bytes | Play the timeline with a Rive runtime. Verified in Rive Web Canvas 2.61.0. |
 
 Use [the web starter](../Web/README.md) for playback controls and frame scrubbing, or share the [MP4](Chase.mp4) or [animated GIF](Chase.gif). Run `Scripts/export-chase.sh` from the repository root on macOS to regenerate the previews and web bundle. It uses Swift, FFmpeg and Python 3.

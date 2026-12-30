@@ -28,6 +28,7 @@ struct IconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain).onHover { hover = $0 }.help(help).accessibilityLabel(help)
+        .accessibilityAddTraits(active ? .isSelected : [])
     }
 }
 
@@ -135,7 +136,7 @@ struct Workspace: View {
         ZStack {
             WindowDragArea()
             HStack(spacing: 9) {
-                HiveMark().frame(width: 24, height: 24)
+                HiveMark().frame(width: 24, height: 24).accessibilityHidden(true)
                 Menu {
                     Button("Rename…") {
                         name = editor.project.name; rename = true
@@ -149,7 +150,9 @@ struct Workspace: View {
                 ).clipped().fixedSize().tint(UI.text)
                 Image(systemName: editor.modified ? "circle.fill" : "checkmark.circle")
                     .font(.system(size: editor.modified ? 6 : 12)).foregroundStyle(UI.muted).help(
-                        editor.modified ? "Unsaved changes" : "No unsaved changes")
+                        editor.modified ? "Unsaved changes" : "No unsaved changes"
+                    )
+                    .accessibilityLabel(editor.modified ? "Unsaved changes" : "No unsaved changes")
                 Spacer()
                 if !editor.preview {
                     IconButton("person.2", "Project review", active: editor.review != nil) {
@@ -207,6 +210,8 @@ struct Workspace: View {
                             )
                             .contentShape(Rectangle())
                         }.buttonStyle(.plain)
+                            .accessibilityLabel(mode.rawValue)
+                            .accessibilityAddTraits(editor.mode == mode ? .isSelected : [])
                     }
                 }.padding(3).background(Color(hex: "141416"), in: RoundedRectangle(cornerRadius: 9))
             } else {
@@ -233,9 +238,11 @@ private struct WindowDragArea: NSViewRepresentable {
 private struct Viewport: View {
     let editor: Editor
     @State private var lastShape: Tool = .rect
+    @State private var canvasFocus = CanvasFocus()
     var body: some View {
         ZStack {
-            Stage(editor: editor, scene: editor.scene).id(editor.boardId)
+            Stage(editor: editor, scene: editor.scene, focus: canvasFocus).id(editor.boardId)
+                .focusedSceneValue(\.canvasFocus, canvasFocus)
 
             if !editor.preview {
                 VStack(spacing: 0) {
@@ -251,6 +258,8 @@ private struct Viewport: View {
                             } label: {
                                 Text("\(Int((editor.zoom*100).rounded()))%").monospacedDigit().frame(width: 46)
                             }.buttonStyle(.plain).help("Fit artboard (⇧1)")
+                                .accessibilityLabel("Fit artboard")
+                                .accessibilityValue("\(Int((editor.zoom*100).rounded())) percent")
                             IconButton("plus", "Zoom in", size: 11, width: 26) {
                                 editor.changeZoom(editor.zoom * 1.2)
                             }
@@ -297,6 +306,7 @@ private struct Viewport: View {
                         width: 14, height: 30)
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .accessibilityLabel("Choose shape tool")
             }
             tool(.pen); tool(.pencil); tool(.text)
             UI.line.frame(width: 1, height: 20).padding(.horizontal, 3)

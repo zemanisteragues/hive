@@ -8,8 +8,8 @@ Open [the interactive character](Pip.hivepack) in Hive 0.2 or later and choose *
 | --- | ---: | --- |
 | [Pip.hivepack](Pip.hivepack) | 7,682 | All artwork, three clips and interaction logic |
 | [Pip.riv](Pip.riv) | 17,512 | Experimental v7 vector export with three clips, two inputs and a single-layer state machine |
-| [Pip.js](Pip.js) | 111,794 | Standalone ES module for mounting interactive copies in browser apps |
-| [Pip.html](Pip.html) | 102,896 | Offline web page with all three SVGs, graph and embedded JavaScript player |
+| [Pip.js](Pip.js) | 121,557 | Standalone ES module for mounting interactive copies in browser apps |
+| [Pip.html](Pip.html) | 109,400 | Offline web page with all three SVGs, graph and embedded JavaScript player |
 | [Pip.hive](Pip.hive) | 78,198 | Same editable data as uncompressed JSON |
 | [Pip.svg](Pip.svg) | 26,265 | Standalone four-second greeting loop |
 | [Pip.png](Pip.png) | 144,555 | One 640 × 640 still |
@@ -18,7 +18,7 @@ Open [the interactive character](Pip.hivepack) in Hive 0.2 or later and choose *
 
 The HivePack asset is **7.50 KiB**, a 90.2% reduction from the editable JSON. The byte counts exclude the shared player, application and in-memory render buffers. The video and GIF show a recorded sequence of interactions. They do not contain editable layers or respond to input.
 
-For this character the compact project uses **56.1% fewer bytes** than the exported Rive runtime file. Different designs and export options will produce different results. The [official runtime check](../../Docs/Riv.md) verified movement and pointer transitions in the Rive file. The [WebKit check](../../Docs/Web.md) exercised the standalone page. The HTML and JS sizes include their embedded players. The generated module measured 15,877 bytes with `gzip -9cn`. Actual network transfer depends on server compression.
+For this character the compact project uses **56.1% fewer bytes** than the exported Rive runtime file. Different designs and export options will produce different results. The [official runtime check](../../Docs/Riv.md) verified movement and pointer transitions in the Rive file. The [WebKit check](../../Docs/Web.md) exercised the standalone page. The HTML and JS sizes include their embedded players. The generated module measured 18,860 bytes with `gzip -9cn`. Actual network transfer depends on server compression.
 
 ## What takes space
 

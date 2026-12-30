@@ -17,6 +17,7 @@ struct ValueField: View {
             Text(label).foregroundStyle(UI.muted).font(.system(size: 11, weight: .medium)).fixedSize()
             TextField("", text: Binding(get: { focused ? draft : string }, set: { draft = $0 }))
                 .focused($focused).textFieldStyle(.plain).monospacedDigit()
+                .accessibilityLabel(label)
                 .onSubmit { focused = false }
                 .onChange(of: focused) {
                     if focused {
@@ -64,10 +65,16 @@ struct Inspector: View {
         HStack(spacing: 9) {
             Image(systemName: l.type.symbol).foregroundStyle(UI.accent)
             TextField("Layer name", text: layerBinding(l, \.name)).textFieldStyle(.plain).fontWeight(.semibold)
-            IconButton(l.locked ? "lock.fill" : "lock.open", "Lock", active: l.locked, size: 12, width: 20) {
+            IconButton(
+                l.locked ? "lock.fill" : "lock.open", l.locked ? "Unlock layer" : "Lock layer", active: l.locked,
+                size: 12, width: 20
+            ) {
                 editor.updateLayer(l.id) { $0.locked.toggle() }
             }
-            IconButton(l.hidden ? "eye.slash" : "eye", "Visibility", active: l.hidden, size: 13, width: 20) {
+            IconButton(
+                l.hidden ? "eye.slash" : "eye", l.hidden ? "Show layer" : "Hide layer", active: l.hidden, size: 13,
+                width: 20
+            ) {
                 editor.updateLayer(l.id) { $0.hidden.toggle() }
             }
         }.frame(height: 43).padding(.horizontal, 15).overlay(alignment: .bottom) { UI.line.frame(height: 1) }
@@ -108,6 +115,7 @@ struct Inspector: View {
                         .font(.system(size: 8, weight: .semibold)).frame(width: 12, height: 23)
                         .foregroundStyle(active ? UI.accent : Color(hex: "858591"))
                 }.buttonStyle(.plain).help((active ? "Remove " : "Add ") + target.label + " keyframe")
+                    .accessibilityLabel((active ? "Remove " : "Add ") + target.label + " keyframe")
             }
         }.frame(maxWidth: .infinity)
     }

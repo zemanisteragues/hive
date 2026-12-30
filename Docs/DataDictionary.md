@@ -24,11 +24,11 @@ Use this guide when reading a project, generating an asset or interpreting perfo
 | 8–11 | Big-endian UInt32 | Decoded JSON length, 1 through 268,435,456 bytes |
 | 12–end | One zlib stream | Sorted-key project JSON with unescaped slashes |
 
-The reader checks the compressed length against zlib’s `compressBound`, requires the declared decoded size and rejects trailing bytes. The 256 MiB limit applies to the decoded compact stream. Plain JSON bypasses that header and length check. The archive version and `Project.version` are separate checks. See [archive tests](../Tests/HiveTests/ProjectArchiveTests.swift).
+The reader checks the compressed length against zlib’s `compressBound`, requires the declared decoded size and rejects trailing bytes. Both plain JSON and the decoded compact stream are limited to 256 MiB. The encoded pack may occupy up to 257 MiB, including zlib overhead. The archive version and `Project.version` are separate checks. See [archive tests](../Tests/HiveTests/ProjectArchiveTests.swift).
 
 Other local copies have narrower roles.
 
-- [Recovery](../Sources/Hive/Editor.swift) writes a project JSON snapshot to `Hive/Draft.hive` under the user’s Application Support directory after a 650 ms delay when recovery is enabled. Subsequent edits cancel a pending save. Opening the draft creates an unsaved copy.
+- [Recovery](../Sources/Hive/Editor.swift) writes an individual project JSON snapshot to `Hive/Draft-<name>-<UUID>.hive` under the user’s Application Support directory. Each new edit restarts a 650 ms delay. The UUID keeps sessions separate even if their project names match. These drafts and the legacy `Hive/Draft.hive` open as unsaved copies.
 - The macOS general pasteboard carries JSON for [layer fragments](../Sources/Hive/LayerEditing.swift) under `app.hive.layers`, with `layers` and filtered `clips` arrays, or [selected tracks](../Sources/Hive/TimelineEditing.swift) under `app.hive.animation.keyframes` as `[Track]`.
 - Selection, playhead position, undo history, compiled scripts, sampled poses and display caches stay outside the project document.
 
@@ -205,7 +205,7 @@ New authors, revision messages and notes must have 1–80, 1–280 and 1–2,000
 
 The store serializes mutations with a nonblocking directory lock and atomically replaces the manifest. A publication writes a new snapshot without overwriting an existing one. Publishing unchanged content creates no revision. The manifest limit is 8 MiB. Reading a snapshot first checks a 257 MiB file limit and then applies the archive checks. The store rejects symlink manifests and snapshot files.
 
-**Concurrent edits.** When the base is behind the head, a three-way merge compares board, layer and clip ID order. A changed ordering makes its array a single conflict unit. With stable order, it compares each layer, each clip and the whole machine separately, plus individual board metadata fields. The current field-by-field merge omits `Artboard.game` and can retain base runner rules even when one contributor changed them. Coordinate runner edits against the current head and verify the published courses. [Review tests](../Tests/HiveTests/ReviewTests.swift) cover the shared-folder workflow.
+**Concurrent edits.** When the base is behind the head, a three-way merge compares board, layer and clip ID order. A changed ordering makes its array a single conflict unit. With stable order, it compares each layer, each clip and the whole machine separately, plus individual board metadata fields. Runner rules and their ordered courses (`Artboard.game`) merge together. Independent edits survive and competing changes to the rules raise a conflict. [Review tests](../Tests/HiveTests/ReviewTests.swift) cover the shared-folder workflow.
 
 ## Player and export data
 

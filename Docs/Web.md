@@ -58,6 +58,10 @@ player.play()
 - `pause()` stops the animation clock. `advance(seconds)` steps the graph once, including while paused. `play()` resumes display updates.
 - `clip(name)` plays a single timeline without graph transitions. `reset()` restores the entry state and initial inputs. With no graph, the selected timeline starts by default.
 
+## Pointer events
+
+A press remembers its original layers across clip transitions. Releasing outside the scene, cancelling the pointer or switching windows sends **Pointer up** to those layers. A drag of six CSS pixels or more suppresses the click. Layers and groups with zero opacity let presses through to visible artwork underneath.
+
 ## Differences from native playback
 
 Both web formats embed a separate SVG per timeline. This trades asset size for standalone playback. State changes use an opacity transition between images. The native player blends property values. The page supports pointer actions, transition guards, timing and simple transform, opacity, blur and shape bindings. Dynamic width and height work for rectangles, ellipses and images. Gradient coordinates, masks, layout, meshes and constraints are not recomputed when web inputs change.
@@ -69,11 +73,15 @@ The generator embeds escaped JSON and generated SVG. The fixed player handles th
 ## Verify locally
 
 ```sh
-HIVE_PIP_DIR="$PWD/Examples/Pip" swift test --filter exportPipDeliverables
-HIVE_KITE_DIR="$PWD/Examples/Kite" swift test --filter exportKite
-HIVE_CHASE_DIR="$PWD/Examples/Chase" swift test --filter exportChase
+Scripts/refresh-web.sh --check
+npm ci --prefix Examples/Piplo
+node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
 xcrun swift Scripts/check-web.swift Examples/Pip/Pip.html
 xcrun swift Scripts/check-modules.swift
 ```
+
+The refresh check compares checked-in players against new exports from the editable packs. Run `Scripts/refresh-web.sh --write` after a player change to rebuild the standalone examples, gallery, Piplo runtime and offline game. Review any associated size tables before release. The Node suite uses Chrome and Piplo’s locked Playwright dependency to exercise pointer handling, opacity, slow playback caps, browser stalls and resuming offline playback.
+
+The site tests read files in `web/` by default. They cover keyboard seeking, a phone-sized gallery, guide search, video seeking, and Pip's state changes. To check the published pages with read-only requests, run `HIVE_SITE_URL=https://hive.vimanyusharma.com node --test Scripts/check-site.mjs`.
 
 The module check imports Pip, Kite and Chase in WebKit through a temporary loopback server. It verifies isolated clocks, input handling, scrubbing to the fall, destruction and remounting. The standalone WebKit check renders the page offscreen, compares animation frames and tests transitions and a click. Its snapshot is saved to `.build/snapshots/Pip-WebKit.png`. Other browser engines and host policies need separate testing.

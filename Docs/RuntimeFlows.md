@@ -35,6 +35,8 @@ sequenceDiagram
 
 [Editor.change](../Sources/Hive/Editor.swift) ignores identical values. Without a gesture, each accepted change records its own history item. The undo stack holds up to 80 items. Undo and redo stop playback, restore the project, reset derived state and schedule recovery. A history item can restore its review base only in the matching review session.
 
+Recovery runs off the main actor. After a 650 ms delay the editor validates and encodes the pending snapshot, then submits it to the [recovery store](../Sources/Hive/DocumentStore.swift). A new edit cancels pending work. The store serializes writes and cleanup so a slow earlier save cannot replace a newer snapshot. Use **File → Open recovery draft…** to choose a draft by project name and modification date. A successful manual save or explicit discard clears the active session’s draft. [Document lifecycle tests](../Tests/HiveTests/DocumentLifecycleTests.swift) cover recovery, conflicting saves and same-file reopen.
+
 When layer or clip counts change, `mutateBoard` reconciles graph references. Removing an input drops transitions that depended on it, preventing an accidental unconditional edge. Layer count changes also reconcile mesh bindings and remove missing constraint targets. A structural editor operation that keeps the same count must still preserve or repair its IDs. [Editor tests](../Tests/HiveTests/EditorTests.swift) and [timeline tests](../Tests/HiveTests/TimelineTests.swift) exercise this boundary.
 
 ## 2. From input to native pixels
@@ -130,7 +132,7 @@ sequenceDiagram
 
 The store checks that the review ID matches and the base still exists. It compares matching boards field by field. Individual layers, entire clips and the state machine are separate merge units. A change to membership or ordering makes that array one unit. A conflict leaves the existing head in place. If writing the manifest fails after creating the pack, the store attempts to remove the new file. The two files are separate writes.
 
-**Runner limitation.** When the head has moved and board IDs stay in order, the current field-by-field merge starts with the base board and omits `Artboard.game`. This can lose local or remote course changes. Coordinate runner edits against the latest revision and keep a separate project copy.
+Runner rules and the ordered courses merge as a single field. An unrelated change keeps the other reviewer’s edits. Two different changes to that field report a conflict and preserve history.
 
 Comments, replies and resolution changes use the same lock and reread the manifest. They update the log without publishing artwork. [Review tests](../Tests/HiveTests/ReviewTests.swift) cover shared-folder behavior.
 
@@ -158,7 +160,7 @@ flowchart TD
 
 ### Controller timing
 
-Each runtime schedules one `requestAnimationFrame` callback for its active players. `play()` establishes a new time origin for that player on its first tick. Subsequent ticks use the actual elapsed time since its last accepted update, clamped to 250 ms. The last `pause()` or `destroy()` stops the shared callback when no active players remain. Destroying a player also aborts listeners and removes its stage.
+Each runtime schedules one `requestAnimationFrame` callback for its active players. `play()` establishes a new time origin for that player on its first tick. The scheduler limits gaps between browser callbacks to 250 ms. Each player advances by the sum of those intervals since its previous accepted update, including skipped callbacks at low frame rates. The last `pause()` or `destroy()` stops the shared callback when no active players remain. Destroying a player also aborts listeners and removes its stage.
 
 `setFrameRates(idle, active)` sets optional update targets. Zero follows the browser callback rate. A changed input bypasses the time-slot check. Crossfades and non-entry states use the active target. The entry state normally uses idle. Direct JavaScript `advance(seconds)` steps once even while paused and bypasses the scheduler’s caps. This differs from Swift’s pause behavior. See [web controls](Web.md) and the [Pip sample](../Examples/Pip/README.md).
 

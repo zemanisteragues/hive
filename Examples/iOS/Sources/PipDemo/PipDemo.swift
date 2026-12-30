@@ -40,6 +40,9 @@ private struct DemoScreen: View {
                     throw CocoaError(.fileNoSuchFile)
                 }
                 let data = try Data(contentsOf: url)
+                if ProcessInfo.processInfo.arguments.contains("--measure-display") {
+                    try await SmokeTest.measureDisplay(data)
+                }
                 if ProcessInfo.processInfo.arguments.contains("--smoke") {
                     try SmokeTest.run(data)
                     try SmokeTest.report("PASS")
@@ -49,6 +52,9 @@ private struct DemoScreen: View {
                 message = error.localizedDescription
                 if ProcessInfo.processInfo.arguments.contains("--smoke") {
                     try? SmokeTest.report("FAIL \(error.localizedDescription)")
+                }
+                if ProcessInfo.processInfo.arguments.contains("--measure-display") {
+                    try? SmokeTest.report("FAIL \(error.localizedDescription)", name: "display.txt")
                 }
             }
         }

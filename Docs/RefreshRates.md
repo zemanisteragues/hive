@@ -22,7 +22,7 @@ The **Browser callbacks** number comes from `requestAnimationFrame`. **Upd/s** c
 
 For iPhone apps, enable `CADisableMinimumFrameDurationOnPhone` in the **host app’s** Info.plist as in [PipDemo](../Examples/iOS/Info.plist). Apple describes the conditions for [ProMotion frame rate requests](https://developer.apple.com/documentation/quartzcore/optimizing-iphone-and-ipad-apps-to-support-promotion-displays) and [view-linked callbacks on macOS](https://developer.apple.com/documentation/appkit/nsview/displaylink(target:selector:)). The OS, power settings, browser and workload can all affect actual timing.
 
-Clock ownership matters. Let `HiveView` advance its own player. For manual driving, use a separate `HivePlayer` and supply seconds to `advance(seconds:)`. Explicit web `advance` calls also bypass scheduling. After a long interruption, native playback discards deltas over 250 ms and starts a fresh baseline. A running web player bounds an individual advance to 250 ms. Resuming a paused web player starts a new clock.
+Clock ownership matters. Let `HiveView` advance its own player. For manual driving, use a separate `HivePlayer` and supply seconds to `advance(seconds:)`. Explicit web `advance` calls also bypass scheduling. After a long interruption, native playback discards deltas over 250 ms and starts a fresh baseline. The web scheduler counts at most 250 ms between browser callbacks. A player configured for a low rate can skip many callbacks and still advance by their combined elapsed time. Resuming a paused web player starts a new clock.
 
 The editor still accepts 1–240 authored fps. GIF export has a separate ceiling of 25 fps, MP4 uses the clip rate, and the runner’s fixed simulation step is independent of presentation.
 

@@ -4,7 +4,7 @@
 
 ![Breezy, a smiling kite with a turquoise tail waving in the wind](Kite.gif)
 
-For web apps, [Kite.js](Kite.js) is an importable browser ES module with the animated ribbon sampled into SVG paths. The module with its player measures 207,292 bytes, or 33,797 bytes with `gzip -9cn`. See [the web example](../Web/README.md).
+For web apps, [Kite.js](Kite.js) is an importable browser ES module with the animated ribbon sampled into SVG paths. The module with its player measures 213,862 bytes, or 35,834 bytes with `gzip -9cn`. See [the web example](../Web/README.md).
 
 ## Try three edits
 

@@ -58,7 +58,7 @@ node Scripts/bench-horse.mjs
 
 ## Editor and runtime features
 
-[Browse the Rive feature inventory](Docs/Parity.html) or [read the Markdown version](Docs/Coverage.md). All six priority areas have initial implementations and remaining gaps. Keep a Hive project as your editable master. Use 0.3 or later for documents with meshes, layouts or scripts. Older versions can discard these features when saving.
+[Browse the Rive feature inventory](Docs/Parity.html) or [read the Markdown version](Docs/Coverage.md). All six priority areas have initial implementations and remaining gaps. Keep a Hive project as your editable master. Use 0.3 or later for documents with meshes, layouts or scripts. Older versions can discard these features when saving. Projects that use the new `spring()` script function require a build with [spring support](Docs/Scripting.md). The 0.3.0 preview predates this function.
 
 | Workflow | Where to start |
 | --- | --- |
@@ -150,7 +150,7 @@ Try the [offline interactive page](Examples/Pip/Pip.html) or the [Rive runtime e
 
 For a rigid rig, draw two bones and set the lower bone's Parent to the upper bone. Add a separate shape as a target. Set the lower bone's Constraint to Two-bone IK and choose that target. Parent artwork to each bone and move the target in Animate mode. Bone guides disappear during interaction preview and export.
 
-The editor keeps up to 80 in-memory changes. A drag is one undo step. A single recovery draft is written after edits settle in `~/Library/Application Support/Hive/Draft.hive`. Use the project menu to open it. Save separate projects explicitly to retain them.
+The editor keeps up to 80 in-memory changes. A drag is one undo step. Each editing session writes a recovery draft under `~/Library/Application Support/Hive/` after edits settle. Choose **File → Open recovery draft…** to recover an unsaved copy. Save and Discard clear the current session’s draft. If the project changed on disk, use Save As to keep both versions.
 
 ## Outputs
 
@@ -164,7 +164,9 @@ The editor keeps up to 80 in-memory changes. A drag is one undo step. A single r
 | PNG or SVG | Current artboard pose |
 | Animated SVG | Selected clip with SMIL timing. Rigged transforms are sampled. Long clips and overshooting curves are approximated |
 | GIF | Selected clip, up to 25 fps. Frames stream to a temporary file before replacing the destination |
-| MP4 | Silent H.264 at clip frame rate. Black behind transparency. Dimensions are rounded up to even pixels in the 16–4096 range |
+| MP4 | H.264 at clip frame rate. **MP4 video** is silent. **MP4 video with audio** takes one local WAV, AIFF, MP3 or M4A file and adds AAC audio starting at frame zero. Black behind transparency. Dimensions are rounded up to even pixels in the 16–4096 range |
+
+The audio file is selected only for that export. A shorter track ends early and a longer track is trimmed. The project, live preview and other formats remain silent.
 
 The interactive graph travels in a Hive project. Web and Rive exports support subsets of it. GIF, MP4 and animated SVG play a timeline. Image imports use a single frame. SVG import supports paths, transforms, paint, gradients and common groups. Complex CSS, external resources, some filters and nonrectangular masks have limited or no support. Text uses installed fonts. Convert text to paths for portable artwork.
 
@@ -196,6 +198,8 @@ struct BuddyView: View {
 The example above uses Orbit Buddy. [View the example graph](Docs/StateMachine.png). For Pip, use `player.fire("Jump")` or `player.set("Hover", to: 1)`. Use `HivePlayer(data: data, animation: "Idle")` for a specific Orbit Buddy clip. For interactive playback, `set(_:to:)` accepts a number or 0/1 for a Boolean. `fire(_:)` raises a trigger for the next update. A player belongs to one active view. Hardware, window size, the number of layers and paint effects all affect performance.
 
 ## Engineering and verification
+
+Run `Scripts/check-all.sh` on a logged-in Mac with Xcode, an iOS simulator runtime, Node 24 and Chrome. It runs the editor, optimized build, performance, browser, demo and iOS checks without publishing anything. [Test strategy and regression fixtures](Docs/Testing.md) · [Local and distribution packaging](Docs/Operations.md#prepare-a-release)
 
 The [handbook](Docs/Handbook.html) brings together the [component architecture](Docs/Architecture.md), [runtime sequence and state diagrams](Docs/RuntimeFlows.md), [entity relationships](Docs/EntityRelationships.md), [field dictionary](Docs/DataDictionary.md), [timing tests](Docs/RefreshRates.md) and [operations guide](Docs/Operations.md). The [documentation index](Docs/README.md) links all example guides, benchmark reports and raw trials.
 

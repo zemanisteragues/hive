@@ -3,10 +3,14 @@
 // owns its time origin, so resuming one player never advances its neighbors.
 const hiveFrames = (() => {
     const active = new Set();
-    let frame, origin;
+    let frame, origin, previous;
     function render(now) {
         frame = requestAnimationFrame(render);
         origin ??= now;
+        // Cap gaps between browser callbacks, before individual players skip
+        // frames. Even a 1 Hz player must advance a full second per update.
+        if (previous !== undefined) origin += Math.max(0, now - previous - 250);
+        previous = now;
         for (const tick of active) {
             try { tick(now - origin); }
             catch (error) {
@@ -18,7 +22,7 @@ const hiveFrames = (() => {
     }
     function start(tick) {
         if (!active.size) {
-            origin = undefined;
+            origin = previous = undefined;
             frame = requestAnimationFrame(render);
         }
         active.add(tick);
@@ -233,8 +237,29 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     }
     function hit(e) {
         if (current.shared?.hit) return current.shared.hit(e).map(i => data.layers[i]);
-        return e.composedPath().filter(node => node.dataset?.hiveIndex != null)
-            .map(node => data.layers[Number(node.dataset.hiveIndex)]);
+        const svg = current.svg;
+        function targets(node) {
+            const ids = [];
+            for (; node && node !== svg; node = node.parentElement) {
+                // SVG still routes pointer events through fully transparent
+                // fills and groups. Computed opacity includes SMIL and bindings.
+                if (node.hasAttribute("opacity") && Number(getComputedStyle(node).opacity) <= 0) return null;
+                if (node.dataset.hiveIndex != null) ids.push(data.layers[Number(node.dataset.hiveIndex)]);
+            }
+            return ids;
+        }
+        const first = e.composedPath()[0];
+        if (!svg.contains(first)) return [];
+        const ids = targets(first);
+        if (ids) return ids;
+        // Only an invisible hit needs a second hit test. Keep the search
+        // inside this clip's shadow root, even during crossfades.
+        for (const node of svg.getRootNode().elementsFromPoint(e.clientX, e.clientY)) {
+            if (node === first || !svg.contains(node)) continue;
+            const next = targets(node);
+            if (next) return next;
+        }
+        return [];
     }
     function move(next) {
         dispatch("Pointer leave", hovered.filter(id => !next.includes(id)), true);
@@ -244,13 +269,55 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     listen("pointerenter", () => dispatch("Pointer enter", []));
     listen("pointermove", e => move(hit(e)));
     listen("pointerleave", () => { move([]); dispatch("Pointer leave", []); });
-    for (const [event, name] of [["click", "Click"], ["pointerdown", "Pointer down"], ["pointerup", "Pointer up"]]) {
-        listen(event, e => dispatch(name, hit(e)));
+    // A transition may replace the pressed SVG or canvas before release.
+    // Listen outside the stage only for the lifetime of an active press.
+    const pressed = new Map();
+    let tracking, released;
+    function clearPresses() {
+        tracking?.abort();
+        tracking = released = undefined;
+        pressed.clear();
     }
+    function finishPress(e) {
+        const down = pressed.get(e.pointerId);
+        if (!down) return;
+        pressed.delete(e.pointerId);
+        if (!pressed.size) clearPresses();
+        if (e.type === "pointerup") released = down;
+        dispatch("Pointer up", down.ids);
+    }
+    listen("pointerdown", e => {
+        if (!tracking) {
+            tracking = new AbortController();
+            const options = { capture: true, signal: tracking.signal };
+            const win = stage.ownerDocument.defaultView;
+            win.addEventListener("pointerup", finishPress, options);
+            win.addEventListener("pointercancel", finishPress, options);
+            win.addEventListener("blur", () => {
+                for (const down of pressed.values()) dispatch("Pointer up", down.ids);
+                clearPresses();
+            }, { signal: tracking.signal });
+        }
+        released = undefined;
+        const ids = hit(e);
+        pressed.set(e.pointerId, { ids, x: e.clientX, y: e.clientY, pointerId: e.pointerId });
+        dispatch("Pointer down", ids);
+    });
+    listen("click", e => {
+        const down = released;
+        released = undefined;
+        let ids = hit(e);
+        if (down && e.detail && (e.pointerId == null || e.pointerId === down.pointerId)) {
+            if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 6) return;
+            ids = ids.filter(id => down.ids.includes(id));
+        }
+        dispatch("Click", ids);
+    });
 
     function reset() {
         if (destroyed) return;
         for (const i of graph.inputs) inputs.set(i.id, i.type === "Trigger" ? 0 : i.initial);
+        clearPresses();
         hovered = [];
         const entry = states.get(graph.entry);
         switchTo(entry, 0, entry?.clipId ?? data.selected);
@@ -269,7 +336,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const rate = frameRate();
             if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
                 === Math.floor((last + 0.5) * rate / 1000)) return;
-            advance(Math.min(0.25, (now - last) / 1000));
+            advance((now - last) / 1000);
         }
         last = now;
     }
@@ -311,6 +378,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             paused = true;
             hiveFrames.stop(tick);
             events.abort();
+            clearPresses();
             if (prior) unmount(prior);
             unmount(current);
             stage.remove();

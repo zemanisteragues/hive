@@ -92,7 +92,7 @@ struct ReviewPanel: View {
         }.pickerStyle(.segmented).labelsHidden()
         if session.log.revisions.last?.id != session.base {
             Label(
-                "A new revision is available. Publishing merges independent edits.",
+                "A new revision is available. Publish to merge independent edits or report conflicts.",
                 systemImage: "arrow.triangle.2.circlepath"
             )
             .foregroundStyle(UI.accent)

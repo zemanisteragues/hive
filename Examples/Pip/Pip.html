@@ -15,11 +15,16 @@ body { margin:0; overflow:hidden; background:transparent; }
 // owns its time origin, so resuming one player never advances its neighbors.
 const hiveFrames = (() => {
     const active = new Set();
-    let frame;
+    let frame, origin, previous;
     function render(now) {
         frame = requestAnimationFrame(render);
+        origin ??= now;
+        // Cap gaps between browser callbacks, before individual players skip
+        // frames. Even a 1 Hz player must advance a full second per update.
+        if (previous !== undefined) origin += Math.max(0, now - previous - 250);
+        previous = now;
         for (const tick of active) {
-            try { tick(now); }
+            try { tick(now - origin); }
             catch (error) {
                 // Isolate failed players just as separate browser callbacks do.
                 stop(tick);
@@ -28,7 +33,10 @@ const hiveFrames = (() => {
         }
     }
     function start(tick) {
-        if (!active.size) frame = requestAnimationFrame(render);
+        if (!active.size) {
+            origin = previous = undefined;
+            frame = requestAnimationFrame(render);
+        }
         active.add(tick);
     }
     function stop(tick) {
@@ -46,25 +54,54 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     const states = new Map(graph.states.map(s => [s.id, s]));
     const clips = new Map(data.timelines.map(t => [t.id, t]));
     const inputs = new Map(graph.inputs.map(i => [i.id, i.type === "Trigger" ? 0 : i.initial]));
-    const layerIndex = graph.bindings.length && new Map(data.layers.map((id, i) => [id, i]));
-    const bound = graph.bindings.map(b => ({ ...b, index: layerIndex.get(b.layerId) }));
+    const bound = [];
+    let byInput, pending = false;
+    if (graph.bindings.length) {
+        const layerIndex = new Map(data.layers.map((id, i) => [id, i]));
+        const targets = new Map();
+        // Index the final writer of each property before grouping by input.
+        // An earlier writer must never override it on a partial update.
+        for (const b of graph.bindings) {
+            const index = layerIndex.get(b.layerId), key = index + "." + b.prop;
+            targets.set(key, { ...b, index, key });
+        }
+        byInput = new Map();
+        for (const b of targets.values()) {
+            bound.push(b);
+            if (!byInput.has(b.inputId)) byInput.set(b.inputId, []);
+            byInput.get(b.inputId).push(b);
+        }
+    }
     let current, prior, fade, state, paused = !autoplay, last;
     let destroyed = false;
+    let idleHz = 0, activeHz = 0, inputChanged = false, updates = 0;
     let hovered = [];
 
     function update(id, value) {
         const input = graph.inputs.find(i => i.id === id);
         if (destroyed || !input || !Number.isFinite(value)) return false;
-        inputs.set(id, input.type === "Number" ? value : Number(value !== 0));
+        const next = input.type === "Number" ? value : Number(value !== 0);
+        if (inputs.get(id) === next && !pending) return true;
+        inputs.set(id, next);
+        inputChanged = true;
+        const changed = byInput?.get(id);
         if (paused) {
-            bind(current);
-            if (prior) bind(prior);
+            // A play → set → pause sequence can precede the next frame.
+            // Flush those deferred inputs on the first paused write.
+            const targets = pending ? bound : changed;
+            if (targets) {
+                bind(current, targets);
+                if (prior) bind(prior, targets);
+            }
+            pending = false;
+        } else if (changed) {
+            pending = true;
         }
         return true;
     }
 
-    function bind(view) {
-        for (const b of bound) {
+    function bind(view, bindings = bound) {
+        for (const b of bindings) {
             const raw = inputs.get(b.inputId) * b.multiplier + b.offset;
             if (!Number.isFinite(raw)) continue;
             const value = Math.max(-1e9, Math.min(1e9, raw));
@@ -92,15 +129,19 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
                     break;
                 }
                 default:
-                    for (const g of view.transforms.get(b.index + "." + b.prop) || []) {
+                    for (const g of view.transforms.get(b.key) || []) {
                         const n = g.dataset.inverse ? -value : value;
-                        const transforms = {
-                            x: `translate(${n} 0)`, pivotX: `translate(${n} 0)`,
-                            y: `translate(0 ${n})`, pivotY: `translate(0 ${n})`,
-                            rotation: `rotate(${n})`, skewX: `skewX(${n})`,
-                            scaleX: `scale(${n} 1)`, scaleY: `scale(1 ${n})`
-                        };
-                        g.setAttribute("transform", transforms[b.prop]);
+                        let transform;
+                        switch (b.prop) {
+                            case "x": case "pivotX": transform = `translate(${n} 0)`; break;
+                            case "y": case "pivotY": transform = `translate(0 ${n})`; break;
+                            case "scaleX": transform = `scale(${n} 1)`; break;
+                            case "scaleY": transform = `scale(1 ${n})`; break;
+                            case "rotation": transform = `rotate(${n})`; break;
+                            case "skewX": transform = `skewX(${n})`; break;
+                            default: continue;
+                        }
+                        g.setAttribute("transform", transform);
                     }
             }
         }
@@ -154,6 +195,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         }
         state = next;
         current = mount(clips.get(clip));
+        if (!prior) pending = false;
         fade = duration / 1000;
         current.host.style.opacity = prior ? 0 : 1;
         if (prior) current.host.style.mixBlendMode = "plus-lighter";
@@ -174,6 +216,8 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
 
     function advance(dt) {
         if (destroyed || !Number.isFinite(dt) || dt < 0) return;
+        inputChanged = false;
+        updates++;
         current.elapsed += dt;
         if (prior) prior.elapsed += dt;
         const edge = state && graph.transitions.find(e => e.from === state.id
@@ -193,6 +237,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         }
         current.paint(current.elapsed);
         if (bound.length) bind(current);
+        if (!prior) pending = false;
     }
 
     function dispatch(event, ids, boundary = false) {
@@ -204,8 +249,29 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     }
     function hit(e) {
         if (current.shared?.hit) return current.shared.hit(e).map(i => data.layers[i]);
-        return e.composedPath().filter(node => node.dataset?.hiveIndex != null)
-            .map(node => data.layers[Number(node.dataset.hiveIndex)]);
+        const svg = current.svg;
+        function targets(node) {
+            const ids = [];
+            for (; node && node !== svg; node = node.parentElement) {
+                // SVG still routes pointer events through fully transparent
+                // fills and groups. Computed opacity includes SMIL and bindings.
+                if (node.hasAttribute("opacity") && Number(getComputedStyle(node).opacity) <= 0) return null;
+                if (node.dataset.hiveIndex != null) ids.push(data.layers[Number(node.dataset.hiveIndex)]);
+            }
+            return ids;
+        }
+        const first = e.composedPath()[0];
+        if (!svg.contains(first)) return [];
+        const ids = targets(first);
+        if (ids) return ids;
+        // Only an invisible hit needs a second hit test. Keep the search
+        // inside this clip's shadow root, even during crossfades.
+        for (const node of svg.getRootNode().elementsFromPoint(e.clientX, e.clientY)) {
+            if (node === first || !svg.contains(node)) continue;
+            const next = targets(node);
+            if (next) return next;
+        }
+        return [];
     }
     function move(next) {
         dispatch("Pointer leave", hovered.filter(id => !next.includes(id)), true);
@@ -215,27 +281,91 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     listen("pointerenter", () => dispatch("Pointer enter", []));
     listen("pointermove", e => move(hit(e)));
     listen("pointerleave", () => { move([]); dispatch("Pointer leave", []); });
-    for (const [event, name] of [["click", "Click"], ["pointerdown", "Pointer down"], ["pointerup", "Pointer up"]]) {
-        listen(event, e => dispatch(name, hit(e)));
+    // A transition may replace the pressed SVG or canvas before release.
+    // Listen outside the stage only for the lifetime of an active press.
+    const pressed = new Map();
+    let tracking, released;
+    function clearPresses() {
+        tracking?.abort();
+        tracking = released = undefined;
+        pressed.clear();
     }
+    function finishPress(e) {
+        const down = pressed.get(e.pointerId);
+        if (!down) return;
+        pressed.delete(e.pointerId);
+        if (!pressed.size) clearPresses();
+        if (e.type === "pointerup") released = down;
+        dispatch("Pointer up", down.ids);
+    }
+    listen("pointerdown", e => {
+        if (!tracking) {
+            tracking = new AbortController();
+            const options = { capture: true, signal: tracking.signal };
+            const win = stage.ownerDocument.defaultView;
+            win.addEventListener("pointerup", finishPress, options);
+            win.addEventListener("pointercancel", finishPress, options);
+            win.addEventListener("blur", () => {
+                for (const down of pressed.values()) dispatch("Pointer up", down.ids);
+                clearPresses();
+            }, { signal: tracking.signal });
+        }
+        released = undefined;
+        const ids = hit(e);
+        pressed.set(e.pointerId, { ids, x: e.clientX, y: e.clientY, pointerId: e.pointerId });
+        dispatch("Pointer down", ids);
+    });
+    listen("click", e => {
+        const down = released;
+        released = undefined;
+        let ids = hit(e);
+        if (down && e.detail && (e.pointerId == null || e.pointerId === down.pointerId)) {
+            if (Math.hypot(e.clientX - down.x, e.clientY - down.y) >= 6) return;
+            ids = ids.filter(id => down.ids.includes(id));
+        }
+        dispatch("Click", ids);
+    });
 
     function reset() {
         if (destroyed) return;
         for (const i of graph.inputs) inputs.set(i.id, i.type === "Trigger" ? 0 : i.initial);
+        clearPresses();
         hovered = [];
         const entry = states.get(graph.entry);
         switchTo(entry, 0, entry?.clipId ?? data.selected);
     }
     reset();
+    // Optional caps. Keep the original display cadence unless the host opts in.
+    // States other than the entry state and crossfades get the interaction rate.
+    function frameRate() {
+        return inputChanged || prior || (state && state.id !== graph.entry) ? activeHz : idleHz;
+    }
     function tick(now) {
         if (paused || destroyed) return;
-        if (last !== undefined) advance(Math.min(0.25, (now - last) / 1000));
+        if (last !== undefined) {
+            // Align players to shared time slots even if they became visible on
+            // different frames. Never round the actual time fed to the clip.
+            const rate = frameRate();
+            if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
+                === Math.floor((last + 0.5) * rate / 1000)) return;
+            advance((now - last) / 1000);
+        }
         last = now;
     }
     if (!paused) hiveFrames.start(tick);
     return Object.freeze({
         get state() { return state?.name ?? current.clip.name; },
         get time() { return current.elapsed; },
+        get updates() { return updates; },
+        get frameRate() { return paused ? 0 : frameRate(); },
+        get renderer() { return current.svg ? "svg" : "canvas"; },
+        setFrameRates(idle, active = idle) {
+            if (destroyed || !Number.isFinite(idle) || !Number.isFinite(active) || idle < 0 || active < 0)
+                return false;
+            idleHz = idle;
+            activeHz = active;
+            return true;
+        },
         get paused() { return paused; },
         get clips() { return data.timelines.map(t => t.name); },
         get inputs() { return graph.inputs.map(i => i.name); },
@@ -260,6 +390,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             paused = true;
             hiveFrames.stop(tick);
             events.abort();
+            clearPresses();
             if (prior) unmount(prior);
             unmount(current);
             stage.remove();

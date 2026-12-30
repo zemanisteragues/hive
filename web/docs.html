@@ -123,11 +123,11 @@
           </ol>
           <aside><strong>Try a matched pair.</strong> Compare the Café project as <a href="/samples/Cafe.hive" download>editable JSON</a> and a <a href="/samples/Cafe.hivepack" download>compact file</a>. Both contain the same Idle and Bounce clips.</aside>
           <h3>Recover an unsaved change</h3>
-          <p>Hive keeps a single recovery draft after edits settle. Before making further edits, check <code>~/Library/Application Support/Hive/Draft.hive</code> in Finder using Go → Go to Folder. If it exists, copy it to a safe location first.</p>
+          <p>In Finder, choose Go → Go to Folder and enter <code>~/Library/Application Support/Hive/</code>. The 0.3.0 download keeps a single <code>Draft.hive</code> that later edits can replace. Copy it to a safe location before editing again. Recent source builds keep a separate draft for each editing session.</p>
           <ol>
-            <li>Choose <strong>File → Open recovery draft</strong> or open your copied draft.</li>
+            <li>Choose <strong>File → Open recovery draft</strong> or open your copied draft. If a file picker appears, look for the project name and last modified date.</li>
             <li>Check the artboard and recent edits. Use <strong>Save As…</strong> with a fresh name so you preserve any earlier version.</li>
-            <li>If the draft belongs to another project, check your last manual save or a backup. Later edits can replace the one recovery slot.</li>
+            <li>If you can’t find the right draft, check your last manual save or a backup.</li>
           </ol>
           <p>For a look inside the two formats, see <a href="/blog#packing">what gets smaller in a HivePack</a>.</p>
           <div class="follow"><a href="#main">All guides ↑</a><a href="#export">Choose an export →</a></div>

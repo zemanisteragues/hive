@@ -25,7 +25,8 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var editor: Editor?
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        (editor?.canReplace() ?? true) ? .terminateNow : .terminateCancel
+        guard let editor else { return .terminateNow }
+        return editor.terminationReply { sender.reply(toApplicationShouldTerminate: true) }
     }
     func applicationDidFinishLaunching(_ notification: Notification) { NSApp.setActivationPolicy(.regular) }
 }
@@ -33,6 +34,7 @@ private final class AppDelegate: NSObject, NSApplicationDelegate {
 struct EditorCommands: Commands {
     let editor: Editor
     @FocusedValue(\.timelineCommands) var timeline
+    @FocusedValue(\.canvasFocus) var canvasFocus
     var body: some Commands {
         // Return unmodified keys to the web player and standard text commands
         // to the course sheet. No action should edit the artboard behind them.
@@ -93,8 +95,14 @@ struct EditorCommands: Commands {
                 .keyboardShortcut("[")
         }
         CommandMenu("Tools") {
+            Button("Focus artboard") { canvasFocus?.focus() }
+                .keyboardShortcut("f", modifiers: [.command, .shift])
+                .disabled(canvasFocus == nil)
+            Divider()
             ForEach(Tool.allCases, id: \.self) { t in
-                Button(t.label) { editor.tool = t }.keyboardShortcut(
+                Button(t.label) {
+                    editor.stop(); editor.tool = t
+                }.keyboardShortcut(
                     KeyEquivalent(Character(t.shortcut)), modifiers: [])
             }
             Divider()
@@ -102,19 +110,21 @@ struct EditorCommands: Commands {
             Button("Zoom in") { editor.changeZoom(editor.zoom * 1.2) }.keyboardShortcut("=")
             Button("Zoom out") { editor.changeZoom(editor.zoom / 1.2) }.keyboardShortcut("-")
             Divider()
-            Button("Move left") {
-                if timeline != nil { editor.scrub(editor.frame - 1) } else { editor.nudge(-1, 0) }
-            }.keyboardShortcut(.leftArrow, modifiers: [])
-            Button("Move right") {
-                if timeline != nil { editor.scrub(editor.frame + 1) } else { editor.nudge(1, 0) }
-            }.keyboardShortcut(.rightArrow, modifiers: [])
-            Button("Move up") { editor.nudge(0, -1) }.keyboardShortcut(.upArrow, modifiers: [])
-            Button("Move down") { editor.nudge(0, 1) }.keyboardShortcut(.downArrow, modifiers: [])
+            Group {
+                Button("Move left") {
+                    if timeline != nil { editor.scrub(editor.frame - 1) } else { editor.nudge(-1, 0) }
+                }.keyboardShortcut(.leftArrow, modifiers: [])
+                Button("Move right") {
+                    if timeline != nil { editor.scrub(editor.frame + 1) } else { editor.nudge(1, 0) }
+                }.keyboardShortcut(.rightArrow, modifiers: [])
+                Button("Move up") { editor.nudge(0, -1) }.keyboardShortcut(.upArrow, modifiers: [])
+                Button("Move down") { editor.nudge(0, 1) }.keyboardShortcut(.downArrow, modifiers: [])
+            }.disabled(editor.machineActive || editor.preview)
         }
         CommandMenu("Animation") {
             Button("Play or pause") { editor.togglePlay() }.keyboardShortcut(.space, modifiers: [])
             Button(editor.board.game == nil ? "Preview" : "Play game") {
-                if editor.preview { editor.stop() } else { editor.previewScene() }
+                if editor.preview { editor.stop() } else { editor.previewScene(); canvasFocus?.focus() }
             }.keyboardShortcut(.return)
             Button("Previous frame") { editor.scrub(editor.frame - 1) }.keyboardShortcut(",", modifiers: [])
             Button("Next frame") { editor.scrub(editor.frame + 1) }.keyboardShortcut(".", modifiers: [])

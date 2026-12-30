@@ -21,6 +21,8 @@ The panel refreshes discussion and history every two seconds while open. A new r
 
 Hive compares the local copy and the latest shared revision with their common starting revision. Edits to different layers, separate timelines or different board settings can merge. A layer, a timeline and a graph each count as one unit for conflicts. Concurrent structure changes such as reordering and editing a sibling may conflict. Both parties making the same change is safe.
 
+Runner rules and the ordered courses on one artboard count as a single unit. If one editor changes the starting lives and another renames the project, publishing keeps both edits. If one changes the lives and the other edits a course on the same board, Hive stops and reports a conflict. This also protects a course edit when another reviewer removes the game. Games on separate artboards can change independently.
+
 If a conflict is reported, the shared history remains unchanged. Save your local copy separately, open the latest shared revision, apply the intended edits and publish again. Hive does not continuously stream changes or exchange live cursors.
 
 ## Storage and limits
@@ -30,4 +32,4 @@ If a conflict is reported, the shared history remains unchanged. Save your local
 - Keep these files together. Back up the whole directory. Shared history grows with every distinct revision. The manifest is limited to 8 MiB. Start a new review in another folder when it becomes full.
 - Tests use temporary local directories with separate clients. Behavior on a particular NAS, file-sharing protocol or offline service needs validation on that system.
 
-Run `swift test --filter ReviewTests` for merging, history, stale bases, replies, conflict handling and damaged archives.
+Run `swift test --filter Review` for merging, history, stale bases, competing publishers, replies, conflict handling and damaged archives.

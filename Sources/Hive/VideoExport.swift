@@ -6,14 +6,27 @@ import Foundation
 import os
 
 enum VideoExport {
-    static func mp4(_ board: Artboard, clip: Clip, to url: URL) async throws {
+    // The picture and soundtrack must use the same exact, frame-based clock.
+    static func time(frame: Int, fps: Int) -> CMTime {
+        CMTime(value: Int64(frame), timescale: CMTimeScale(fps))
+    }
+
+    static func mp4(_ board: Artboard, clip: Clip, to url: URL, audioURL: URL? = nil) async throws {
         try Task.checkCancellation()
         guard (1...4096).contains(board.width), (1...4096).contains(board.height) else { throw Failure.size }
         guard (1...240).contains(clip.fps), (1...1_000_000).contains(clip.duration) else { throw Failure.timing }
         let files = FileManager.default
         let path = url.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).mp4")
         defer { try? files.removeItem(at: path) }
-        let session = try Session(board: board, clip: clip, path: path)
+        let audio: MovieAudio?
+        if let audioURL {
+            guard !DocumentStore.sameFile(url, audioURL) else { throw MovieAudio.Failure.destination }
+            let frames = clip.loop == .pingpong ? clip.duration * 2 : clip.duration
+            audio = try await MovieAudio(url: audioURL, duration: time(frame: frames, fps: clip.fps))
+        } else {
+            audio = nil
+        }
+        let session = try Session(board: board, clip: clip, path: path, audio: audio)
         try await session.encode()
         try Task.checkCancellation()
         if files.fileExists(atPath: url.path) {
@@ -31,6 +44,9 @@ enum VideoExport {
         private let cancelled = OSAllocatedUnfairLock(initialState: false)
         private let writer: AVAssetWriter
         private let input: AVAssetWriterInput
+        private let audio: MovieAudio?
+        private var audioFinished: Bool
+        private var finishing = false
         private let adaptor: AVAssetWriterInputPixelBufferAdaptor
         private let board: Artboard
         private let clip: Clip
@@ -42,7 +58,9 @@ enum VideoExport {
         private var completion: CheckedContinuation<Void, Error>?
         private var observation: NSKeyValueObservation?
 
-        init(board: Artboard, clip: Clip, path: URL) throws {
+        init(board: Artboard, clip: Clip, path: URL, audio: MovieAudio?) throws {
+            self.audio = audio
+            audioFinished = audio == nil
             self.board = board
             self.clip = clip
             count = clip.loop == .pingpong ? clip.duration * 2 : clip.duration
@@ -82,6 +100,10 @@ enum VideoExport {
                 ])
             guard writer.canAdd(input) else { throw Failure.encoder }
             writer.add(input)
+            if let audio {
+                guard writer.canAdd(audio.input) else { throw MovieAudio.Failure.unsupported }
+                writer.add(audio.input)
+            }
         }
 
         func encode() async throws {
@@ -95,6 +117,7 @@ enum VideoExport {
                             return
                         }
                         self.writer.startSession(atSourceTime: .zero)
+                        do { try self.audio?.start() } catch { self.finish(error); return }
                         self.observation = self.writer.observe(\.status, options: [.initial, .new]) {
                             [weak self] writer, _ in
                             if writer.status == .failed {
@@ -102,6 +125,9 @@ enum VideoExport {
                             }
                         }
                         guard self.writer.status == .writing else { self.failWriter(); return }
+                        self.audio?.input.requestMediaDataWhenReady(on: self.queue) { [weak self] in
+                            self?.supplyAudio()
+                        }
                         self.input.requestMediaDataWhenReady(on: self.queue) { [weak self] in self?.supplyFrames()
                         }
                     }
@@ -109,7 +135,7 @@ enum VideoExport {
             } onCancel: {
                 self.cancelled.withLock { $0 = true }
                 self.queue.async {
-                    if self.index < self.count { self.finish(CancellationError()) }
+                    if !self.finishing { self.finish(CancellationError()) }
                 }
             }
         }
@@ -126,20 +152,39 @@ enum VideoExport {
                 guard writer.status == .writing else { failWriter(); return }
                 if index == count {
                     input.markAsFinished()
-                    writer.endSession(atSourceTime: time(count))
-                    writer.finishWriting {
-                        self.queue.async {
-                            if self.writer.status == .completed { self.finish(nil) } else { self.failWriter() }
-                        }
+                    completeIfReady()
+                }
+            } catch { finish(error) }
+        }
+
+        private func supplyAudio() {
+            dispatchPrecondition(condition: .onQueue(queue))
+            guard completion != nil, let audio, !audioFinished else { return }
+            do {
+                while audio.input.isReadyForMoreMediaData {
+                    if cancelled.withLock({ $0 }) { throw CancellationError() }
+                    if try !autoreleasepool(invoking: audio.appendNext) {
+                        audioFinished = true
+                        completeIfReady()
+                        return
                     }
                 }
-            } catch {
-                finish(error)
+            } catch { finish(error) }
+        }
+
+        private func completeIfReady() {
+            guard index == count, audioFinished, !finishing else { return }
+            finishing = true
+            writer.endSession(atSourceTime: time(count))
+            writer.finishWriting {
+                self.queue.async {
+                    if self.writer.status == .completed { self.finish(nil) } else { self.failWriter() }
+                }
             }
         }
 
         private func time(_ frame: Int) -> CMTime {
-            CMTime(value: Int64(frame), timescale: CMTimeScale(clip.fps))
+            VideoExport.time(frame: frame, fps: clip.fps)
         }
 
         private func appendFrame() throws {
@@ -188,6 +233,7 @@ enum VideoExport {
             self.completion = nil
             observation = nil
             if let error {
+                audio?.cancel()
                 if writer.status == .writing { writer.cancelWriting() }
                 completion.resume(throwing: error)
             } else {

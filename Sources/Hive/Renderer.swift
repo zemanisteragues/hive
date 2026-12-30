@@ -115,7 +115,7 @@ final class Renderer {
                 if let data = l.imageData {
                     let key = data as NSData
                     var image = images.object(forKey: key)
-                    if image == nil, let source = CGImageSourceCreateWithData(key, nil) {
+                    if image == nil, let source = try? BitmapInput.source(data) {
                         image = CGImageSourceCreateImageAtIndex(source, 0, nil)
                         if let image {
                             images.setObject(image, forKey: key, cost: image.bytesPerRow * image.height)

@@ -7,7 +7,9 @@ enum ProjectArchive {
     private static let magic = Data("HIVEPK".utf8)
     private static let version: UInt16 = 1
     private static let headerSize = 12
-    private static let maximumSize = 256 * 1024 * 1024
+    static let maximumSize = 256 * 1024 * 1024
+    // zlib framing and an incompressible payload can exceed the JSON size.
+    static let maximumFileSize = 257 * 1024 * 1024
 
     enum Failure: LocalizedError {
         case unsupportedVersion, tooLarge, corrupt, compression
@@ -15,7 +17,7 @@ enum ProjectArchive {
         var errorDescription: String? {
             switch self {
             case .unsupportedVersion: "This compact project needs a newer version of Hive."
-            case .tooLarge: "Compact projects support up to 256 MiB of uncompressed project data."
+            case .tooLarge: "Hive supports up to 256 MiB of uncompressed project data."
             case .corrupt: "This compact Hive project is incomplete or damaged."
             case .compression: "Hive could not compress this project."
             }
@@ -49,7 +51,9 @@ enum ProjectArchive {
     }
 
     static func decode(_ data: Data) throws -> Project {
-        let json = isArchive(data) ? try inflateProject(data) : data
+        let packed = isArchive(data)
+        guard data.count <= (packed ? maximumFileSize : maximumSize) else { throw Failure.tooLarge }
+        let json = packed ? try inflateProject(data) : data
         let project = try JSONDecoder().decode(Project.self, from: json)
         try project.validate()
         return project

@@ -37,7 +37,7 @@ function seek(target) {
   chase.advance(delta / fps)
   frame = target
   slider.value = target
-  slider.setAttribute('aria-valuetext', 'Frame ' + target + ' of 192')
+  slider.setAttribute('aria-valuetext', 'Frame ' + target + ' of ' + (frameCount - 1))
   $('clock').textContent = [Math.floor(seconds), frame % fps].map((i) => String(i).padStart(2, '0')).join(':')
 }
 function tick(now) {
@@ -76,7 +76,11 @@ slider.oninput = () => {
 }
 const expand = $('expandButton')
 function toggleSize() {
-  const big = $('film').classList.toggle('enlarged')
+  const film = $('film')
+  const big = film.classList.toggle('enlarged')
+  film.setAttribute('role', big ? 'dialog' : 'group')
+  if (big) film.setAttribute('aria-modal', 'true')
+  else film.removeAttribute('aria-modal')
   expand.innerHTML = icon(big ? 'close' : 'expand')
   expand.title = big ? 'Close expanded player' : 'Expand player'
   expand.setAttribute('aria-label', expand.title)
@@ -86,7 +90,15 @@ function toggleSize() {
 }
 expand.onclick = toggleSize
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && $('film').classList.contains('enlarged')) toggleSize()
+  if (!$('film').classList.contains('enlarged')) return
+  if (e.key === 'Escape') toggleSize()
+  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey) return
+  // Keep focus inside the modal player, including at the browser chrome boundary.
+  if (document.activeElement === (e.shiftKey ? expand : slider)) {
+    e.preventDefault()
+    const next = e.shiftKey ? slider : expand
+    next.focus()
+  }
 })
 sync()
 
@@ -140,7 +152,11 @@ function makeCard(sample) {
       '" download title="' +
       label +
       '" aria-label="Download ' +
-      label +
+      title +
+      ' .' +
+      ext +
+      ' ' +
+      size(length) +
       '">.' +
       ext +
       ' ' +
@@ -233,12 +249,11 @@ load('./formats/sizes.json')
         row.href = './formats/' + name + '.' + ext
         row.download = ''
         row.title = 'Download ' + label + ' · ' + bytes(n)
-        row.setAttribute('aria-label', row.title)
         row.innerHTML =
-          '<span>' +
+          '<span><span class="sr-only">Download ' + name + ' </span>' +
           icon('get') +
           label +
-          '</span><span class="bar"><b style="width:' +
+          '</span> <span class="bar"><b style="width:' +
           (100 * n) / max +
           '%"></b></span><span class="size">' +
           size(n) +

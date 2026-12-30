@@ -102,7 +102,7 @@ struct Hierarchy: View {
                 value == assets ? UI.text : UI.muted
             )
             .frame(height: 43).overlay(alignment: .bottom) { if assets == value { UI.accent.frame(height: 2) } }
-        }.buttonStyle(.plain)
+        }.buttonStyle(.plain).accessibilityAddTraits(value == assets ? .isSelected : [])
     }
     private func boardRow(_ b: Artboard) -> some View {
         let active = editor.boardId == b.id
@@ -114,20 +114,25 @@ struct Hierarchy: View {
                 Image(systemName: active && !collapsed.contains(b.id) ? "chevron.down" : "chevron.right")
                     .font(.system(size: 9, weight: .bold)).frame(width: 12)
             }.buttonStyle(.plain)
-            Image(systemName: "squareshape.split.3x3").font(.system(size: 13))
-            Text(b.name).lineLimit(1).fontWeight(.semibold)
-            Spacer()
-            if active { Image(systemName: "ellipsis").foregroundStyle(UI.muted) }
+                .accessibilityLabel((active && !collapsed.contains(b.id) ? "Collapse " : "Expand ") + b.name)
+            Button {
+                if !active { editor.switchBoard(b.id) }
+                editor.select([])
+                collapsed.remove(b.id)
+            } label: {
+                HStack(spacing: 7) {
+                    Image(systemName: "squareshape.split.3x3").font(.system(size: 13))
+                    Text(b.name).lineLimit(1).fontWeight(.semibold)
+                    Spacer()
+                    if active { Image(systemName: "ellipsis").foregroundStyle(UI.muted) }
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("\(b.name) artboard")
+                .accessibilityAddTraits(active ? .isSelected : [])
         }
         .padding(.horizontal, 8).frame(height: 31)
         .background(
             active && editor.selection.isEmpty ? UI.selected : .clear, in: RoundedRectangle(cornerRadius: 5)
         )
-        .contentShape(Rectangle()).onTapGesture {
-            if !active { editor.switchBoard(b.id) }
-            editor.select([])
-            collapsed.remove(b.id)
-        }
         .contextMenu {
             Button("New artboard") { editor.addBoard() }
             Button("Delete artboard") {
@@ -152,20 +157,39 @@ struct Hierarchy: View {
                     Image(systemName: editor.expanded.contains(l.id) ? "chevron.down" : "chevron.right")
                         .font(.system(size: 9, weight: .semibold)).frame(width: 12, height: 24)
                 }.buttonStyle(.plain).foregroundStyle(selected ? UI.accent : UI.muted)
+                    .accessibilityLabel((editor.expanded.contains(l.id) ? "Collapse " : "Expand ") + l.name)
             } else {
                 Color.clear.frame(width: 12)
             }
-            Image(systemName: l.type.symbol).font(.system(size: 12, weight: .medium)).frame(width: 15)
-                .foregroundStyle(l.type == .group ? Color(hex: "B7A1F8") : Color(hex: "8BC5E8"))
-            Text(l.name).lineLimit(1).foregroundStyle(selected ? Color(hex: "DDCEFF") : UI.text)
-            Spacer(minLength: 0)
+            Button {
+                if NSApp.keyWindow?.firstResponder is NSTextView { NSApp.keyWindow?.makeFirstResponder(nil) }
+                editor.toggleSelection(
+                    l.id, extending: !NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: l.type.symbol).font(.system(size: 12, weight: .medium)).frame(width: 15)
+                        .foregroundStyle(l.type == .group ? Color(hex: "B7A1F8") : Color(hex: "8BC5E8"))
+                    Text(l.name).lineLimit(1).foregroundStyle(selected ? Color(hex: "DDCEFF") : UI.text)
+                    Spacer(minLength: 0)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityLabel("\(l.name) layer")
+                .accessibilityValue(
+                    [l.hidden ? "Hidden" : nil, l.locked ? "Locked" : nil].compactMap { $0 }.joined(
+                        separator: ", ")
+                )
+                .accessibilityAddTraits(selected ? .isSelected : [])
             if over || l.locked {
-                IconButton(l.locked ? "lock.fill" : "lock.open", "Lock layer", size: 10, width: 16) {
+                IconButton(
+                    l.locked ? "lock.fill" : "lock.open", l.locked ? "Unlock layer" : "Lock layer", size: 10,
+                    width: 16
+                ) {
                     editor.updateLayer(l.id) { $0.locked.toggle() }
                 }
             }
             if over || l.hidden {
-                IconButton(l.hidden ? "eye.slash" : "eye", "Toggle visibility", size: 11, width: 16) {
+                IconButton(
+                    l.hidden ? "eye.slash" : "eye", l.hidden ? "Show layer" : "Hide layer", size: 11, width: 16
+                ) {
                     editor.updateLayer(l.id) { $0.hidden.toggle() }
                 }
             }
@@ -175,11 +199,6 @@ struct Hierarchy: View {
         .background(selected ? UI.selected : over ? UI.field : .clear, in: RoundedRectangle(cornerRadius: 5))
         .contentShape(Rectangle())
         .onHover { value in if value { hover = l.id } else if hover == l.id { hover = nil } }
-        .onTapGesture {
-            NSApp.keyWindow?.makeFirstResponder(nil)
-            editor.toggleSelection(
-                l.id, extending: !NSEvent.modifierFlags.intersection([.shift, .command]).isEmpty)
-        }
         .contextMenu {
             Button("Duplicate") {
                 editor.select([l.id]); editor.duplicateLayers()
@@ -234,7 +253,7 @@ struct Hierarchy: View {
                             }
                         } label: {
                             RoundedRectangle(cornerRadius: 5).fill(Color(hex: color)).frame(height: 23)
-                        }.buttonStyle(.plain).help("Apply " + color)
+                        }.buttonStyle(.plain).help("Apply " + color).accessibilityLabel("Apply " + color)
                     }
                 }
             }.padding(14)

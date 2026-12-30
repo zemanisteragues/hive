@@ -11,6 +11,7 @@
 | What owns each record? | [Entity relationships](EntityRelationships.md) separates the project, review store, exported payloads, live players, Piplo profile and benchmark data. |
 | What does a field mean? | [Data dictionary](DataDictionary.md) lists stored and derived fields, identifiers, defaults, units, validation limits and archive framing. |
 | How do I verify 120 Hz playback? | [Refresh rates](RefreshRates.md) describes scheduling, measured browser results, simulation and device checks. |
+| How do I run the regression suite? | [Testing](Testing.md) describes deterministic cases, reference images, compatibility files, end-to-end flows and performance thresholds. |
 | How do I build, test, upgrade or recover? | [Operations](Operations.md) covers setup, example regeneration, storage, recovery and release checks. |
 
 The [offline handbook](Handbook.html) collects those six chapters with searchable text and zoomable diagrams. Open it in a browser from the checkout. The Markdown sources also render in a Mermaid-enabled reader.

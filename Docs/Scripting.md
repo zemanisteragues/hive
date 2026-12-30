@@ -30,6 +30,7 @@ scaleX = choose(wind > 20, 1.2, 1)
 | `< <= > >= == !=` | Comparisons yield 1 or 0. |
 | `sin cos abs round floor ceil sqrt` | Functions of one value. Trigonometric arguments use radians. |
 | `min(a,b)`, `max(a,b)`, `clamp(x,lo,hi)` | Limit a number. |
+| `spring(seconds,hz,damping)` | Unit step response from rest. A positive natural frequency is measured in Hz. A damping ratio of 0 oscillates, 1 is critical and values above 1 settle more slowly. For example, `x = 100 + 50 * spring(time, 2, 0.6)` moves from 100 toward 150. Nonpositive times start at rest. |
 | `mix(a,b,t)`, `choose(test,a,b)` | Interpolate linearly or select a result. All arguments evaluate before selection. |
 
 Read or assign any of `x`, `y`, `width`, `height`, `rotation`, `scaleX`, `scaleY`, `opacity`, `strokeWidth`, `radius`, `blur`, `skewX`, `pivotX` and `pivotY`. Use decimal numbers and `//` comments. Opacity stays between zero and one. Dimensions, stroke width, radius and blur stay nonnegative.

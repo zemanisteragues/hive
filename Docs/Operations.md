@@ -12,7 +12,7 @@ xcode-select -p
 swift run Hive
 ```
 
-For an optimized local bundle run `Scripts/package-app.sh`. It builds the executable and Swift resource bundle, validates the property list, creates the icon and verifies an ad hoc signature. Open `dist/Hive.app`. Reopen an already running editor after saving any work to use the new executable. Distribution signing and notarization remain separate steps.
+For an optimized local bundle run `Scripts/package-app.sh`. It builds the executable and Swift resource bundle, validates the property list, creates the icon and verifies an ad hoc signature. Open `dist/Hive.app`. Reopen an already running editor after saving any work to use the new executable. For the separate Developer ID workflow see [Prepare a release](#prepare-a-release).
 
 ## Choose a change and its checks
 
@@ -39,16 +39,19 @@ Keep authoring and delivery artifacts together when updating examples. A standal
 
 | Location | Ownership and recovery |
 | --- | --- |
-| User-selected `.hive` | Editable JSON. Keep explicit saves or version history. Check the [data dictionary](DataDictionary.md) before changing keys or defaults. |
+| User-selected `.hive` | Editable JSON, up to 256 MiB. An ordinary save compares the loaded file with the current on-disk bytes. If the file changed or disappeared, use **Save As** to preserve your edits separately before reopening. Keep explicit saves or version history. |
 | `.hivepack` | Compact, validated project. Opening creates an editable copy. The uncompressed JSON limit is 256 MiB. Retain the source when testing a converter. |
-| `~/Library/Application Support/Hive/Draft.hive` | One recovery draft after edits settle. Open it from the project menu and save it under a new name. Further edits can replace the draft. |
+| Imported artwork | The editor reads up to 32 MiB per SVG or Rive file and 64 MiB per bitmap file. Each decoded bitmap is limited to 67,108,864 pixels. Embedded data must also fit within the document limit after encoding. |
+| `~/Library/Application Support/Hive/` | Each editing session writes a named draft after 650 ms without edits. Use **File → Open recovery draft…** to open one or the older `Draft.hive` as an unsaved copy. Save or Discard clears that session’s draft. |
 | `Hive Review/` on the selected mount | Back up `Review.json` and all revision archives together. Restore a copy in a separate directory and verify history before resuming work. |
 | `piplo:profile:1` | Progress, rewards and playback preferences on the current origin. Legacy profiles without a valid rate default to 120 and keep valid progress. **Reset demo progress** preserves playback preferences. |
 | `.build/` and `dist/` | Local builds, reports and samples. Copy out results you wish to keep before cleaning a checkout. |
 
+File coordination protects cooperating writers. An external program or offline sync service can still race a save. Use [shared review](Review.md) on a tested mount for concurrent editing and keep independent backups. Drafts and review snapshots contain project content, including embedded artwork. Limit access to the account and shared folders accordingly.
+
 When changing document structure, supply missing-key behavior in decoding, update validation and add fixtures covering an older file, the new round trip, malformed data and supported exports. Compare decoded models across both JSON and HivePack. The archive header version and the project version serve different purposes. Keep the original before opening a file with an older editor.
 
-For concurrent publishing use a mounted directory with locking and atomic replacement. [Review](Review.md) describes conflict handling. With unchanged board IDs, stale-base merges currently omit runner rules. Save the edited game separately, check out the latest shared revision, reapply the course changes and verify the resulting courses before publishing.
+For concurrent publishing use a mounted directory with locking and atomic replacement. [Review](Review.md) describes conflict handling. Runner settings and ordered levels merge together. Conflicting rule changes require manual resolution. Normal Save checks the previous file contents before writing. Use Save As to preserve local edits if the file was removed or changed externally.
 
 ## Diagnose a failure
 
@@ -74,6 +77,14 @@ node Scripts/build-handbook.mjs
 The builder checks chapter files, local destinations and internal links. It renders diagrams in an isolated browser before writing the HTML. Open the result, search for `MachineTransition` and inspect a large diagram at full size. External links and repository files still require their original locations.
 
 ## Prepare a release
+
+1. Run [the full checks](Testing.md) with `Scripts/check-all.sh`. Review the clean checkout, choose a new version and build number in `Resources/Info.plist` and keep the prior ZIP available.
+2. On the signing Mac, use an installed Developer ID Application certificate and a notarytool keychain profile. See [Apple’s notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Set `HIVE_SIGN_IDENTITY` to the full certificate name and `HIVE_NOTARY_PROFILE` to the profile name. Keep credentials outside the repository.
+3. Run `Scripts/package-app.sh --distribution` on Apple silicon. This explicitly submits the app to Apple. It signs with hardened runtime and a secure timestamp, waits for notarization, staples the ticket and checks the extracted ZIP. Output under `dist/release-<version>-<build>/` includes a digest, revision record and private debugging symbols. The normal local build never submits a release.
+4. Test the downloadable ZIP and adjacent digest with `Scripts/verify-release.sh path/to/archive.zip`. Try a browser download, first launch, save, close, reopen and export on a clean Mac at the minimum and current supported versions. Archive symbols privately for matching crash reports.
+5. Publish only the verified ZIP and checksum under `web/downloads/` when ready. Update the page links, release notes, preview status and displayed size together. Run `HIVE_SITE_URL=https://hive.vimanyusharma.com node --test Scripts/check-site.mjs` against the deployment and verify the downloaded archive again. For rollback restore the previous tested static deployment and matching download links. Preserve project copies before downgrading the editor.
+
+### Additional release checks
 
 - Run checks for each affected target. Exercise a fresh launch, save and reopen, a trigger, pause and resume, and one representative export on each changed delivery path.
 - Compare generated files to their masters. Keep example assets, code, declarations, size records and documentation synchronized.

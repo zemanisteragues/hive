@@ -1,0 +1,177 @@
+// npm ci --prefix Examples/Piplo
+// node --test Scripts/check-site.mjs
+// Optional: HIVE_SITE_URL=https://hive.vimanyusharma.com node --test Scripts/check-site.mjs
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+const require = createRequire(new URL("../Examples/Piplo/package.json", import.meta.url));
+const { chromium, firefox, webkit } = require("playwright-core");
+const engine = process.env.HIVE_BROWSER ?? "chrome";
+const driver = new Map([["chrome", chromium], ["firefox", firefox], ["webkit", webkit]]).get(engine);
+assert.ok(driver, "Use chrome, firefox or webkit for HIVE_BROWSER");
+const deployed = process.env.HIVE_SITE_URL;
+const { origin } = new URL(deployed || "https://hive.test");
+const pages = new Map([["/", "/index.html"], ["/docs", "/docs.html"], ["/blog", "/blog.html"]]);
+let browser;
+before(async () => {
+    browser = await driver.launch(engine === "chrome" ? { channel: "chrome" } : {});
+    console.log(engine, browser.version());
+});
+after(async () => { await browser?.close(); });
+
+async function visit(t, path, phone = false) {
+    const page = await browser.newPage({
+        viewport: phone ? { width: 375, height: 744 } : { width: 1440, height: 920 },
+        hasTouch: phone, isMobile: phone && engine !== "firefox", reducedMotion: "reduce", serviceWorkers: "block"
+    });
+    const errors = [];
+    page.setDefaultTimeout(deployed ? 20000 : 7000);
+    page.on("pageerror", error => errors.push(error.message));
+    page.on("response", response => {
+        if (response.status() >= 400) errors.push(response.status() + " " + response.url());
+    });
+    t.after(async () => {
+        await page.close();
+        assert.deepEqual(errors, []);
+    });
+    // A local run serves the files in web/ without a server, including full
+    // MP4 responses to exercise the article's non-range video fallback.
+    await page.route("**/*", route => {
+        const request = route.request();
+        const url = new URL(request.url());
+        if (url.origin !== origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
+        if (url.protocol === "blob:") return route.continue();
+        if (deployed) return route.continue();
+        const file = pages.get(url.pathname) ?? url.pathname;
+        return route.fulfill({ path: fileURLToPath(new URL("../web" + file, import.meta.url)) });
+    });
+    const response = await page.goto(origin + path);
+    assert.equal(response.status(), 200);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+        "The page overflows its viewport");
+    return page;
+}
+
+// Exercise keyboard navigation from the document itself. Locator.press()
+// focuses its target automatically and by itself cannot prove Tab reachability.
+// On macOS WebKit, Option+Tab includes links and buttons with the default
+// keyboard-navigation preference. Keep the system preference untouched.
+const tab = engine === "webkit" && process.platform === "darwin" ? "Alt+Tab" : "Tab";
+async function tabTo(page, selector, limit = 32) {
+    for (let i = 0; i < limit; i++) {
+        await page.keyboard.press(tab);
+        if (await page.evaluate(sel => document.activeElement.matches(sel), selector)) return;
+    }
+    assert.fail("Tab did not reach " + selector + ". Focus ended on " +
+        await page.evaluate(() => document.activeElement.outerHTML.slice(0, 120)));
+}
+
+test("keyboard-only playback, focus containment, seeking and escape", async t => {
+    const page = await visit(t, "/");
+    await tabTo(page, "#expandButton");
+    await page.keyboard.press("Enter");
+    const expanded = page.locator("#film.enlarged");
+    await expanded.waitFor();
+    await tabTo(page, "#playButton", 4);
+    await page.keyboard.press("Space");
+    assert.equal(await page.locator("#playButton").getAttribute("aria-label"), "Pause");
+    await page.keyboard.press("Space");
+    await tabTo(page, "#seek", 3);
+    await page.keyboard.press("End");
+    assert.equal(await page.locator("#clock").textContent(), "06:11");
+    await page.keyboard.press(tab);
+    assert.ok(await page.locator("#expandButton:focus").count(), "Tab should stay in the expanded player");
+    await page.keyboard.press("Shift+" + tab);
+    assert.ok(await page.locator("#seek:focus").count(), "Reverse tab should stay in the player");
+    await page.keyboard.press("Escape");
+    assert.equal(await expanded.count(), 0);
+    assert.equal(await page.locator("#expandButton:focus").count(), 1);
+    await tabTo(page, '[data-scene="Pip"]');
+    await page.keyboard.press("Enter");
+    assert.equal(await page.locator('[data-scene="Pip"]').getAttribute("aria-pressed"), "true");
+});
+
+for (const path of ["/", "/docs", "/blog", "/blog#pip", "/blog#timing"]) {
+    test("automated accessibility checks for " + path, async t => {
+        const page = await visit(t, path);
+        if (path === "/") await page.locator("#gallery article button").first().waitFor();
+        if (path === "/blog#pip") await page.locator("#jump").waitFor();
+        await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+        const failures = await page.evaluate(async () => {
+            await document.fonts.ready;
+            const { violations } = await window.axe.run(document, {
+                runOnly: { type: "tag", values: [
+                    "wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"
+                ] }
+            });
+            return violations.map(v => [v.id, v.nodes.map(n => [n.target, n.failureSummary])]);
+        });
+        assert.deepEqual(failures, []);
+    });
+}
+
+test("the desktop timeline respects reduced motion, supports keyboard seeks and compares formats", async t => {
+    const page = await visit(t, "/");
+    assert.equal(await page.locator("#playButton").getAttribute("aria-label"), "Play");
+    await page.locator("#seek").press("End");
+    assert.equal(await page.locator("#seek").inputValue(), "191");
+    assert.equal(await page.locator("#clock").textContent(), "06:11");
+    await page.locator("#rewind").click();
+    assert.equal(await page.locator("#clock").textContent(), "00:00");
+    await page.locator("#bars a").first().waitFor();
+    await page.locator('[data-scene="Pip"]').click();
+    assert.equal(await page.locator("#bars a").count(), 5);
+    assert.match(await page.locator("#bars a").first().getAttribute("href"), /Pip\.hivepack$/);
+});
+
+test("a phone visitor can tap each gallery player and see both download options", async t => {
+    const page = await visit(t, "/", true);
+    const cards = page.locator("#gallery article");
+    await cards.first().waitFor();
+    assert.equal(await cards.count(), 6);
+    for (const card of await cards.all()) {
+        await card.locator("button").tap();
+        await card.locator('[role="img"]').waitFor();
+        assert.equal(await card.locator("a[download]").count(), 2);
+    }
+});
+
+test("a reader can find a guide, open the result and clear the search", async t => {
+    const page = await visit(t, "/docs", true);
+    const search = page.getByRole("searchbox");
+    await search.fill("three poses");
+    assert.equal(await page.locator(".matches").textContent(), "1 match");
+    await search.press("Enter");
+    await page.locator("#keyframes").waitFor();
+    assert.equal(new URL(page.url()).hash, "#keyframes");
+    await search.press("Escape");
+    assert.equal(await page.locator("[data-entry]:visible").count(), 7);
+});
+
+test("the timing article seeks forward and back to the requested video frames", async t => {
+    const page = await visit(t, "/blog#timing");
+    for (const frame of [108, 125, 47]) {
+        await page.locator('[data-frame="' + frame + '"]').click();
+        await page.waitForFunction(frame => {
+            const video = document.querySelector("#timing video");
+            return video.paused && !video.seeking && video.readyState >= 2 &&
+                Math.floor(video.currentTime * 30) === frame;
+        }, frame);
+        assert.match(await page.locator("#moment").textContent(), new RegExp("^Frame " + frame + " · "));
+    }
+});
+
+test("a reader can trigger Pip, land in Listen and leave the article", async t => {
+    const page = await visit(t, "/blog#pip");
+    const state = name => page.getByText("State · " + name, { exact: true }).waitFor();
+    await page.locator("#hover").click();
+    await state("Listen");
+    await page.locator("#jump").click();
+    await state("Hop");
+    await state("Listen");
+    await page.locator("#pip .back").click();
+    await page.locator("#journal").waitFor();
+    assert.equal(await page.locator("#pip-stage").locator('[role="img"]').count(), 0);
+});

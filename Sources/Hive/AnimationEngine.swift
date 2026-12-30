@@ -109,10 +109,15 @@ struct AnimationEngine {
     }
 
     static func playbackFrame(_ time: Double, clip: Clip) -> Double {
+        guard time.isFinite, time > 0 else { return 0 }
         let length = Double(max(1, clip.duration))
         switch clip.loop {
         case .once: return min(length, max(0, time))
-        case .loop: return time.truncatingRemainder(dividingBy: length)
+        case .loop:
+            // A round trip through seconds or milliseconds can land a handful
+            // of ULPs before the exact seam, displaying the last pose for a tick.
+            let frame = time.truncatingRemainder(dividingBy: length)
+            return length - frame <= min(1e-7, 4 * time.ulp) ? 0 : frame
         case .pingpong: return length - abs(time.truncatingRemainder(dividingBy: length * 2) - length)
         }
     }

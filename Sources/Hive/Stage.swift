@@ -4,6 +4,7 @@ import SwiftUI
 struct Stage: NSViewRepresentable {
     var editor: Editor
     var scene: Scene
+    private let focus: CanvasFocus
     // AppKit drawing runs outside SwiftUI's observation scope. Read all display
     // options here so selection and canvas-only changes invalidate the NSView.
     private var display: Display
@@ -18,7 +19,8 @@ struct Stage: NSViewRepresentable {
         var preview: Bool
         var board: Artboard
     }
-    init(editor: Editor, scene: Scene) {
+    init(editor: Editor, scene: Scene, focus: CanvasFocus) {
+        self.focus = focus
         self.editor = editor
         self.scene = scene
         display = Display(
@@ -26,8 +28,13 @@ struct Stage: NSViewRepresentable {
             grid: editor.grid, onion: editor.onion, active: editor.playing || editor.machineActive,
             preview: editor.preview, board: editor.board)
     }
-    func makeNSView(context: Context) -> StageCanvas { StageCanvas(editor) }
+    func makeNSView(context: Context) -> StageCanvas {
+        let view = StageCanvas(editor)
+        focus.view = view
+        return view
+    }
     func updateNSView(_ view: StageCanvas, context: Context) {
+        if !editor.machineActive { view.previewIndex = nil }
         view.scene = scene
         view.tool = editor.tool
         view.needsDisplay = true
@@ -46,6 +53,7 @@ final class StageCanvas: NSView {
             if oldValue != tool { vertices = []; editID = nil; window?.invalidateCursorRects(for: self) }
         }
     }
+    var previewIndex: Int?
     private var tracking: NSTrackingArea?
     private var hovered: [ID] = []
     private var inside = false
@@ -68,8 +76,28 @@ final class StageCanvas: NSView {
         self.editor = editor
         self.scene = editor.scene
         super.init(frame: .zero)
+        focusRingType = .exterior
+        setAccessibilityElement(true)
+        setAccessibilityRole(.group)
+        setAccessibilityIdentifier("Hive.canvas")
     }
     required init?(coder: NSCoder) { nil }
+    override var focusRingMaskBounds: NSRect { bounds.insetBy(dx: 4, dy: 4) }
+    override func drawFocusRingMask() { focusRingMaskBounds.fill() }
+    override func accessibilityLabel() -> String? { "\(editor.board.name) artboard" }
+    override func accessibilityValue() -> Any? { canvasValue }
+    override func accessibilityHelp() -> String? {
+        if editor.machineActive {
+            return "Use the bracket keys to choose a control and Return to activate it. Escape stops preview."
+        }
+        return
+            "Use the bracket keys to select layers, arrow keys to move, or choose a shape tool and press Return to insert at center."
+    }
+    override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? { canvasActions }
+    override func accessibilityPerformPress() -> Bool {
+        if performCanvasAction() { return true }
+        return window?.makeFirstResponder(self) ?? false
+    }
     var factor: Double {
         let inset: Double = editor.preview ? 50 : 136
         return max(
@@ -268,16 +296,50 @@ final class StageCanvas: NSView {
         }
     }
     override func keyDown(with event: NSEvent) {
-        if event.keyCode == 53 {
+        guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty else {
+            super.keyDown(with: event)
+            return
+        }
+        let step = event.modifierFlags.contains(.shift) ? 10.0 : 1.0
+        let editing = !editor.preview && !editor.machineActive
+        switch event.keyCode {
+        case 53:
             vertices = []
             editID = nil
             editor.tool = .select
             editor.stop()
             needsDisplay = true
-        } else if event.keyCode == 36 && tool == .pen {
-            finishPath(closed: false)
-        } else {
-            super.keyDown(with: event)
+        case 36, 76:
+            if editing && editor.tool == .pen {
+                finishPath(closed: false)
+            } else if !event.isARepeat {
+                performCanvasAction()
+            }
+        case 123 where editing: editor.nudge(-step, 0)
+        case 124 where editing: editor.nudge(step, 0)
+        case 125 where editing: editor.nudge(0, step)
+        case 126 where editing: editor.nudge(0, -step)
+        case 115 where editing: editor.scrub(0)
+        case 119 where editing: editor.scrub(Double(editor.clip.duration))
+        default:
+            let key = event.charactersIgnoringModifiers?.lowercased()
+            switch key {
+            case "[": moveCanvasSelection(by: -1)
+            case "]": moveCanvasSelection(by: 1)
+            case " ": if !event.isARepeat { editor.togglePlay() }
+            case "1" where editing: editor.setMode(.design)
+            case "2" where editing: editor.setMode(.animate)
+            case "3" where editing: editor.setMode(.interact)
+            case "," where editing: editor.scrub(editor.frame - step)
+            case "." where editing: editor.scrub(editor.frame + step)
+            default:
+                if editing, let tool = Tool.allCases.first(where: { $0.shortcut == key }) {
+                    editor.stop()
+                    editor.tool = tool
+                } else {
+                    super.keyDown(with: event)
+                }
+            }
         }
     }
     override func mouseDown(with event: NSEvent) {
@@ -404,7 +466,7 @@ final class StageCanvas: NSView {
             if tool == .pencil {
                 if distance(vertices.last ?? start, p) * factor > 2 { vertices.append(p) }
             } else {
-                drawing = shape(at: p, square: shift)
+                drawing = shape(from: start, at: p, square: shift, tool: tool)
             }
         case .box:
             marquee = boxBetween(screen(start), screen(p))
@@ -428,7 +490,7 @@ final class StageCanvas: NSView {
             if tool == .pencil {
                 finishPath(closed: false)
             } else {
-                editor.insert([drawing ?? shape(at: p, square: false)])
+                editor.insert([drawing ?? shape(from: start, at: p, square: false, tool: tool)])
             }
         case .box:
             if distance(start, p) * factor > 4 {
@@ -448,7 +510,7 @@ final class StageCanvas: NSView {
         needsDisplay = true
     }
 
-    private func shape(at p: CGPoint, square: Bool) -> Layer {
+    func shape(from start: CGPoint, at p: CGPoint, square: Bool, tool: Tool) -> Layer {
         let box = boxBetween(start, p)
         let kind = Layer.Kind(rawValue: tool.rawValue) ?? .rect
         let small = max(box.width, box.height) * factor < 4

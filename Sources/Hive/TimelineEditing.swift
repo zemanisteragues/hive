@@ -40,19 +40,26 @@ enum TimelineEditing {
     static func insert(_ tracks: [Track], into clip: inout Clip, offset: Int, copy: Bool) -> Set<ID> {
         var changed: Set<ID> = []
         for track in tracks {
-            let keys = track.keys.compactMap { input -> Keyframe? in
+            var byFrame: [Int: Keyframe] = [:]
+            for input in track.keys {
                 let (frame, overflow) = input.frame.addingReportingOverflow(offset)
-                guard !overflow, (0...clip.duration).contains(frame), input.value.isFinite else { return nil }
+                guard !overflow, (0...clip.duration).contains(frame), input.value.isFinite,
+                    abs(input.value) <= 1_000_000_000
+                else { continue }
                 var key = input
                 key.frame = frame
                 if copy { key.id = uid() }
-                changed.insert(key.id)
-                return key
+                byFrame[frame] = key
             }
-            guard !keys.isEmpty else { continue }
-            let frames = Set(keys.map(\.frame))
+            guard !byFrame.isEmpty else { continue }
+            let keys = byFrame.values.sorted { $0.frame < $1.frame }
+            changed.formUnion(keys.map(\.id))
             if let i = clip.tracks.firstIndex(where: { $0.layerId == track.layerId && $0.prop == track.prop }) {
-                clip.tracks[i].keys.removeAll { frames.contains($0.frame) }
+                clip.tracks[i].keys.removeAll {
+                    guard byFrame[$0.frame] != nil else { return false }
+                    if copy { changed.remove($0.id) }
+                    return true
+                }
                 clip.tracks[i].keys += keys
                 clip.tracks[i].keys.sort { $0.frame < $1.frame }
             } else {
@@ -77,12 +84,14 @@ enum TimelineEditing {
     }
 
     static func retime(_ clip: inout Clip, duration: Int) {
-        let ratio = Double(duration) / Double(max(1, clip.duration))
+        guard (1...1_000_000).contains(duration), (1...1_000_000).contains(clip.duration) else { return }
+        let original = clip.duration
         for i in clip.tracks.indices {
             // With short durations two keys may round to the same frame. Keep the latter.
             var keys: [Int: Keyframe] = [:]
-            for var key in clip.tracks[i].keys {
-                key.frame = Int((Double(key.frame) * ratio).rounded())
+            for var key in clip.tracks[i].keys.sorted(by: { $0.frame < $1.frame }) {
+                // Exact half-frame ties round up. Valid frames and durations are <= 10^6.
+                key.frame = (key.frame * duration + original / 2) / original
                 keys[key.frame] = key
             }
             clip.tracks[i].keys = keys.values.sorted { $0.frame < $1.frame }

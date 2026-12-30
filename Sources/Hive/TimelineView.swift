@@ -182,6 +182,7 @@ struct AnimationTimeline: View {
             }
             .buttonStyle(.plain)
             .help(playing ? "Pause (Space)" : "Play (Space)")
+            .accessibilityLabel(playing ? "Pause" : "Play")
             .padding(.horizontal, 3)
             icon("forward.frame.fill", "Next frame") { seek(current + 1) }
             icon("forward.end.fill", "Last frame") { seek(clip.duration) }
@@ -204,6 +205,7 @@ struct AnimationTimeline: View {
             }
             .menuStyle(.borderlessButton).menuIndicator(.visible).fixedSize().padding(.leading, 5)
             .help(clip.loop.timelineTitle)
+            .accessibilityLabel("Playback mode").accessibilityValue(clip.loop.timelineTitle)
         }
     }
 
@@ -220,6 +222,7 @@ struct AnimationTimeline: View {
                     .background(Color.black.opacity(0.22), in: RoundedRectangle(cornerRadius: 5))
             }
             .buttonStyle(.plain).help("Frame \(current) of \(clip.duration) • Go to frame")
+            .accessibilityLabel("Go to frame").accessibilityValue("Frame \(current) of \(clip.duration)")
             .popover(isPresented: $goToFrame) {
                 FrameEntry(value: current, duration: clip.duration) {
                     seek($0); goToFrame = false
@@ -247,6 +250,7 @@ struct AnimationTimeline: View {
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             .disabled(selectedLayers.isEmpty)
             .help("Insert a keyframe on the selected layers")
+            .accessibilityLabel("Insert keyframe")
             Button {
                 onPlay(false)
                 easeEditor = true
@@ -392,6 +396,7 @@ struct AnimationTimeline: View {
                         .frame(width: 26, height: 25).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain).help("Show or hide property tracks")
+                .accessibilityLabel((expanded.contains(row.layerId) ? "Collapse " : "Expand ") + row.name)
             }
             Button {
                 selection.removeAll()
@@ -409,6 +414,7 @@ struct AnimationTimeline: View {
                 }.frame(height: TimelineRow.height).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(row.name).accessibilityAddTraits(active ? .isSelected : [])
             Button {
                 if full { remove(Set(here)) } else { insert(layerId: row.layerId, props: row.tracks.map(\.prop)) }
             } label: {
@@ -420,6 +426,7 @@ struct AnimationTimeline: View {
             .disabled(row.locked)
             .buttonStyle(TimelineIconStyle())
             .help(full ? "Remove key at current frame" : "Insert key at current frame")
+            .accessibilityLabel((full ? "Remove " : "Insert ") + row.name + " key at frame \(current)")
         }
         .padding(.leading, 4).padding(.trailing, 8)
         .frame(width: UI.left, height: TimelineRow.height)
@@ -478,7 +485,17 @@ struct AnimationTimeline: View {
             Button("Delete keyframes", role: .destructive, action: commands.delete)
                 .disabled(selection.isEmpty)
         }
-        .focusable().focusEffectDisabled().focused($focused)
+        .focusable().focused($focused)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(clip.name) timeline")
+        .accessibilityValue("Frame \(current) of \(clip.duration), \(selection.count) selected keys")
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: seek(current + 1)
+            case .decrement: seek(current - 1)
+            @unknown default: break
+            }
+        }
         .focusedValue(\.timelineCommands, commands)
         .onKeyPress(.leftArrow) {
             seek(current - 1); return .handled

@@ -16,7 +16,7 @@ struct MotionScript: Sendable {
     private enum Operation: String, Sendable {
         case add = "+", subtract = "-", multiply = "*", divide = "/", remainder = "%"
         case less = "<", greater = ">", equal = "==", atLeast = ">=", atMost = "<=", different = "!="
-        case neg, sin, cos, abs, floor, ceil, round, sqrt, min, max, clamp, mix, choose
+        case neg, sin, cos, abs, floor, ceil, round, sqrt, min, max, clamp, mix, choose, spring
         var precedence: Int {
             switch self {
             case .less, .greater, .equal, .atLeast, .atMost, .different: 1
@@ -28,7 +28,7 @@ struct MotionScript: Sendable {
         var arity: Int {
             switch self {
             case .neg, .sin, .cos, .abs, .floor, .ceil, .round, .sqrt: 1
-            case .clamp, .mix, .choose: 3
+            case .clamp, .mix, .choose, .spring: 3
             default: 2
             }
         }
@@ -58,6 +58,7 @@ struct MotionScript: Sendable {
             case .clamp: Swift.max(b, Swift.min(a, c))
             case .mix: a + (b - a) * c
             case .choose: a != 0 ? b : c
+            case .spring: Spring.displacement(seconds: a, frequency: b, damping: c)
             }
         }
     }
@@ -119,7 +120,9 @@ struct MotionScript: Sendable {
                 code.append(.input(String(current.dropFirst().dropLast())))
                 cursor += 1
                 try require(")")
-            } else if let op = Operation(rawValue: token), op.precedence == 0 {
+            } else if let op = Operation(rawValue: token), op.precedence == 0,
+                op != .spring || locals[token] == nil || tokens.dropFirst(cursor + 1).first == "("
+            {
                 cursor += 1
                 try require("(")
                 for index in 0..<op.arity {
@@ -194,7 +197,7 @@ struct MotionScript: Sendable {
                 if local {
                     guard target.first?.isLetter == true, parser.locals[target] == nil, prop == nil,
                         !["time", "frame", "progress", "pi", "tau", "let", "input"].contains(target),
-                        Operation(rawValue: target) == nil, Double(target) == nil
+                        Operation(rawValue: target) == nil || target == "spring", Double(target) == nil
                     else { throw Issue(message: "Choose a unique variable name") }
                 } else if prop == nil {
                     throw Issue(message: "Expected a layer property or let")

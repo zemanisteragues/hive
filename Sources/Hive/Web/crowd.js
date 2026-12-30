@@ -37,12 +37,14 @@ function createHiveCrowd() {
         let t = x, lo = 0, hi = 1;
         // Solve the cubic's x before sampling y. Bracketed Newton steps handle
         // flat derivatives and arbitrary custom control points in [0, 1].
-        for (let i = 0; i < 24; i++) {
+        for (let i = 0; i < 48; i++) {
             const u = 1 - t;
             const e = 3*t*u*(u*a + t*b) + t*t*t - x;
-            if (Math.abs(e) < 1e-9) break;
+            // Match HiveEngine's parameter tolerance near flat time tangents.
+            const slope = 3*(u*u*a + 2*u*t*(b-a) + t*t*(1-b));
+            if (e === 0 || Math.abs(e) <= slope * 1e-12 || hi - lo <= 1e-12) break;
             if (e < 0) lo = t; else hi = t;
-            const next = t - e / (3*(u*u*a + 2*u*t*(b-a) + t*t*(1-b)));
+            const next = slope > 1e-8 ? t - e / slope : lo;
             t = next > lo && next < hi ? next : (lo + hi) / 2;
         }
         return 3*t*(1-t)*((1-t)*curve[1] + t*curve[3]) + t*t*t;
@@ -87,6 +89,8 @@ function createHiveCrowd() {
             const m = !motion && node.hasAttribute("transform") ? node.transform.baseVal.getItem(0).matrix : null;
             const fixed = m && { a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f };
             return (ctx, hit, phase) => {
+                const visibility = opacity ? Math.max(0, Math.min(1, opacity(ctx, phase))) : 1;
+                if (!visibility) return;
                 ctx.save();
                 if (motion) motion(ctx, phase);
                 else if (fixed) ctx.transform(fixed.a, fixed.b, fixed.c, fixed.d, fixed.e, fixed.f);
@@ -97,7 +101,7 @@ function createHiveCrowd() {
                         if (hit) {
                             if (ctx.isPointInPath(shape, hit.x, hit.y, rule)) hit.ids = ids;
                         } else {
-                            ctx.globalAlpha = opacity ? alpha * opacity(ctx, phase) : alpha;
+                            ctx.globalAlpha = alpha * visibility;
                             ctx.fillStyle = paint;
                             ctx.fill(shape, rule);
                         }

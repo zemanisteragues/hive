@@ -6,6 +6,7 @@ enum ExportFormat: String, CaseIterable {
     case pack = "Compact Hive project"
     case web = "Interactive web page", module = "JavaScript module", riv = "Rive runtime file (experimental)"
     case png = "PNG image", svg = "SVG image", motion = "Animated SVG", gif = "Animated GIF", movie = "MP4 video"
+    case movieWithAudio = "MP4 video with audio"
     var ext: String {
         switch self {
         case .pack: "hivepack"
@@ -14,26 +15,62 @@ enum ExportFormat: String, CaseIterable {
         case .riv: "riv"
         case .png: "png"
         case .gif: "gif"
-        case .movie: "mp4"
+        case .movie, .movieWithAudio: "mp4"
         case .svg, .motion: "svg"
         }
     }
 }
 
-extension Editor {
-    func canReplace() -> Bool {
-        guard modified else { return true }
+@MainActor
+struct DocumentPrompts {
+    enum Decision { case save, discard, cancel }
+    var replace: (String) -> Decision = { name in
         let alert = NSAlert()
-        alert.messageText = "Save changes to “\(project.name)”?"
+        alert.messageText = "Save changes to “\(name)”?"
         alert.informativeText = "Save the project to keep your edits."
         alert.addButton(withTitle: "Save…")
         alert.addButton(withTitle: "Cancel")
         alert.addButton(withTitle: "Discard")
         switch alert.runModal() {
-        case .alertFirstButtonReturn: return save()
-        case .alertThirdButtonReturn: return true
-        default: return false
+        case .alertFirstButtonReturn: return .save
+        case .alertThirdButtonReturn: return .discard
+        default: return .cancel
         }
+    }
+    var saveLocation: (String) -> URL? = { name in
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name + ".hive"
+        panel.allowedContentTypes = [UTType(filenameExtension: "hive") ?? .data]
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+    var exportLocation: (ExportFormat, String) -> URL? = { format, name in
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: format.ext) ?? .data]
+        panel.nameFieldStringValue = name + "." + format.ext
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+}
+
+extension Editor {
+    func canReplace() -> Bool {
+        // Quit or Open can be invoked with a drag still in progress.
+        endGesture()
+        guard modified else { return true }
+        switch documentPrompts.replace(project.name) {
+        case .save: return save()
+        case .discard:
+            clearRecovery()
+            return true
+        case .cancel: return false
+        }
+    }
+    func openRecovery() {
+        let panel = NSOpenPanel()
+        panel.title = "Open recovery draft"
+        panel.directoryURL = recoveryStore.directory
+        panel.allowedContentTypes = [UTType(filenameExtension: "hive") ?? .data]
+        guard panel.runModal() == .OK, let path = panel.url else { return }
+        openDocument(path)
     }
     func newDocument() {
         guard canReplace() else { return }
@@ -56,8 +93,11 @@ extension Editor {
             path = selected
         }
         do {
-            let data = try Data(contentsOf: path, options: .mappedIfSafe)
-            if path.pathExtension.lowercased() == "riv" || data.starts(with: "RIVE".utf8) {
+            let path = path.resolvingSymlinksInPath()
+            let isRive = path.pathExtension.lowercased() == "riv"
+            let data = try DocumentStore.read(
+                path, limit: isRive ? 32 * 1024 * 1024 : ProjectArchive.maximumFileSize)
+            if isRive || data.starts(with: "RIVE".utf8) {
                 let result = try RivCodec.decode(data, name: path.deletingPathExtension().lastPathComponent)
                 guard confirmConversion(result.warnings, exporting: false), canReplace() else { return }
                 replace(result.project)
@@ -65,31 +105,31 @@ extension Editor {
                 return
             }
             let doc = try ProjectArchive.decode(data)
+            let draft = recoveryStore.isDraft(path)
             let opensAsCopy =
-                path == Self.draftURL || ProjectArchive.isArchive(data)
-                || path.pathExtension.lowercased() == "hivepack"
+                draft || ProjectArchive.isArchive(data) || path.pathExtension.lowercased() == "hivepack"
+            // Decode first so a bad file never prompts a user to discard current work.
+            // A successful Save or Save As can replace the exact file just decoded.
+            let hadEdits = modified
             guard canReplace() else { return }
+            if hadEdits, !modified, let fileURL, DocumentStore.sameFile(fileURL, path) { return }
             replace(doc, url: opensAsCopy ? nil : path)
-            if path == Self.draftURL { modified = true }
+            if !opensAsCopy { fileRevision = DocumentStore.Revision(data) }
+            if draft { modified = true }
         } catch { problem = error.localizedDescription }
     }
     @discardableResult
     func save(asCopy: Bool = false) -> Bool {
-        var url = fileURL
-        if asCopy || url == nil {
-            let panel = NSSavePanel()
-            panel.nameFieldStringValue = project.name + ".hive"
-            panel.allowedContentTypes = [UTType(filenameExtension: "hive") ?? .data]
-            guard panel.runModal() == .OK else { return false }
-            url = panel.url
-        }
-        guard let url else { return false }
+        endGesture()
+        let destination = asCopy || fileURL == nil ? documentPrompts.saveLocation(project.name) : fileURL
+        guard let url = destination?.resolvingSymlinksInPath() else { return false }
         do {
-            try project.validate()
-            let encoder = JSONEncoder()
-            encoder.outputFormatting = [.sortedKeys]
-            try encoder.encode(project).write(to: url, options: .atomic)
+            guard !recoveryStore.isDraft(url) else { throw DocumentStore.Issue.recoveryLocation }
+            let expected = fileURL.map { DocumentStore.sameFile($0, url) } == true ? fileRevision : nil
+            let revision = try DocumentStore.write(project, to: url, matching: expected)
             fileURL = url
+            fileRevision = revision
+            clearRecovery()
             modified = false
             notify("Saved \(url.lastPathComponent)")
             return true
@@ -105,14 +145,19 @@ extension Editor {
     func importFile(_ url: URL) {
         if ["hive", "hivepack", "riv"].contains(url.pathExtension.lowercased()) { openDocument(url); return }
         do {
-            let data = try Data(contentsOf: url)
+            let svg = url.pathExtension.lowercased() == "svg"
+            let data = try DocumentStore.read(
+                url.resolvingSymlinksInPath(), limit: svg ? 32 * 1024 * 1024 : BitmapInput.maximumBytes)
             let name = url.deletingPathExtension().lastPathComponent
             var layers: [Layer]
-            if url.pathExtension.lowercased() == "svg" {
+            if svg {
                 layers = try SVGImporter.parse(data, name: name)
+                for layer in layers {
+                    if let bytes = layer.imageData { _ = try BitmapInput.source(bytes) }
+                }
             } else {
-                guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-                    let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+                let source = try BitmapInput.source(data)
+                guard let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
                 else { throw CocoaError(.fileReadCorruptFile) }
                 layers = [
                     Layer(
@@ -126,7 +171,10 @@ extension Editor {
             layers[0].y = board.height / 2
             layers[0].scaleX *= factor
             layers[0].scaleY *= factor
-            try Project(boards: [Artboard(layers: layers)]).validate()
+            // The combined document must still be saveable after importing embedded assets.
+            var candidate = project
+            candidate.boards[boardIndex].layers += layers
+            _ = try DocumentStore.encode(candidate)
             insert(layers)
             notify("Imported \(name)")
         } catch { problem = error.localizedDescription }
@@ -144,11 +192,19 @@ extension Editor {
 
     func export(_ format: ExportFormat) {
         guard !exporting else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [UTType(filenameExtension: format.ext) ?? .data]
+        let audioURL: URL?
+        if format == .movieWithAudio {
+            let picker = NSOpenPanel()
+            picker.allowedContentTypes = [.wav, .aiff, .mp3, .mpeg4Audio]
+            picker.message =
+                "Choose audio for this export. It starts at frame zero and stops at the end of the movie."
+            guard picker.runModal() == .OK, let selection = picker.url else { return }
+            audioURL = selection
+        } else {
+            audioURL = nil
+        }
         let name = [.pack, .riv, .web, .module].contains(format) ? project.name : project.name + "-" + clip.name
-        panel.nameFieldStringValue = name + "." + format.ext
-        guard panel.runModal() == .OK, let url = panel.url else { return }
+        guard let url = documentPrompts.exportLocation(format, name) else { return }
         let project = self.project, board = self.board, clip = self.clip
         // Static exports receive the evaluated pose. Do not apply constraints twice.
         var pose = (format == .png || format == .svg) ? scene.layers : []
@@ -185,7 +241,8 @@ extension Editor {
                     case .pack: try ProjectArchive.encode(project).write(to: url, options: .atomic)
                     case .svg: try SVGExporter.data(board, layers: layers).write(to: url, options: .atomic)
                     case .motion: try SVGExporter.animatedData(board, clip: clip).write(to: url, options: .atomic)
-                    case .movie: try await VideoExport.mp4(board, clip: clip, to: url)
+                    case .movie, .movieWithAudio:
+                        try await VideoExport.mp4(board, clip: clip, to: url, audioURL: audioURL)
                     case .gif: try RasterExport.gif(board, clip: clip, to: url)
                     case .png: try RasterExport.png(board, layers: layers, to: url)
                     }
@@ -205,8 +262,7 @@ struct FileActions: View {
     var body: some View {
         Button("New project") { editor.newDocument() }.keyboardShortcut("n")
         Button("Open…") { editor.openDocument() }.keyboardShortcut("o")
-        Button("Open recovery draft") { editor.openDocument(Editor.draftURL) }
-            .disabled(!FileManager.default.fileExists(atPath: Editor.draftURL.path))
+        Button("Open recovery draft…") { editor.openRecovery() }
         Button("Open Orbit Buddy example") { if editor.canReplace() { editor.replace(Demo.project()) } }
         Button("Open Graveyard Dash game") { if editor.canReplace() { editor.replace(GraveyardDash.project()) } }
         Button("Open Midnight Sprint example") { if editor.canReplace() { editor.replace(Chase.project()) } }

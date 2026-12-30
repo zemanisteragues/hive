@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Legacy",
+  "boards": [{
+    "id": "board", "name": "First", "width": 400, "height": 300,
+    "background": "#FFFFFF", "layers": [],
+    "clips": [{"id": "c", "name": "Idle", "fps": 30, "duration": 90, "loop": "loop", "tracks": []}],
+    "machine": {
+      "entry": "idle", "inputs": [], "listeners": [], "transitions": [],
+      "states": [{"id": "idle", "name": "Idle", "clipId": "c", "x": 0, "y": 0}]
+    }
+  }]
+}

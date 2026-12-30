@@ -69,6 +69,15 @@ input:focus-visible {
   outline: 3px solid #ae90ff;
   outline-offset: 4px;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
 .skip {
   position: fixed;
   z-index: 110;

@@ -16,7 +16,7 @@ let package = Package(
                 .copy("Web/player.js"), .copy("Web/runner.js"), .copy("Web/runner.css"), .copy("Web/crowd.js"),
             ]),
         .executableTarget(name: "HiveDesktop", dependencies: ["Hive"]),
-        .testTarget(name: "HiveTests", dependencies: ["Hive", "HiveEngine"]),
+        .testTarget(name: "HiveTests", dependencies: ["Hive", "HiveEngine"], resources: [.copy("Fixtures")]),
     ],
     cxxLanguageStandard: .cxx20
 )

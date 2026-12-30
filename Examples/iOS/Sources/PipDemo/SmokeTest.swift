@@ -43,6 +43,23 @@ enum SmokeTest {
         let file = URL.documentsDirectory.appending(path: name)
         try result.write(to: file, atomically: true, encoding: .utf8)
     }
+
+    static func measureDisplay(_ pip: Data) async throws {
+        guard let chase = Bundle.main.url(forResource: "Chase", withExtension: "hivepack") else {
+            throw Failure("Display benchmark requires Chase.hivepack.")
+        }
+        let first = try DisplayBenchmark(scene: "Pip", project: pip, width: 640, height: 640)
+        let second = try DisplayBenchmark(
+            scene: "Chase", project: Data(contentsOf: chase), width: 960, height: 540)
+        let pipResult = try await first.run()
+        let chaseResult = try await second.run()
+        let reports = [pipResult, chaseResult]
+        let status = reports.allSatisfy(\.passed) ? "PASS" : "FAIL"
+        let payload = String(decoding: try JSONEncoder().encode(reports), as: UTF8.self)
+        let result = "\(status) \(payload)"
+        print(result)
+        try report(result, name: "display.txt")
+    }
 }
 
 extension SmokeTest {

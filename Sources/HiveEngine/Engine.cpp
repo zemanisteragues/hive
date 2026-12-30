@@ -19,11 +19,14 @@ double ease(const HiveKey& k, double x) {
     const Cubic time{std::clamp(k.x1, 0., 1.), std::clamp(k.x2, 0., 1.)};
     const Cubic value{k.y1, k.y2};
     double t = x, lo = 0, hi = 1;
-    for (int i = 0; i < 24; ++i) {
+    // An absolute x threshold loses substantial value precision near a
+    // horizontal time tangent. Bound the Newton correction in parameter
+    // space, retaining bisection for stationary and out-of-bracket steps.
+    for (int i = 0; i < 48; ++i) {
         const double delta = time.eval(t) - x;
-        if (std::abs(delta) < 1e-9) break;
-        if (delta > 0) hi = t; else lo = t;
         const double slope = time.slope(t);
+        if (delta == 0 || std::abs(delta) <= slope * 1e-12 || hi - lo <= 1e-12) break;
+        if (delta > 0) hi = t; else lo = t;
         const double candidate = slope > 1e-8 ? t - delta / slope : lo;
         t = candidate > lo && candidate < hi ? candidate : (lo + hi) * 0.5;
     }

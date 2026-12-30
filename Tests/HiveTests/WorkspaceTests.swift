@@ -10,21 +10,46 @@ private final class TestWindow: NSWindow {
 }
 
 @MainActor
-@Test func workspaceSnapshot() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
-    _ = NSApplication.shared
-    NSApp.setActivationPolicy(.prohibited)
-    NSApp.appearance = NSAppearance(named: .darkAqua)
+private final class WorkspaceSession {
     let editor = Editor()
-    editor.recoveryEnabled = false
-    let hosting = NSHostingView(rootView: Workspace(editor: editor))
-    let rect = CGRect(x: 0, y: 0, width: 1410, height: 910)
-    hosting.frame = rect
-    let window = TestWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
-    window.contentView = hosting
-    window.setFrameOrigin(NSPoint(x: -5000, y: -5000))
-    window.makeKeyAndOrderFront(nil)
-    var captured: NSView?
+    let window: TestWindow
+    let hosting: NSHostingView<Workspace>
+    let folder: String
+    private var captured: NSView?
+
+    init(folder: String) {
+        self.folder = folder
+        _ = NSApplication.shared
+        NSApp.setActivationPolicy(.prohibited)
+        NSApp.appearance = NSAppearance(named: .darkAqua)
+        editor.recoveryEnabled = false
+        hosting = NSHostingView(rootView: Workspace(editor: editor))
+        let rect = CGRect(x: 0, y: 0, width: 1410, height: 910)
+        hosting.frame = rect
+        window = TestWindow(contentRect: rect, styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = hosting
+        window.setFrameOrigin(NSPoint(x: -5000, y: -5000))
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func close() {
+        editor.stop()
+        window.orderOut(nil)
+        window.contentView = nil
+    }
+
+    func dragOnStage(from start: CGPoint, to end: CGPoint) throws {
+        let center = CGPoint(x: hosting.bounds.midX, y: hosting.bounds.midY)
+        let canvas = try #require(hosting.hitTest(center) as? StageCanvas)
+        func send(_ event: NSEvent.EventType, at point: CGPoint) throws {
+            let p = canvas.convert(canvas.screen(point), to: nil)
+            try mouse(event, p.x, hosting.bounds.height - p.y)
+        }
+        try send(.leftMouseDown, at: start)
+        try send(.leftMouseDragged, at: end)
+        try send(.leftMouseUp, at: end)
+    }
+
     func flush() {
         window.displayIfNeeded()
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.14))
@@ -42,7 +67,7 @@ private final class TestWindow: NSWindow {
 
         let event = try #require(
             NSEvent.mouseEvent(
-                with: type, location: CGPoint(x: x, y: rect.height - y),
+                with: type, location: CGPoint(x: x, y: hosting.bounds.height - y),
                 modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber,
                 context: nil, eventNumber: 0, clickCount: 1, pressure: type == .leftMouseUp ? 0 : 1))
@@ -60,6 +85,81 @@ private final class TestWindow: NSWindow {
         default: break
         }
     }
+}
+
+@MainActor
+@Test("Starting from an empty project, drag a shape, animate it, play and export its pose")
+func workspaceSnapshotNewAnimation() async throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor
+    editor.newDocument()
+    try #require(editor.board.layers.isEmpty)
+    editor.tool = .rect
+    session.flush()
+    try session.dragOnStage(from: CGPoint(x: 190, y: 250), to: CGPoint(x: 290, y: 350))
+    let shape = try #require(editor.selected)
+    try #require(shape.type == .rect && editor.tool == .select)
+    #expect(abs(shape.x - 240) < 2)
+
+    // Scrub via the native timeline ruler, then drag the selected shape to
+    // author the destination and implicit frame-zero key in one gesture.
+    editor.setMode(.animate)
+    session.flush()
+    try session.mouse(.leftMouseDown, 790, 704)
+    try session.mouse(.leftMouseDragged, 820, 704)
+    try session.mouse(.leftMouseUp, 820, 704)
+    let destination = editor.currentFrame
+    try #require(destination > 0 && destination < editor.clip.duration)
+    try session.dragOnStage(from: CGPoint(x: 240, y: 300), to: CGPoint(x: 600, y: 300))
+    let track = try #require(editor.clip.tracks.first { $0.layerId == shape.id && $0.prop == .x })
+    #expect(track.keys.map(\.frame) == [0, destination])
+    editor.scrub(0)
+    editor.togglePlay()
+    try #require(editor.playing)
+    // Offscreen windows do not receive display links. Drive the same tick
+    // callback with deterministic elapsed time to inspect the in-between pose.
+    let half = Double(destination) / (2 * Double(editor.clip.fps))
+    editor.tick(half)
+    let midpoint = try #require(editor.scene[shape.id])
+    #expect(abs(midpoint.x - 420) < 3)
+    editor.tick(half)
+    editor.togglePlay()
+    #expect(!editor.playing)
+    try session.capture("new-animation")
+
+    // Exercise the editor export command and its background snapshot. Only the
+    // OS save dialog is replaced. A later delete must not affect this export.
+    let file = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString + ".png")
+    defer { try? FileManager.default.removeItem(at: file) }
+    editor.documentPrompts.exportLocation = { format, _ in format == .png ? file : nil }
+    editor.export(.png)
+    try #require(editor.exporting)
+    editor.deleteLayers()
+    try #require(editor.board.layers.isEmpty)
+    let deadline = ContinuousClock.now + .seconds(30)
+    while editor.exporting && ContinuousClock.now < deadline {
+        try await Task.sleep(for: .milliseconds(10))
+    }
+    try #require(!editor.exporting && editor.problem == nil)
+    let bytes = try Data(contentsOf: file)
+    let image = try #require(NSBitmapImageRep(data: bytes))
+    try #require(image.pixelsWide == 960 && image.pixelsHigh == 600)
+    let start = try #require(image.colorAt(x: 240, y: 300)?.usingColorSpace(.sRGB))
+    let end = try #require(image.colorAt(x: 600, y: 300)?.usingColorSpace(.sRGB))
+    #expect(start.redComponent > 0.97 && start.greenComponent > 0.97)
+    #expect(end.greenComponent < 0.7 && end.blueComponent > 0.9)
+    try bytes.write(to: URL(fileURLWithPath: folder).appending(path: "new-animation-pose.png"), options: .atomic)
+}
+
+@MainActor
+@Test func workspaceSnapshot() throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor, window = session.window
+    let capture = session.capture, flush = session.flush, mouse = session.mouse
     try capture("editor")
     editor.setMode(.design)
     editor.tool = .rect
@@ -134,5 +234,135 @@ private final class TestWindow: NSWindow {
     #expect(window.sheets.count == 1)
     editor.stop()
     flush()
-    window.orderOut(nil)
+}
+
+extension WorkspaceSession {
+    func focusArtboard() throws -> StageCanvas {
+        flush()
+        let center = CGPoint(x: hosting.bounds.midX, y: hosting.bounds.midY)
+        let canvas = try #require(hosting.hitTest(center) as? StageCanvas)
+        let focus = CanvasFocus()
+        focus.view = canvas
+        try #require(focus.focus())
+        try #require(window.firstResponder === canvas)
+        return canvas
+    }
+
+    // Keep events inside the test window. This exercises first responder
+    // routing without posting any global events to another application.
+    func press(_ key: String, _ keyCode: UInt16, modifiers: NSEvent.ModifierFlags = []) throws {
+        let event = try #require(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                characters: key, charactersIgnoringModifiers: key, isARepeat: false, keyCode: keyCode))
+        window.sendEvent(event)
+    }
+}
+
+@MainActor
+@Test("Keyboard focus, insertion, layer selection, autokey, playback and stop work without a mouse")
+func workspaceSnapshotCanvasKeyboard() throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor
+    editor.newDocument()
+    let stage = try session.focusArtboard()
+    try session.press("r", 15)
+    try session.press("\r", 36)
+    let rectangle = try #require(editor.selected)
+    #expect(rectangle.type == .rect && rectangle.x == 480 && rectangle.y == 300)
+    try session.press("o", 31)
+    try session.press("\r", 36)
+    try #require(editor.selected?.type == .ellipse)
+    try session.press("]", 30)
+    #expect(editor.selected == rectangle)
+    try session.press("2", 19)
+    try session.press(".", 47)
+    try session.press("\u{F703}", 124, modifiers: .shift)
+    #expect(editor.mode == .animate && editor.currentFrame == 1)
+    let x = try #require(editor.clip.tracks.first { $0.layerId == rectangle.id && $0.prop == .x })
+    #expect(x.keys.map(\.frame) == [0, 1])
+    #expect(x.keys.map(\.value) == [480, 490])
+    #expect((stage.accessibilityValue() as? String)?.contains("X 490") == true)
+    try session.press("\u{F729}", 115)
+    #expect(editor.frame == 0)
+    try session.press(" ", 49)
+    #expect(editor.playing)
+    try session.press("\u{1B}", 53)
+    #expect(!editor.playing && editor.tool == .select)
+    try session.press("1", 18)
+    #expect(editor.mode == .design)
+}
+
+@MainActor
+@Test("The artboard exposes AppKit accessibility metadata, named actions and preview activation")
+func workspaceSnapshotCanvasAccessibility() throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor
+    let stage = try session.focusArtboard()
+    #expect(stage.isAccessibilityElement())
+    #expect(stage.accessibilityWindow() as? NSWindow === session.window)
+    #expect(stage.accessibilityParent() != nil)
+    #expect(stage.accessibilityIdentifier() == "Hive.canvas")
+    #expect(stage.accessibilityRole() == .group)
+    #expect(stage.accessibilityLabel() == "\(editor.board.name) artboard")
+    #expect(stage.accessibilityHelp()?.contains("arrow keys") == true)
+    let project = editor.project
+    let selection = editor.selection
+
+    func invoke(_ name: String) throws {
+        let action = try #require(stage.accessibilityCustomActions()?.first { $0.name == name })
+        try #require(action.handler?() == true)
+    }
+    try invoke("Next layer")
+    #expect(editor.selection != selection)
+    try invoke("Previous layer")
+    #expect(editor.selection == selection)
+    try invoke("Play")
+    #expect(editor.playing)
+    try invoke("Pause")
+    #expect(!editor.playing)
+    editor.previewScene()
+    let robot = try #require(editor.board.layers.first { $0.id == "bot" })
+    #expect(stage.accessibilityHelp()?.contains("activate") == true)
+    #expect((stage.accessibilityValue() as? String)?.contains(robot.name) == true)
+    try invoke("Activate \(robot.name)")
+    editor.tick(1.0 / 60)
+    #expect(editor.player?.stateId == editor.board.machine.states[1].id)
+    try invoke("Stop preview")
+    editor.previewScene()
+    try session.press("\r", 36)
+    editor.tick(1.0 / 60)
+    #expect(editor.player?.stateId == editor.board.machine.states[1].id)
+    try session.press("\u{1B}", 53)
+    #expect(!editor.preview && editor.project == project && editor.selection == selection)
+}
+
+@MainActor
+@Test("Hidden preview controls cannot fire and keyboard focus follows the artboard after switching boards")
+func workspaceSnapshotCanvasControlVisibility() throws {
+    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let session = WorkspaceSession(folder: folder)
+    defer { session.close() }
+    let editor = session.editor
+    editor.updateLayer("bot") { $0.hidden = true }
+    let first = try session.focusArtboard()
+    editor.previewScene()
+    #expect(first.accessibilityCustomActions()?.map(\.name) == ["Stop preview"])
+    try session.press("\r", 36)
+    editor.tick(1.0 / 60)
+    #expect(editor.player?.stateId == editor.board.machine.entry)
+    editor.stop()
+    editor.addBoard()
+    let second = try session.focusArtboard()
+    #expect(first !== second)
+    #expect(second.accessibilityLabel() == "\(editor.board.name) artboard")
+    try session.press("r", 15)
+    try #require(second.accessibilityPerformPress())
+    #expect(editor.selected?.type == .rect)
+    #expect(editor.board.layers.count == 1)
 }

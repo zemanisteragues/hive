@@ -295,14 +295,7 @@ func stepMachine(_ data: MachineData, _ player: MachinePlayer, _ clips: [Clip], 
 }
 
 private func clipFrame(_ clip: Clip, _ elapsedMs: Double) -> Double {
-    let f = elapsedMs * Double(clip.fps) / 1000
-    let d = Double(clip.duration)
-    guard d > 0 else { return 0 }
-    switch clip.loop {
-    case .once: return min(d, f)
-    case .pingpong: return d - abs(f.truncatingRemainder(dividingBy: 2 * d) - d)
-    case .loop: return f.truncatingRemainder(dividingBy: d)
-    }
+    AnimationEngine.playbackFrame(elapsedMs * Double(clip.fps) / 1000, clip: clip)
 }
 
 func machinePose(_ data: MachineData, _ player: MachinePlayer, _ clips: [Clip]) -> MachinePose? {
