@@ -46,7 +46,9 @@ check_hive_demo() {
 }
 
 check_hive_browsers() {
-    node --test Scripts/check-web-starter.mjs Scripts/check-handbook.mjs
+    node Scripts/build-home.mjs --check
+    node Scripts/build-site.mjs --check
+    node --test Scripts/check-seo.mjs Scripts/check-web-starter.mjs Scripts/check-handbook.mjs
     node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     if [[ "${HIVE_EXTRA_BROWSERS:-0}" == 1 ]]; then
         node Examples/Piplo/node_modules/playwright-core/cli.js install firefox webkit
