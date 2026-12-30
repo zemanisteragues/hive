@@ -47,13 +47,18 @@ async function openTour(t, options) {
   return page
 }
 
-// Let intersection observers, React effects and initial static poses settle.
-// Sample long enough to see several frames at the 30 Hz idle rate.
+// A wall timer can expire before Chrome delivers a single frame on a busy
+// runner. Observe a fixed minimum number of render opportunities for both
+// playing and paused scenes, keeping every paint in the observation window.
 async function checkPaints(page, running) {
   const { visible, painted } = await page.evaluate(async () => {
-    for (let i = 0; i < 5; i++) await new Promise(requestAnimationFrame)
+    async function frames(count) {
+      for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame)
+    }
+    // Let intersection observers, React effects and initial static poses settle.
+    await frames(5)
     window.paints.clear()
-    await new Promise(resolve => setTimeout(resolve, 220))
+    await Promise.all([frames(6), new Promise(resolve => setTimeout(resolve, 220))])
     const actors = [...document.querySelectorAll('[data-hive]')]
     const names = nodes => nodes.map(n => n.closest('[data-scene]').id + '/' + n.dataset.hive).sort()
     const visible = actors.filter(actor => {
