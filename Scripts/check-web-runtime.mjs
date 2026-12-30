@@ -381,14 +381,16 @@ for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web
                             if (pixels.some(Boolean)) throw new Error("Unused cell has visible content");
                             continue;
                         }
+                        // Compare the exact 8-bit premultiplied colors. Linux WebKit
+                        // can read the same stored red (7 at alpha 34) as 52 or 53
+                        // after copying a tile. Alpha and opaque RGB stay exact.
+                        const premultiply = (value, alpha) => Math.round(value * alpha / 255);
                         let changed = 0, peak = 0, offset = 0;
                         for (let j = 0; j < pixels.length; j += 4) {
                             const a = pixels[j + 3], b = expected[j + 3];
-                            // Measure color error as seen on the page. Unpremultiplying
-                            // low-alpha edges for getImageData can magnify rounding.
                             let delta = Math.abs(a - b);
                             for (let k = 0; k < 3; k++) {
-                                delta = Math.max(delta, Math.abs(pixels[j + k] * a - expected[j + k] * b) / 255);
+                                delta = Math.max(delta, Math.abs(premultiply(pixels[j + k], a) - premultiply(expected[j + k], b)));
                             }
                             if (delta > 0) changed++;
                             if (delta > peak) { peak = delta; offset = j; }
@@ -396,7 +398,7 @@ for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web
                         if (peak > 0) {
                             const rgba = data => data.slice(offset, offset + 4).join(",");
                             throw new Error(`${engine} cell ${i} at ${grid.time}s: ${changed}/${width * height} pixels changed, ` +
-                                `peak ${peak.toFixed(2)} at pixel ${offset / 4}, [${rgba(pixels)}] vs [${rgba(expected)}]`);
+                                `peak ${peak} at pixel ${offset / 4}, [${rgba(pixels)}] vs [${rgba(expected)}]`);
                         }
                     }
                 };
