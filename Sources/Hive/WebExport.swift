@@ -52,6 +52,7 @@ enum WebExport {
                 throw error;
             }
         }
+        if (shared) mount.grid = (container, options) => shared.grid(asset, container, options);
         """
 
     /// Write runtime.js once beside all shared modules. ESM instantiates the frame
@@ -65,7 +66,8 @@ enum WebExport {
 
             export function createHiveMount(asset, aspectRatio, supportsCanvas) {
                 const shared = supportsCanvas ? crowd : undefined;
-                return \(mount.replacingOccurrences(of: "\n", with: "\n    "));
+                \(mount.replacingOccurrences(of: "\n", with: "\n    "))
+                return mount;
             }
             """
         return Data(source.utf8)

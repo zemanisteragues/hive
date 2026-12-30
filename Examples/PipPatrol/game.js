@@ -12,6 +12,9 @@ const tiles = Array.from({ length: 9 }, (_, index) => {
     button.innerHTML = '<span class="panda"></span><span class="badge"></span><b>' + (index + 1) + '</b>';
     board.append(button);
     const player = mountPip(button.firstElementChild, { label: "Pip " + (index + 1), renderer: "canvas" });
+    // The player wakes on input and uses the active rate through transitions.
+    // The optional call keeps alternate benchmark players on their native clock.
+    player.setFrameRates?.(30, 60);
     button.addEventListener("click", () => choose(index));
     for (const type of ["pointerenter", "focus"]) {
         button.addEventListener(type, () => {

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pip parade · Hive</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(#cee2d4 1px, transparent 1.5px) 0 0 / 18px 18px #f2f7e9;
+      color: #173b3a;
+      font: 1rem/1.45 system-ui, sans-serif;
+    }
+    main { width: min(70rem, 94%); margin: clamp(1rem, 4vh, 3rem) auto; }
+    header, .controls, label, figcaption {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      flex-wrap: wrap;
+    }
+    header, figcaption { justify-content: space-between; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -.055em; line-height: 1.1; }
+    strong { color: #17665e; font-size: .8rem; letter-spacing: .13em; text-transform: uppercase; }
+    label { gap: .5rem; font-weight: 700; }
+    select, button {
+      min-height: 46px;
+      padding: .45rem .85rem;
+      border: 2px solid #173b3a;
+      border-radius: .8rem;
+      color: inherit;
+      background: #fffbee;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button { min-width: 6rem; background: #ffd15b; box-shadow: 0 3px #173b3a; }
+    button:active { transform: translateY(2px); box-shadow: 0 1px #173b3a; }
+    :focus-visible { outline: 3px solid #743dad; outline-offset: 4px; }
+    figure {
+      margin: 1.25rem 0;
+      background: #fffbee;
+      border: 3px solid #173b3a;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      box-shadow: 0 5px #173b3a;
+    }
+    #grid { background: #e2f6ed; }
+    figcaption { padding: .85rem 1rem; font-size: .95rem; border-top: 2px solid #173b3a; }
+    #status { font-weight: 700; }
+    #error { padding: 1rem; overflow-wrap: anywhere; }
+    @media (max-width: 34rem) {
+      .controls { width: 100%; justify-content: space-between; }
+      figcaption { gap: .3rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <strong>Hive · Canvas demo</strong>
+        <h1>Pip parade</h1>
+      </div>
+      <div class="controls">
+        <label for="count">Copies
+          <select id="count" disabled>
+            <option value="100">100</option>
+            <option value="500">500</option>
+            <option value="1000" selected>1,000</option>
+          </select>
+        </label>
+        <button type="button" id="toggle" disabled>Play</button>
+      </div>
+    </header>
+    <figure>
+      <div id="grid"></div>
+      <p id="error" role="alert" hidden></p>
+      <noscript>Enable JavaScript to see the parade.</noscript>
+      <figcaption>
+        <span id="status" role="status"></span>
+        <span>Hive draws Pip once per frame and repeats the drawing across one canvas.</span>
+      </figcaption>
+    </figure>
+  </main>
+  <script type="module">
+    const host = document.querySelector("#grid");
+    const copies = document.querySelector("#count");
+    const toggle = document.querySelector("#toggle");
+    const status = document.querySelector("#status");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const layouts = { 100: 10, 500: 25, 1000: 40 };
+    let grid;
+
+    function updateControls() {
+      toggle.textContent = grid.paused ? "Play" : "Pause";
+      const columns = layouts[copies.value];
+      status.textContent = (grid.paused ? "Paused" : "Playing") +
+        " · " + columns + " columns × " + copies.value / columns + " rows";
+    }
+
+    function showError(error) {
+      console.error(error);
+      copies.disabled = toggle.disabled = true;
+      status.textContent = "";
+      const message = document.querySelector("#error");
+      message.textContent = location.protocol === "file:"
+        ? "Serve this folder with python3 -m http.server --bind 127.0.0.1 and open http://127.0.0.1:8000/Grid.html."
+        : "Couldn’t load the parade. Check that Pip.js is beside Grid.html and that your browser supports Canvas.";
+      message.hidden = false;
+    }
+
+    try {
+      const { default: mount } = await import("./Pip.js");
+      function renderCrowd() {
+        const autoplay = grid ? !grid.paused : !motion.matches;
+        grid?.destroy();
+        const count = Number(copies.value);
+        const columns = layouts[count];
+        const label = count + " copies of Pip the red panda waving in sync";
+        grid = mount.grid(host, { count, columns, autoplay, label });
+        updateControls();
+      }
+      renderCrowd();
+      copies.disabled = toggle.disabled = false;
+      copies.addEventListener("change", () => {
+        try { renderCrowd(); } catch (error) { showError(error); }
+      });
+      toggle.addEventListener("click", () => {
+        if (grid.paused) grid.play();
+        else grid.pause();
+        updateControls();
+      });
+      motion.addEventListener("change", () => {
+        if (motion.matches) {
+          grid.pause();
+          updateControls();
+        }
+      });
+    } catch (error) {
+      showError(error);
+    }
+  </script>
+</body>
+</html>

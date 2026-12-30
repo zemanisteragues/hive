@@ -1,7 +1,7 @@
 {
   "method": "Each .hive file contains the exact editable JSON bytes inside its matching .hivepack. The packed size includes the 12-byte HivePack v1 header and the checksummed zlib stream. Every pair was checked by decompressing and recompressing the project byte for byte. Reduction is the difference in file sizes divided by the .hive size. These figures measure file size on disk, before any HTTP compression.",
   "webExport": "The optional JS size measures the browser module exported from each scene before bundling. The web player uses this separate module and a shared runtime. The module sizes exclude that runtime.",
-  "runtimeBytes": 30223,
+  "runtimeBytes": 36456,
   "samples": [
     {
       "id": "Library",

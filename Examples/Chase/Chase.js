@@ -142,8 +142,19 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         host.style.cssText = "position:absolute;inset:0";
         const root = host.attachShadow({ mode: "open" });
         stage.append(host);
-        const shared = crowd?.(clip, root, host, preferCanvas);
-        if (shared?.paint) return { host, shared, clip, elapsed: 0, paint: shared.paint };
+        const view = { host, clip, elapsed: 0 };
+        // A compatible peer can arrive after this player has already advanced.
+        // Keep the host, clock, input state and any in-progress fade intact.
+        view.shared = crowd?.(clip, root, host, preferCanvas, paint => {
+            paint(view.elapsed);
+            view.svg.remove();
+            view.svg = undefined;
+            view.paint = paint;
+        });
+        if (view.shared?.paint) {
+            view.paint = view.shared.paint;
+            return view;
+        }
         const source = new DOMParser().parseFromString(clip.svg, "image/svg+xml");
         const svg = document.importNode(source.documentElement, true);
         svg.style.cssText = "display:block;width:100%;height:100%";
@@ -161,7 +172,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
                 transforms.get(key).push(element);
             }
         }
-        const view = { host, svg, clip, nodes, transforms, shared, elapsed: 0, paint: t => svg.setCurrentTime(t) };
+        Object.assign(view, { svg, nodes, transforms, paint: t => view.svg.setCurrentTime(t) });
         bind(view);
         return view;
     }
@@ -416,3 +427,4 @@ export default function mount(container, { autoplay = true, label, renderer = "a
         throw error;
     }
 }
+if (shared) mount.grid = (container, options) => shared.grid(asset, container, options);

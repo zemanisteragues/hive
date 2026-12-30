@@ -12,7 +12,7 @@ EXAMPLES = ROOT / "Examples"
 def build(out: Path) -> None:
     page = (EXAMPLES / "Web/index.html").read_text(encoding="utf-8")
     script = (EXAMPLES / "Web/main.js").read_text(encoding="utf-8")
-    paths = ["Web/index.html", "Web/main.js", "Web/README.md"]
+    paths = ["Web/index.html", "Web/main.js", "Web/README.md", "Pip/Grid.html"]
     for name in ("Chase", "Pip", "Kite"):
         path = f"{name}/{name}.js"
         specifier = f'"../{path}"'

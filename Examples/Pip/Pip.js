@@ -142,8 +142,19 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         host.style.cssText = "position:absolute;inset:0";
         const root = host.attachShadow({ mode: "open" });
         stage.append(host);
-        const shared = crowd?.(clip, root, host, preferCanvas);
-        if (shared?.paint) return { host, shared, clip, elapsed: 0, paint: shared.paint };
+        const view = { host, clip, elapsed: 0 };
+        // A compatible peer can arrive after this player has already advanced.
+        // Keep the host, clock, input state and any in-progress fade intact.
+        view.shared = crowd?.(clip, root, host, preferCanvas, paint => {
+            paint(view.elapsed);
+            view.svg.remove();
+            view.svg = undefined;
+            view.paint = paint;
+        });
+        if (view.shared?.paint) {
+            view.paint = view.shared.paint;
+            return view;
+        }
         const source = new DOMParser().parseFromString(clip.svg, "image/svg+xml");
         const svg = document.importNode(source.documentElement, true);
         svg.style.cssText = "display:block;width:100%;height:100%";
@@ -161,7 +172,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
                 transforms.get(key).push(element);
             }
         }
-        const view = { host, svg, clip, nodes, transforms, shared, elapsed: 0, paint: t => svg.setCurrentTime(t) };
+        Object.assign(view, { svg, nodes, transforms, paint: t => view.svg.setCurrentTime(t) });
         bind(view);
         return view;
     }
@@ -529,7 +540,13 @@ function createHiveCrowd() {
         };
     }
 
-    function prepare(svg) {
+    function supported() {
+        return typeof Path2D === "function" && Path2D.prototype.roundRect && window.ResizeObserver;
+    }
+
+    function prepare(clip) {
+        const source = new DOMParser().parseFromString(clip.svg, "image/svg+xml");
+        const svg = document.importNode(source.documentElement, true);
         // Opacity can be applied directly to a single fill. Groups or strokes
         // require compositing first and stay with the native SVG renderer.
         if (svg.querySelector("image, text, filter, clipPath, radialGradient, [style], [stop-opacity]"))
@@ -545,6 +562,15 @@ function createHiveCrowd() {
         if (!sampler) return null;
         const draw = compile(svg, sampler);
         const width = svg.viewBox.baseVal.width, height = svg.viewBox.baseVal.height;
+        function render(ctx, w, h, t, hit) {
+            const scale = Math.min(w / width, h / height);
+            ctx.setTransform(scale, 0, 0, scale, (w - width * scale) / 2, (h - height * scale) / 2);
+            draw(ctx, hit, t);
+        }
+        return { width, height, render };
+    }
+
+    function surfaces({ render }) {
         // Never retain an extra bitmap per time. A visible canvas can be a
         // source for a peer only at its exact time and backing resolution.
         // Repainting, resizing and unmounting invalidate this reference.
@@ -578,9 +604,7 @@ function createHiveCrowd() {
                     }
                     frames.set(t, canvas);
                 }
-                const scale = Math.min(w / width, h / height);
-                ctx.setTransform(scale, 0, 0, scale, (w - width * scale) / 2, (h - height * scale) / 2);
-                draw(ctx, hit, t);
+                render(ctx, w, h, t, hit);
             };
             const resize = () => {
                 ratio = devicePixelRatio;
@@ -610,31 +634,148 @@ function createHiveCrowd() {
         };
     }
 
-    return (clip, root, host, preferCanvas) => {
-        if (typeof Path2D !== "function" || !Path2D.prototype.roundRect || !window.ResizeObserver) return null;
+    function attach(clip, root, host, preferCanvas, promote) {
+        if (!supported()) return null;
         let entry = entries.get(clip);
         if (!entry) {
             entry = { users: 0 };
             entries.set(clip, entry);
         }
         let view;
+        function upgrade() {
+            view = entry.mount(root, host);
+            if (view) promote(view.paint);
+        }
         if (preferCanvas || entry.users > 0) {
             if (entry.mount === undefined) {
-                const source = new DOMParser().parseFromString(clip.svg, "image/svg+xml");
-                entry.mount = prepare(document.importNode(source.documentElement, true));
+                const pose = prepare(clip);
+                entry.mount = pose && surfaces(pose);
             }
             view = entry.mount?.(root, host);
+            if (view && entry.upgrade) {
+                entry.upgrade();
+                entry.upgrade = undefined;
+            }
+        } else if (promote) {
+            // A single auto player stays on SVG. Only replace its tree once
+            // a second player has successfully mounted the same clip on Canvas.
+            entry.upgrade = upgrade;
         }
         entry.users++;
         return {
-            paint: view?.paint,
-            hit: view?.hit,
+            get paint() { return view?.paint; },
+            get hit() { return view?.hit; },
             close() {
+                if (entry.upgrade === upgrade) entry.upgrade = undefined;
                 view?.close();
                 if (--entry.users === 0) entries.delete(clip);
             }
         };
+    }
+    // For a synchronized, non-interactive crowd there is only one timeline
+    // and one hit-free surface. Rasterize one tile and repeat it in two
+    // rectangles at most, leaving unused cells in the last row transparent.
+    attach.grid = (asset, container, { count, columns = Math.ceil(Math.sqrt(count)),
+        clip, label, autoplay = true } = {}) => {
+        if (!(container instanceof HTMLElement)) throw new TypeError("Pass a host element to mount.grid().");
+        if (!Number.isSafeInteger(count) || !Number.isSafeInteger(columns) ||
+            count < 1 || columns < 1 || columns > count) {
+            throw new RangeError("Use positive integer count and columns, with columns no greater than count.");
+        }
+        // Bound the destination bitmap to 16 megapixels, even in a very
+        // tall single-column layout or on a high-density display.
+        const limit = 4096, rows = Math.ceil(count / columns), remainder = count % columns;
+        if (columns > limit || rows > limit) throw new RangeError("A grid supports up to 4096 rows and columns.");
+        const timeline = asset.timelines.find(t => clip === undefined ? t.id === asset.selected : t.name === clip);
+        if (!timeline) throw new RangeError("Unknown grid clip.");
+        const pose = supported() && prepare(timeline);
+        const canvas = document.createElement("canvas"), tile = document.createElement("canvas");
+        const ctx = canvas.getContext("2d"), stamp = tile.getContext("2d");
+        if (!pose || !ctx || !stamp) throw new Error("This grid needs a Canvas-compatible clip and browser.");
+        canvas.style.cssText = "display:block;width:100%;height:auto";
+        canvas.style.aspectRatio = (columns * pose.width) + " / " + (rows * pose.height);
+        canvas.setAttribute("role", "img");
+        canvas.setAttribute("aria-label", label ?? timeline.name);
+        let elapsed = 0, last, ratio, painted, paused = true, destroyed = false;
+
+        function resize() {
+            ratio = devicePixelRatio;
+            const width = canvas.clientWidth, height = canvas.clientHeight;
+            const scale = Math.min(ratio, limit / Math.max(1, width, height));
+            const cell = (length, n) => length ?
+                Math.min(Math.floor(limit / n), Math.max(1, Math.round(length * scale / n))) : 0;
+            const w = cell(width, columns), h = cell(height, rows);
+            if (tile.width === w && tile.height === h && painted !== undefined) return;
+            // Integral cell dimensions avoid seams at fractional pixel ratios.
+            tile.width = w;
+            tile.height = h;
+            canvas.width = w * columns;
+            canvas.height = h * rows;
+            painted = undefined;
+        }
+        function paint() {
+            if (destroyed) return;
+            if (ratio !== devicePixelRatio) resize();
+            const w = tile.width, h = tile.height;
+            if (!w || !h || painted === elapsed) return;
+            stamp.resetTransform();
+            stamp.clearRect(0, 0, w, h);
+            pose.render(stamp, w, h, elapsed);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = ctx.createPattern(tile, "repeat");
+            const fullHeight = Math.floor(count / columns) * h;
+            ctx.fillRect(0, 0, canvas.width, fullHeight);
+            if (remainder) ctx.fillRect(0, fullHeight, remainder * w, h);
+            painted = elapsed;
+        }
+        function advance(dt) {
+            if (destroyed || !Number.isFinite(dt) || dt < 0 || !Number.isFinite(elapsed + dt)) return;
+            elapsed += dt;
+            paint();
+        }
+        function tick(now) {
+            if (last !== undefined) advance((now - last) / 1000);
+            last = now;
+        }
+        function play() {
+            if (!paused || destroyed) return;
+            paused = false;
+            last = undefined;
+            hiveFrames.start(tick);
+        }
+        function pause() {
+            paused = true;
+            hiveFrames.stop(tick);
+        }
+        const observer = new ResizeObserver(() => {
+            if (destroyed) return;
+            resize();
+            paint();
+        });
+        function destroy() {
+            if (destroyed) return;
+            destroyed = true;
+            pause();
+            observer.disconnect();
+            canvas.remove();
+            canvas.width = tile.width = 0;
+        }
+        container.append(canvas);
+        try {
+            paint();
+            observer.observe(canvas);
+            if (autoplay) play();
+        } catch (error) {
+            destroy();
+            throw error;
+        }
+        return Object.freeze({
+            renderer: "canvas", play, pause, advance, destroy,
+            get paused() { return paused; },
+            get time() { return elapsed; }
+        });
     };
+    return attach;
 }
 
 const shared = createHiveCrowd();
@@ -660,3 +801,4 @@ export default function mount(container, { autoplay = true, label, renderer = "a
         throw error;
     }
 }
+if (shared) mount.grid = (container, options) => shared.grid(asset, container, options);
