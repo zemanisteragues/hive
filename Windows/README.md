@@ -18,6 +18,14 @@ if ((Get-Content -Raw "$zip.sha256").Trim() -ne "$hash  $zip") { throw 'Download
 Write-Output 'Checksum OK'
 ```
 
+## Saving and recovery
+
+Ctrl+S chooses a destination on the first save. Ctrl+Shift+S always opens Save As. Subsequent saves to the current destination check whether another writer changed or deleted the file. Use Save As to preserve both versions if a conflict is reported. A save only clears the unsaved warning for the revision Windows confirmed. Newer edits remain unsaved.
+
+Hive writes a temporary file beside the destination, checks its length and flushes the file. A short-lived lock coordinates Hive writers. Replacing an existing project keeps its last on-disk revision with an extra `.bak` suffix. Copy that file to a new `.hive` name to open it. A share that lacks file locking or replacement support may reject saves. Use a local copy. Do not remove another editor’s lock or rely on a sync provider to merge simultaneous edits.
+
+Choose **Hive → Recover versions** to open recent local snapshots. These copies are bounded and stored in your WebView2 profile. Save to a separate folder before clearing the profile, reinstalling or testing a rollback.
+
 ## Build and test
 
 Install Python 3.9+ and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The SDK can compile the portable x64 ZIP on Windows, macOS or Linux. Windows is required to launch and exercise WebView2. Run from a trusted repository checkout with all the Studio files present.

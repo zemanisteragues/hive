@@ -30,9 +30,9 @@
 
 ## Projects and local storage
 
-The editor reads projects on the device. It keeps one draft in the current browser profile when local storage is available. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
+The editor reads projects on the device. It keeps a quick-start draft in the current profile when local storage is available. With IndexedDB available, **Hive → Recover versions** also keeps the last edit per document per 30-second interval, up to 12 snapshots or 32 MiB across documents. Opening a recovery copy does not overwrite a project file. Delete removes a snapshot after confirmation. Clearing browser data also removes those versions. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
 
-- **Local draft** means the current browser has a copy. Use **Save** and check the destination folder to keep a separate file. On Windows choose a destination in the native Save As dialog.
+- **Local draft** means the current browser has a copy. Use **Save** and check the destination folder to keep a separate file. In a browser, a download cannot confirm that the file reached disk. Hive still warns before replacing edited work. On Windows choose a destination in the first Save dialog. Ctrl+S then reuses that destination until the project changes. Ctrl+Shift+S chooses another destination.
 - **Save a copy** means the draft could not be updated. Local storage may be disabled or full, or another tab may have changed the draft. Save under a distinct name before refreshing. Changes in different tabs do not merge.
 - Undo and redo apply to the open session. Replacing a project or reloading the editor clears the undo stack. Check a saved file by reopening it before deleting earlier versions.
 
