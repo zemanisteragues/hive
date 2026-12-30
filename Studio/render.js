@@ -3,9 +3,12 @@
 import { ease, easePoints, sampleLayers } from './model.js'
 import { imageSource } from './images.js'
 
+import { Rig, inverse, compose, vertices } from './rig.js'
+import { meshPath } from './warp.js'
+
 const svgNS = 'http://www.w3.org/2000/svg'
 const tags = new Map([
-  ['rect', 'rect'], ['ellipse', 'ellipse'], ['polygon', 'polygon'],
+  ['group','g'], ['bone','path'], ['rect', 'rect'], ['ellipse', 'ellipse'], ['polygon', 'polygon'],
   ['star', 'polygon'], ['path', 'path'], ['text', 'text'], ['image','image'],
 ])
 const scenes = new WeakMap()
@@ -60,6 +63,9 @@ function paint(node, layer, previous) {
   set(node, 'stroke-linecap', layer.lineCap)
   set(node, 'stroke-linejoin', layer.lineJoin)
   switch (layer.type) {
+    case 'bone':
+      if (node.localName === 'path') set(node, 'd', 'M' + (-w/2) + ' 0l10 -8L' + (w/2) + ' 0L' + (10-w/2) + ' 8Z')
+      break
     case 'image':
     case 'rect':
       set(node, 'width', w)
@@ -68,7 +74,7 @@ function paint(node, layer, previous) {
       set(node, 'y', -h / 2)
       if (layer.type === 'image') {
         set(node,'preserveAspectRatio','none')
-        if (previous?.imageData !== layer.imageData) set(node,'href',imageSource(layer.imageData))
+        if (!node.hasAttribute('href') || previous?.imageData !== layer.imageData) set(node,'href',imageSource(layer.imageData))
       } else set(node, 'rx', size(layer.radius))
       break
     case 'ellipse':
@@ -126,9 +132,132 @@ function scene(svg, standalone) {
   return state
 }
 
+function effects(container, layer, entry, state, motion) {
+  const blend = layer.blend === 'Add' ? 'plus-lighter' : layer.blend.toLowerCase()
+  if (layer.blend === 'Normal') container.style.removeProperty('mix-blend-mode')
+  else container.style.mixBlendMode = blend
+  if (layer.clip) {
+    if (!entry.clip) {
+      entry.clip = element('clipPath', { id: state.prefix + state.next++ })
+      entry.clip.append(element('rect'))
+      state.defs.append(entry.clip)
+    }
+    set(container,'clip-path','url(#' + entry.clip.id + ')')
+    const rect = entry.clip.firstChild
+    for (const [key, prop] of [['x','width'],['y','height'],['width','width'],['height','height']]) {
+      const coordinate = value => size(value) * (key === prop ? 1 : -0.5)
+      set(rect,key,coordinate(layer[prop]))
+      if (motion) animate(rect,key,motion.get(prop),coordinate)
+    }
+  } else if (entry.clip) {
+    container.removeAttribute('clip-path')
+    entry.clip.remove()
+    delete entry.clip
+  }
+  if (layer.blur > 0 || motion?.has('blur')) {
+    if (!entry.filter) {
+      entry.filter = element('filter', { id:state.prefix + state.next++, x:'-50%', y:'-50%', width:'200%', height:'200%' })
+      entry.filter.append(element('feDropShadow', { dx:0, dy:0 }))
+      state.defs.append(entry.filter)
+    }
+    set(container,'filter','url(#' + entry.filter.id + ')')
+    const shadow = entry.filter.firstChild
+    const spread = value => Math.min(256,size(value)) / 2
+    set(shadow,'flood-color', layer.fill === 'none' ? '#00000000' : color(layer.fill))
+    set(shadow,'stdDeviation',spread(layer.blur))
+    if (motion) animate(shadow,'stdDeviation',motion.get('blur'),spread)
+  } else if (entry.filter) {
+    container.removeAttribute('filter')
+    entry.filter.remove()
+    delete entry.filter
+  }
+}
+
+// Use one embedded texture per image. Map each triangle from the regular unit
+// square into the posed grid, clipping in source space before the affine map.
+function imageMesh(node, entry, state, rig, layer, board, clip, animated, motion, budget) {
+  const { columns,rows } = layer.mesh
+  if (entry.texture?.parentNode !== node || entry.columns !== columns || entry.rows !== rows) {
+    node.replaceChildren()
+    const defs = element('defs')
+    node.append(defs)
+    const image = element('image',{ id:state.prefix + state.next++, width:1, height:1, preserveAspectRatio:'none' })
+    defs.append(image)
+    Object.assign(entry, { columns,rows,texture:defs, image, triangles:[], imageData:null })
+    const uv = i => [i % (columns+1) / columns, Math.floor(i / (columns+1)) / rows]
+    for (let row = 0; row < rows; row++) for (let col = 0; col < columns; col++) {
+      const a = row * (columns+1) + col, c = a + columns + 2
+      for (const b of [a+1,a+columns+1]) {
+        const mask = element('clipPath', { id:state.prefix + state.next++ })
+        mask.append(element('polygon',{points:[a,b,c].map(uv).join(' ')}))
+        defs.append(mask)
+        const group = element('g',{ 'clip-path':'url(#'+mask.id+')' })
+        group.append(element('use',{href:'#'+image.id}))
+        node.append(group)
+        const inverseUV = inverse(basis(uv(a),uv(b),uv(c)))
+        entry.triangles.push({ a,b,c,group,inverseUV })
+      }
+    }
+  }
+  if (entry.imageData !== layer.imageData) {
+    set(entry.image,'href',imageSource(layer.imageData))
+    entry.imageData = layer.imageData
+  }
+  function basis([x,y],u,v) { return [u[0]-x,u[1]-y,v[0]-x,v[1]-y,x,y] }
+  const matrices = (pose, art) => {
+    const points = vertices(pose,art).map(v => v.point)
+    return entry.triangles.map(({a,b,c,inverseUV}) => compose(basis(points[a],points[b],points[c]),inverseUV))
+  }
+  const initial = matrices(rig, layer)
+  for (const [index,{group}] of entry.triangles.entries()) set(group,'transform','matrix(' + initial[index] + ')')
+  if (!animated || !meshMoves(layer,clip,motion)) return
+  const duration = clip.duration * (clip.loop === 'pingpong' ? 2 : 1)
+  if (duration > 4096 || (budget.poses -= duration * (board.layers.length + clip.tracks.length)) < 0 ||
+      (budget.samples -= entry.triangles.length * (duration+1)) < 0) {
+    throw Error('Shorten the image mesh animation before exporting SVG.')
+  }
+  const samples = [initial]
+  for (let i = 1; i <= duration; i++) {
+    const frame = i <= clip.duration ? i : duration-i
+    const pose = new Rig(sampleLayers(board.layers,clip,frame))
+    samples.push(matrices(pose,pose.byId.get(layer.id)))
+  }
+  // SMIL has no matrix animateTransform type. Decompose each affine into
+  // translation, rotation, signed scale and rotation, including singular poses.
+  const split = ([a,b,c,d,x,y]) => {
+    const u = Math.atan2(b-c,a+d), v = Math.atan2(b+c,a-d)
+    const p = Math.hypot(a+d,b-c), q = Math.hypot(a-d,b+c)
+    return [x+' '+y,(u+v)*90/Math.PI,(p+q)/2+' '+(p-q)/2,(u-v)*90/Math.PI]
+  }
+  for (const [index,{group}] of entry.triangles.entries()) {
+    const sequence = samples.map(frame => split(frame[index]))
+    group.removeAttribute('transform')
+    let parent = group
+    const transforms = ['translate','rotate','scale','rotate']
+    for (let i = transforms.length-1; i >= 0; i--) {
+      const type = transforms[i]
+      const values = sequence.map(parts => parts[i])
+      const child = element('g', { transform:type + '(' + values[0] + ')' })
+      parent.before(child)
+      child.append(parent)
+      parent = child
+      if (values.every(v => v === values[0])) continue
+      const anim = element('animateTransform', { attributeName:'transform', type, calcMode:'discrete',
+        dur:duration/clip.fps+'s', keyTimes:values.map((_,j) => j/duration).join(';'), values:values.join(';'), fill:'freeze' })
+      if (clip.loop !== 'once') set(anim,'repeatCount','indefinite')
+      child.append(anim)
+    }
+  }
+}
+
+function meshMoves(layer,clip,motion) {
+  return ['width','height','radius'].some(prop => motion?.has(prop)) ||
+    layer.mesh.bindings.some(binding => binding.weights.some(Boolean)) && clip.tracks.some(t => t.keys.length > 1)
+}
+
 // Preserve the event target while dragging. Only reorder nodes when the layer
 // order changes, and only write different attribute values during playback.
-function draw(svg, board, clip, frame, standalone, animated) {
+function draw(svg, board, clip, frame, standalone, animated, showBones = !standalone) {
   const cached = scenes.get(svg)
   const state = cached?.background.parentNode === svg ? cached : scene(svg, standalone)
   const { entries, defs, background } = state
@@ -139,7 +268,7 @@ function draw(svg, board, clip, frame, standalone, animated) {
   const tracks = new Map()
   // An imported clip may have sparse keys millions of frames apart. Limit
   // the expansion from sampled curves and polygon point lists per document.
-  const budget = { samples: 120000, vertices: 400000 }
+  const budget = { samples: 120000, vertices: 400000, poses: 2000000 }
   if (animated) {
     for (const track of clip.tracks) {
       if (track.keys.length < 2) continue
@@ -148,11 +277,17 @@ function draw(svg, board, clip, frame, standalone, animated) {
     }
   }
   const visible = new Set()
-  let prior = background
-  for (const layer of sampleLayers(board.layers, clip, frame)) {
-    if (layer.hidden) continue
+  const poses = sampleLayers(board.layers, clip, frame)
+  const rig = poses.some(l => l.parentId != null || l.mesh) ? new Rig(poses) : null
+  const containers = new Map([[null,svg]]), last = new Map([[svg,background]])
+  for (const layer of rig?.ordered ?? poses) {
+    const parent = containers.get(layer.parentId ?? null)
+    if (layer.hidden || !parent) continue
     visible.add(layer.id)
-    const tag = tags.get(layer.type)
+    const warped = layer.mesh && (layer.mesh.offsets.some(([x,y]) => x || y) ||
+      layer.mesh.bindings.some(binding => binding.weights.some(Boolean)))
+    const texture = warped && layer.type === 'image'
+    const tag = texture ? 'g' : warped ? 'path' : !showBones && layer.type === 'bone' ? 'g' : tags.get(layer.type)
     if (!tag) throw new Error('This layer needs the Mac editor.')
     let entry = entries.get(layer.id)
     if (!entry) {
@@ -165,8 +300,18 @@ function draw(svg, board, clip, frame, standalone, animated) {
     const { node } = entry
     const keyed = tracks.get(layer.id)
     const motion = keyed && new Map(keyed.map(track => [track.prop, series(track, clip, budget)]))
-    paint(node, layer, entry.previous)
-    entry.previous = layer
+    const geometry = texture ? { ...layer,type:'group' } : warped ? { ...layer, type:'path', d:meshPath(rig,layer,animated ? budget : null) } : layer
+    paint(node, geometry, entry.previous)
+    entry.previous = geometry
+    if (texture) imageMesh(node,entry,state,rig,layer,board,clip,animated,motion,budget)
+    else if (entry.texture) {
+      node.replaceChildren()
+      delete entry.texture
+      delete entry.triangles
+      delete entry.imageData
+      delete entry.image
+    }
+    if (animated && warped && !texture) animateMesh(node, board, clip, layer, motion, budget)
     if (layer.gradient) {
       if (!entry.gradient) {
         entry.gradient = element('linearGradient', { id: state.prefix + state.next++, gradientUnits: 'userSpaceOnUse' })
@@ -183,22 +328,51 @@ function draw(svg, board, clip, frame, standalone, animated) {
     }
     if (!standalone) {
       set(node, 'data-layer', layer.id)
-      set(node, 'pointer-events', layer.locked || layer.opacity <= 0 ? 'none' : 'visiblePainted')
+      set(node, 'pointer-events', layer.locked || rig?.locked.has(layer.id) || layer.opacity <= 0 ? 'none' : 'visiblePainted')
     }
-    const child = motion ? addMotion(node, layer, clip, motion, budget) : node
-    if (prior.nextSibling !== child) svg.insertBefore(child, prior.nextSibling)
-    prior = child
+    // Parent shapes paint before their children. Keep their local transforms
+    // on a shared container, including the animation wrappers used by SMIL.
+    let container = node
+    if (rig?.children.has(layer.id)) {
+      if (tag !== 'g' || texture) {
+        container = entry.wrapper ??= element('g')
+        if (!standalone) set(container,'data-boundary',layer.id)
+        node.removeAttribute('clip-path')
+        node.removeAttribute('filter')
+        node.style.removeProperty('mix-blend-mode')
+        set(container, 'transform', layerTransform(layer))
+        set(container, 'opacity', alpha(layer.opacity))
+        node.removeAttribute('transform')
+        node.removeAttribute('opacity')
+        if (container.firstChild !== node) container.prepend(node)
+        last.set(container,node)
+      }
+      containers.set(layer.id, container)
+    }
+    if (container === node && entry.wrapper) {
+      entry.wrapper.remove()
+      delete entry.wrapper
+    }
+    effects(container,layer,entry,state,motion)
+    const child = motion ? addMotion(node, geometry, clip, motion, budget, container) : container
+    const after = last.get(parent)
+    const before = after ? after.nextSibling : parent.firstChild
+    if (before !== child) parent.insertBefore(child,before)
+    last.set(parent,child)
   }
   for (const [id, entry] of entries) {
     if (visible.has(id)) continue
     entry.node.remove()
+    entry.filter?.remove()
+    entry.clip?.remove()
+    entry.wrapper?.remove()
     entry.gradient?.remove()
     entries.delete(id)
   }
 }
 
-export function render(svg, board, clip, frame) {
-  draw(svg, board, clip, frame, false, false)
+export function render(svg, board, clip, frame, showBones = true) {
+  draw(svg, board, clip, frame, false, false, showBones)
 }
 
 // Each property retains its own times and easing. Endpoints outside the keyed
@@ -292,8 +466,31 @@ function animatePoints(node, layer, clip, motion, budget) {
   animate(node, 'points', timing, (_, i) => points(layer, size(widths?.[i] ?? layer.width), size(heights?.[i] ?? layer.height)))
 }
 
-function addMotion(node, layer, clip, motion, budget) {
-  animate(node, 'opacity', motion.get('opacity'), alpha)
+function animateMesh(node, board, clip, layer, motion, budget) {
+  if (!meshMoves(layer,clip,motion)) return
+  const duration = clip.duration * (clip.loop === 'pingpong' ? 2 : 1)
+  if (duration > 4096 || (budget.poses -= duration * (board.layers.length + clip.tracks.length)) < 0 ||
+      (budget.samples -= duration + 1) < 0) {
+    throw Error('Shorten the mesh animation before exporting SVG.')
+  }
+  const paths = [], times = []
+  for (let i = 0; i <= duration; i++) {
+    const frame = i <= clip.duration ? i : duration - i
+    const rig = new Rig(sampleLayers(board.layers, clip, frame))
+    const path = meshPath(rig, rig.byId.get(layer.id), budget)
+    if (paths.at(-1) === path) continue
+    paths.push(path || 'M0 0')
+    times.push(i/duration)
+  }
+  if (paths.length < 2) return
+  const animation = element('animate', { attributeName:'d', calcMode:'discrete', dur:duration/clip.fps + 's',
+    values:paths.join(';'), keyTimes:times.join(';'), fill:'freeze' })
+  if (clip.loop !== 'once') set(animation, 'repeatCount', 'indefinite')
+  node.append(animation)
+}
+
+function addMotion(node, layer, clip, motion, budget, container) {
+  animate(container, 'opacity', motion.get('opacity'), alpha)
   animate(node, 'stroke-width', motion.get('strokeWidth'), size)
   if (layer.type === 'rect' || layer.type === 'image') {
     if (layer.type === 'rect') animate(node, 'rx', motion.get('radius'), size)
@@ -307,6 +504,7 @@ function addMotion(node, layer, clip, motion, budget) {
   } else if (layer.type === 'star' || layer.type === 'polygon') {
     animatePoints(node, layer, clip, motion, budget)
   }
+  node = container
   if (!transforms.some(([prop]) => motion.has(prop))) return node
   // SVG replaces a whole transform attribute when animating it. Give each
   // animated axis a separate group, in the same order as layerTransform.

@@ -193,7 +193,7 @@ test('reject malformed or unsupported documents before replacing an open project
     (_, b) => { b.width = 0 }, (_, b) => { b.height = limits.dimension + 1 },
     (_, b) => { b.machine.inputs.push({}) }, (_, b) => { b.clips.length = 0 },
     (_, b) => { b.layers.push(b.layers[0]) }, (_, b) => { b.layers = Array(limits.layers + 1).fill({}) },
-    (p, b, l) => { l.type = 'bone' }, (p, b, l) => { l.type = ['rect'] },
+    (p, b, l) => { l.type = 'unknown' }, (p, b, l) => { l.type = ['rect'] },
     (p, b, l) => { l.script = 'x = 10' }, (p, b, l) => { l.parentId = 'hidden' },
     (p, b, l) => { l.fill = 'url(data:)' }, (p, b, l) => { l.opacity = 1.1 },
     (p, b, l) => { l.hidden = 0 }, (p, b, l) => { l.text = 'bad\0text' },

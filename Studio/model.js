@@ -1,4 +1,5 @@
 import { validateMachine } from './machine.js'
+import { validateRig } from './rig.js'
 import { imageSource } from './images.js'
 // The editable format is Project v1 (Sources/Hive/Model.swift). Keep the Swift
 // property names and enum payloads so a saved document opens directly on Mac.
@@ -8,9 +9,9 @@ export const limits = Object.freeze({
   coordinate: 1_000_000_000, name: 256, text: 16384,
 })
 
-const kinds = { rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', star: 'Star', path: 'Path', text: 'Text', image: 'Image' }
+const kinds = { group:'Group', bone:'Bone', rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', star: 'Star', path: 'Path', text: 'Text', image: 'Image' }
 const properties = new Set(['x', 'y', 'width', 'height', 'rotation', 'scaleX', 'scaleY', 'opacity',
-  'strokeWidth', 'radius', 'skewX', 'pivotX', 'pivotY'])
+  'strokeWidth', 'radius', 'blur', 'skewX', 'pivotX', 'pivotY'])
 const defaults = {
   x: 0, y: 0, width: 100, height: 100, rotation: 0, scaleX: 1, scaleY: 1, opacity: 1,
   hidden: false, locked: false, fill: '#A78BFA', stroke: 'none', strokeWidth: 0, radius: 0,
@@ -18,8 +19,8 @@ const defaults = {
   sides: 5, innerRadius: 0.46, blur: 0, blend: 'Normal', skewX: 0, evenOdd: false,
   lineCap: 'round', lineJoin: 'round', clip: false, pivotX: 0, pivotY: 0,
 }
-const advanced = ['parentId', 'constraint', 'mesh', 'layout', 'layoutItem', 'script']
-const layerFields = ['id', 'name', 'type', 'gradient', 'imageData', ...Object.keys(defaults), ...advanced]
+const advanced = ['constraint', 'layout', 'layoutItem', 'script']
+const layerFields = ['parentId', 'mesh', 'id', 'name', 'type', 'gradient', 'imageData', ...Object.keys(defaults), ...advanced]
 
 export function id() {
   // randomUUID requires a secure context. Allow local HTTP development too.
@@ -288,8 +289,8 @@ function checkLayer(layer, ids) {
   else if (layer.imageData != null) throw Error('Unexpected image data on a vector layer.')
   checkId(layer.id, ids)
   if (typeof layer.type !== 'string' || !Object.hasOwn(kinds, layer.type) || advanced.some(key => layer[key] != null) ||
-      layer.clip !== false || layer.blend !== 'Normal' || layer.blur !== 0) {
-    throw Error('Open this project in Hive for Mac. Studio supports flat shapes, paths and text.')
+      typeof layer.clip !== 'boolean' || !['Normal','Multiply','Screen','Overlay','Add'].includes(layer.blend) || layer.blur < 0) {
+    throw Error('Open this project in Hive for Mac. This layer uses an unsupported feature.')
   }
   if (!validText(layer.name) || !validText(layer.text, limits.text) || !validText(layer.fontFamily) ||
       !validText(layer.d, 262144) || !color(layer.fill) || !color(layer.stroke) ||
@@ -365,6 +366,7 @@ function checkBoard(board, boardIds) {
   }
   const ids = new Set()
   for (const layer of board.layers) checkLayer(layer, ids)
+  validateRig(board.layers)
   const clipIds = new Set()
   for (const clip of board.clips) checkClip(clip, ids, clipIds)
   validateMachine(board.machine, clipIds, ids, {checkFields, checkId, validText, coordinate})

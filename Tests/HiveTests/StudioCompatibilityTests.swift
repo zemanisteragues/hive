@@ -10,6 +10,15 @@ struct StudioCompatibilityTests {
         return try Data(contentsOf: folder.appending(path: name))
     }
 
+    @Test(arguments: ["0.4.1", "0.5.0", "0.6.0", "0.7.0", "0.8.0"])
+    func previewDocumentsRoundTripThroughMac(version: String) throws {
+        let name = version == "0.6.0" ? "StudioMotion.hive" : "Studio/\(version).hive"
+        let document = try ProjectArchive.decode(fixture(name))
+        #expect(!document.boards.isEmpty)
+        #expect(try ProjectArchive.decode(ProjectArchive.encode(document)) == document)
+        #expect(try ProjectArchive.decode(JSONEncoder().encode(document)) == document)
+    }
+
     // Scripts/check-studio-compat.mjs authors the JSON via the shared Windows
     // and browser model. The .hivepack was written by ProjectArchive.encode.
     @Test func studioImageAndAnimationSurviveNativeArchive() throws {

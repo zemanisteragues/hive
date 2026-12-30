@@ -110,3 +110,16 @@ test('linked states require explicit disconnection and removing an edge cleans u
   removeState(m,wave)
   validateProject(project)
 })
+
+test('clicks reach parent listeners and boundary events only target the crossed layer', () => {
+  for (const kind of events) {
+    const {board,idle,wave,layer} = fixture(kind)
+    const child = createLayer('rect',{parentId:layer.id})
+    const grandchild = createLayer('ellipse',{parentId:child.id})
+    board.layers.push(grandchild,child)
+    const runner = player(board)
+    runner.event(kind,grandchild.id)
+    const boundary = kind === 'Pointer enter' || kind === 'Pointer leave'
+    assert.equal(runner.step(0).current,boundary ? idle : wave)
+  }
+})

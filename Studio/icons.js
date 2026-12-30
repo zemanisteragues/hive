@@ -14,6 +14,8 @@ const paths = {
   image: 'M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   landscape: 'M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   settings: 'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2M14 4v4M9 10v4M16 16v4',
+  group: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  bone: 'M6 20l-2-2 2-5L19 5 11 18zM17 5a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
   board: 'M7 3v18M17 3v18M3 7h18M3 17h18', layers: 'm12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5',
   duplicate: 'M4 15V4h11M9 9h11v11H9Z', trash: 'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
   eye: 'M2 12q10-14 20 0Q12 26 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',

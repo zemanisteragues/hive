@@ -3,7 +3,7 @@ import { editMotion } from './motion-editor.js'
 import { easePoints } from './model.js'
 
 const presets = { linear:'Linear', ease:'Ease', easeIn:'Ease in', easeOut:'Ease out', easeInOut:'Ease in-out', hold:'Hold' }
-const labels = { x:'Position X', y:'Position Y', width:'Width', height:'Height', rotation:'Rotation',
+const labels = { blur:'Glow blur', pivotX:'Pivot X', pivotY:'Pivot Y', skewX:'Skew X', x:'Position X', y:'Position Y', width:'Width', height:'Height', rotation:'Rotation',
   scaleX:'Scale X', scaleY:'Scale Y', radius:'Corner radius', opacity:'Opacity', strokeWidth:'Stroke width',
   fontSize:'Font size', sides:'Sides', innerRadius:'Inner radius' }
 const pairs = (a,b='') => `<div class="pair">${a}${b}</div>`
@@ -78,8 +78,11 @@ export function properties(root, state, edit, settings, keyPose, stop) {
     section('Transform', pairs(field('x','X'),field('y','Y')) + width +
       pairs(field('scaleX','X%'), field('scaleY','Y%')) + pairs(field('rotation','°'), extra) +
       (type === 'star' ? pairs(field('innerRadius','In%',0,100)) : '')) +
-    section('Appearance',fills + colorRow('Stroke','stroke') + '<hr>' +
+    (['group','bone'].includes(type) || layer.parentId != null ?
+      section('Origin', pairs(field('pivotX','X'),field('pivotY','Y')) + pairs(field('skewX','°'))) : '') +
+    section('Appearance',(type === 'group' ? '' : fills + colorRow('Stroke','stroke') + '<hr>') +
       pairs(field('opacity','α%',0,100),field('strokeWidth','S',0))) +
+    (type === 'group' || type === 'image' ? '' : section('Glow',pairs(field('blur','B',0,256)))) +
     `<div class="block"><div class="section-title"><h3>Animation</h3><span id="at-key"></span></div>
       <div class="ease-controls"><select aria-label="Easing from this keyframe" id="ease" ${locked}>
         ${Object.entries(presets).map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}

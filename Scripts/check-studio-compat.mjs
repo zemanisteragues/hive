@@ -94,3 +94,26 @@ test('a damaged timeline or truncated Mac archive cannot replace recovered Studi
   await assert.rejects(decodeProject(fixture('StudioMotion.hivepack').subarray(0,-1)))
   assert.deepEqual(parseProject(latest),session.project)
 })
+
+// These immutable projects were authored with the indicated Studio version.
+// An edit/save/undo round trip must preserve all original feature data.
+const versions = [
+  ['0.4.1','ellipse'],['0.5.0','star'],['0.6.0','image'],['0.7.0','rect'],['0.8.0','group'],
+]
+for (const [version,type] of versions) test('open, edit, save and undo Studio '+version, async () => {
+  const bytes = fixture(version === '0.6.0' ? 'StudioMotion.hive' : 'Studio/'+version+'.hive')
+  const original = await decodeProject(bytes)
+  const state = new Session(structuredClone(original))
+  assert.equal(state.board.layers[0].type,type)
+  const before = state.snapshot()
+  state.project.name += ' copy'
+  state.commit(before)
+  const decoded = parseProject(state.json)
+  assert.equal(decoded.name, original.name+' copy')
+  assert.deepEqual(decoded.boards,original.boards)
+  state.undo()
+  assert.deepEqual(state.project,original)
+  assert.equal(state.dirty,false)
+  state.undo(true)
+  assert.deepEqual(state.project,decoded)
+})

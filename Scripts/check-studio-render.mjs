@@ -12,7 +12,7 @@ assert.ok(driver, 'Use chrome, firefox or webkit for HIVE_BROWSER')
 let browser
 const modules = new Map()
 before(async () => {
-  for (const file of ['model.js', 'images.js', 'machine.js', 'render.js']) {
+  for (const file of ['model.js', 'images.js', 'machine.js', 'render.js', 'rig.js', 'warp.js']) {
     modules.set('/' + file, await readFile(new URL('../Studio/' + file, import.meta.url), 'utf8'))
   }
   browser = await driver.launch(engine === 'chrome' ? { channel: 'chrome' } : {})
@@ -277,4 +277,98 @@ test('sparse million-frame animation cannot allocate an unbounded polygon sequen
     return ''
   })
   assert.match(error, /sides or duration/)
+})
+
+test('nested transforms and bone-weighted mesh points reach PNG and animated SVG without visible bones', async t => {
+  const page = await fixture(t)
+  const result = await page.evaluate(async () => {
+    const { Rig, newMesh, bindBone, setWeight } = await import('./rig.js')
+    board.background = 'none'
+    const group = createLayer('group',{ x:25,y:10 })
+    const bone = createLayer('bone',{ x:20,y:0, width:50, fill:'#00FF00' })
+    const shape = createLayer('rect',{ width:40,height:40,x:25,y:40,parentId:group.id,fill:'#FF0000' })
+    board.layers.push(shape,group,bone)
+    shape.mesh = newMesh()
+    bindBone(new Rig(board.layers), shape, bone.id)
+    setWeight(shape.mesh, bone.id, 1, 1)
+    setKey(clip, bone.id, 'y', 0, 0, 'linear')
+    setKey(clip, bone.id, 'y', 30, -20, 'linear')
+    setKey(clip, group.id, 'x', 0, 25, 'linear')
+    setKey(clip, group.id, 'x', 30, 35, 'linear')
+    const before = await readPNG(0), after = await readPNG(30)
+    const svg = await openSVG()
+    const warped = svg.querySelector('path')
+    svg.setCurrentTime(1.025)
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const bounds = warped.getBBox(), matrix = warped.getCTM()
+    return {
+      before:before(50,18), after:after(50,18), bone:before(20,1),
+      paths:svg.querySelectorAll('path').length, globalY:bounds.y+matrix.f, x:matrix.e,
+      hasCurve:!!warped.querySelector('animate[attributeName=d]'),
+    }
+  })
+  assert.equal(result.before[3],0)
+  assert.deepEqual(result.after,[255,0,0,255])
+  assert.equal(result.bone[3],0)
+  assert.equal(result.paths,1)
+  assert.ok(result.hasCurve)
+  assert.ok(Math.abs(result.globalY-10)<1, JSON.stringify(result))
+  assert.ok(Math.abs(result.x-60)<1, JSON.stringify(result))
+})
+
+test('an articulated image mesh deforms its pixels in SVG and PNG without duplicating embedded bytes', async t => {
+  const page = await fixture(t)
+  const value = await page.evaluate(async () => {
+    const { Rig, newMesh, bindBone, setWeight } = await import('./rig.js')
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 24
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#F00000'
+    ctx.fillRect(0,0,24,24)
+    const imageData = canvas.toDataURL().split(',')[1]
+    const image = createLayer('image',{ x:50,y:50,width:50,height:50,imageData,mesh:newMesh() })
+    const bone = createLayer('bone',{ x:0,y:0 })
+    board.background = 'none'
+    board.layers.push(image,bone)
+    bindBone(new Rig(board.layers),image,bone.id)
+    for (let i = 0; i < 9; i++) setWeight(image.mesh,bone.id,i,1)
+    setKey(clip,bone.id,'x',0,0,'linear')
+    setKey(clip,bone.id,'x',30,100,'linear')
+    const before = await readPNG(0)
+    const after = await readPNG(30)
+    const svg = await openSVG()
+    const group = svg.querySelector('use').parentElement
+    svg.setCurrentTime(0)
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const from = group.getCTM().e
+    svg.setCurrentTime(1.07)
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return { images:svg.querySelectorAll('image').length, from, to:group.getCTM().e,
+      first:before(34,38), second:after(134,38), empty:after(34,38) }
+  })
+  assert.equal(value.images,1)
+  assert.deepEqual(value.first,[240,0,0,255])
+  assert.deepEqual(value.second,[240,0,0,255])
+  assert.equal(value.empty[3],0)
+  assert.ok(Math.abs(value.to - value.from - 100) < 1, JSON.stringify(value))
+})
+
+test('native rectangular clip masks, animated glow and blend mode survive preview and export', async t => {
+  const page = await fixture(t)
+  const value = await page.evaluate(async () => {
+    const parent = createLayer('group',{ x:100,y:50,width:40,height:40,clip:true })
+    const art = createLayer('rect',{ width:100,height:100,parentId:parent.id,fill:'#FEAC22',blend:'Multiply',blur:8 })
+    board.background = 'none'
+    board.layers.push(parent,art)
+    setKey(clip,art.id,'blur',0,8,'linear')
+    setKey(clip,art.id,'blur',60,20,'linear')
+    const png = await readPNG(30)
+    const svg = await openSVG()
+    return { center:png(100,50),outside:png(130,50), blend:svg.querySelector('[filter]').style.mixBlendMode,
+      blur:svg.querySelector('feDropShadow animate')?.getAttribute('values') }
+  })
+  assert.deepEqual(value.center,[254,172,34,255])
+  assert.equal(value.outside[3],0)
+  assert.equal(value.blend,'multiply')
+  assert.equal(value.blur,'4;10')
 })

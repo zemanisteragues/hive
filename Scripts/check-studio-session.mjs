@@ -222,3 +222,100 @@ test('spring keys preserve all authored endpoints, later intervals and undo as o
   s.layer.locked = true
   assert.throws(() => applySpring(s, 3, 0.3))
 })
+
+test('hierarchy world matrices compose pivot, skew, rotation, reflection and child-first source order', async () => {
+  const { Rig, inverse, mapPoint } = await import('../Studio/rig.js')
+  const s = new Session(createProject())
+  s.add('rect', { x:10, y:5 })
+  const child = s.layer
+  s.add('group')
+  Object.assign(child,{x:10,y:5})
+  Object.assign(s.layer, { x:20, y:30, rotation:90, pivotX:2, pivotY:1, scaleX:2, scaleY:-0.5, skewX:45 })
+  s.board.layers.reverse()
+  const rig = new Rig(s.board.layers)
+  assert.deepEqual(rig.ordered.map(l => l.type), ['group','rect'])
+  const world = rig.world(child.id)
+  const [x,y] = mapPoint(world,[0,0])
+  assert.ok(Math.abs(x-24) < 1e-9 && Math.abs(y-45) < 1e-9)
+  const original = mapPoint(inverse(world), mapPoint(world, [21,-7]))
+  assert.ok(Math.abs(original[0]-21) < 1e-9 && Math.abs(original[1]+7) < 1e-9)
+  assert.deepEqual(parseProject(JSON.stringify(s.project)), s.project)
+  s.layer.parentId = child.id
+  assert.throws(() => validateProject(s.project), /Circular/)
+  s.layer.parentId = 'missing'
+  assert.throws(() => validateProject(s.project), /parent/)
+})
+
+test('group duplication remaps children, clips and skeleton references without changing the original', async () => {
+  const { Rig, newMesh, bindBone, setWeight } = await import('../Studio/rig.js')
+  const s = new Session(createProject())
+  s.add('rect')
+  const art = s.layer
+  s.add('group')
+  const group = s.layer
+  s.add('bone')
+  const bone = s.layer
+  bone.parentId = group.id
+  art.mesh = newMesh()
+  bindBone(new Rig(s.board.layers), art, bone.id)
+  setWeight(art.mesh, bone.id, 0, 0.8)
+  s.frame = 10
+  s.adjust('rotation', 45)
+  s.manage('clip','duplicate','Back')
+  s.selected = group.id
+  const before = structuredClone(s.project)
+  s.commit(s.snapshot())
+  edit(s, () => s.arrange('duplicate'))
+  const children = s.board.layers.filter(l => l.parentId === s.selected)
+  const duplicate = children.find(l => l.type === 'bone')
+  const copy = children.find(l => l.type === 'rect')
+  assert.notEqual(duplicate.id,bone.id)
+  assert.equal(copy.mesh.bindings[0].bone,duplicate.id)
+  assert.equal(art.mesh.bindings[0].bone,bone.id)
+  assert.ok(s.board.clips.every(c => c.tracks.some(t => t.layerId === duplicate.id)))
+  edit(s, () => s.arrange('remove'))
+  assert.deepEqual(s.project,before)
+  edit(s, () => s.manage('board','duplicate','A second board'))
+  assert.deepEqual(parseProject(s.json),s.project)
+  const clonedBone = s.board.layers.find(l => l.type === 'bone')
+  s.selected = clonedBone.id
+  assert.throws(() => s.arrange('remove'), /Unbind/)
+  assert.notEqual(clonedBone.id,bone.id)
+})
+
+test('mesh solver blends independent bone transforms and rejects unbound or invalid data', async () => {
+  const { Rig, newMesh, bindBone, setWeight, vertices } = await import('../Studio/rig.js')
+  const { warpPoint, meshPath } = await import('../Studio/warp.js')
+  const s = new Session(createProject())
+  s.add('rect', { x:100, y:200, width:100, height:100 })
+  const art = s.layer
+  art.radius = 0
+  art.mesh = newMesh(2,2)
+  s.add('bone')
+  const a = s.layer
+  s.add('bone')
+  const b = s.layer
+  const rest = new Rig(s.board.layers)
+  bindBone(rest, art, a.id)
+  bindBone(rest, art, b.id)
+  setWeight(art.mesh,a.id,1,0.8)
+  setWeight(art.mesh,b.id,1,0.5)
+  assert.deepEqual(art.mesh.bindings.map(b => b.weights[1]), [0.5,0.5])
+  a.x += 20
+  b.y -= 40
+  const rig = new Rig(s.board.layers)
+  const points = vertices(rig, art).map(v => v.point)
+  assert.deepEqual(points[1],[10,-70])
+  assert.deepEqual(warpPoint(art.mesh,points,0.5,0),[-20,-60])
+  assert.match(meshPath(rig,art), /L10 -70/)
+  assert.deepEqual(parseProject(JSON.stringify(s.project)),s.project)
+  for (const bad of [
+    m => { m.rows = 9 }, m => { m.offsets.pop() }, m => { m.bindings[0].bone = 'absent' },
+    m => { m.bindings[0].weights[1] = 1 }, m => { m.bindings[0].weights.pop() },
+    m => { m.bindings[0].layerToBone = [0,0,0,0,0,0] }, m => { m.bindings.push(m.bindings[0]) },
+  ]) {
+    const p = structuredClone(s.project)
+    bad(p.boards[0].layers[0].mesh)
+    assert.throws(() => validateProject(p))
+  }
+})

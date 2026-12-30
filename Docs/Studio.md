@@ -50,6 +50,10 @@ A spring needs up to 1,200 frames per interval. If the interval exceeds that len
 
 Choose **Hive → Import image or SVG** or drop a PNG, JPEG, WebP or static SVG on the canvas. Studio converts the image to a single embedded PNG layer. Adjust its dimensions or set position keys like any other layer. This preserves a raster copy in the project. Keep your original artwork. SVG scripts and animated SVG input are unsupported. Each source must be at most 4096 × 4096 and 8 MiB. A PNG copy can exceed the 8 MiB project limit even if the source is small. Reduce the image dimensions in that case.
 
+## Groups, bones and effects
+
+[Group artwork, bind a mesh and add a mask](StudioRigs.md). Start with a rectangle, select **Deformation** in Properties and enable a mesh. Bind a bone and set a point’s weight before keyframing the bone. The guide covers mesh limits and animated SVG export costs.
+
 ## Interactions and video
 
 [Connect timelines with trigger and pointer events](StudioInteractions.md) and preview transitions directly in **Hive → Interactions**. [Export a movie with a local soundtrack](StudioMedia.md) or render a silent GIF. These exports contain the selected timeline. Keep the project to edit or preview its interactions.
@@ -69,12 +73,12 @@ Studio reads and writes Hive version 1 JSON. It also opens compatible `.hivepack
 | Supported in this preview | Limits |
 | --- | --- |
 | Up to 64 artboards and 128 timelines per artboard | Up to 4,096 pixels per dimension, 1–240 fps, up to 1,000,000 frames |
-| Vector layers, PNG images and text | Up to 500 layers per artboard and 20,000 keys per timeline. Text metrics depend on installed fonts. |
+| Vector layers, groups, bones, PNG images and text | Up to 500 layers per artboard and 20,000 keys per timeline. Text metrics depend on installed fonts. |
 | Editable project data | Up to 8 MiB uncompressed. Browser draft storage may fill earlier. |
 | Motion | Linear, hold, ease, ease-in, ease-out and ease-in-out. Custom cubic curves and springs baked to keyframes are supported. |
 | Output | Animated SVG, a PNG still, GIF or video on supported devices. Test animated SVG in a browser. Some image viewers only display the first pose. |
 
-Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for groups, advanced state machines, scripts, rigs, deformation and advanced effects. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
+Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for advanced state machines, scripts, constraints and unsupported mesh types. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
 
 ## Development and verification
 
@@ -85,10 +89,10 @@ The [editor source](../Studio/) contains the shared project model, session histo
 ```sh
 npm ci --prefix Examples/Piplo
 node Examples/Piplo/node_modules/playwright-core/cli.js install firefox webkit
-node --test Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs
-node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
-HIVE_BROWSER=firefox node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
-HIVE_BROWSER=webkit node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
+node --test Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs Scripts/check-studio-machine.mjs Scripts/check-studio-compat.mjs
+node --test Scripts/check-studio-render.mjs Scripts/check-studio-media.mjs Scripts/check-studio.mjs
+HIVE_BROWSER=firefox node --test Scripts/check-studio-render.mjs Scripts/check-studio-media.mjs Scripts/check-studio.mjs
+HIVE_BROWSER=webkit node --test Scripts/check-studio-render.mjs Scripts/check-studio-media.mjs Scripts/check-studio.mjs
 node Scripts/build-site.mjs
 node Scripts/build-site.mjs --check
 python3 Windows/package.py --verify web/downloads/Hive-Windows-x64-preview.zip
