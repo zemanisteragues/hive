@@ -12,6 +12,9 @@
 | What does a field mean? | [Data dictionary](DataDictionary.md) lists stored and derived fields, identifiers, defaults, units, validation limits and archive framing. |
 | How do I verify 120 Hz playback? | [Refresh rates](RefreshRates.md) describes scheduling, measured browser results, simulation and device checks. |
 | How do I run the regression suite? | [Testing](Testing.md) describes deterministic cases, reference images, compatibility files, end-to-end flows and performance thresholds. |
+| Can I edit and preview with the keyboard? | [Mac accessibility](Accessibility.md) lists shortcuts, native actions and manual VoiceOver checks. |
+| How do I verify installation and timing? | [Device tests](DeviceTesting.md) cover relocation, display timing and the simulator. |
+| Can a project survive an interrupted write? | [Storage tests](RecoveryTesting.md) cover crashes, shutdown, failed writes and a mounted review folder. |
 | How do I build, test, upgrade or recover? | [Operations](Operations.md) covers setup, example regeneration, storage, recovery and release checks. |
 
 The [offline handbook](Handbook.html) collects those six chapters with searchable text and zoomable diagrams. Open it in a browser from the checkout. The Markdown sources also render in a Mermaid-enabled reader.

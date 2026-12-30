@@ -59,20 +59,38 @@ echo "Pip passed on iOS. Hello → Listen → Hop → Listen → Hello. Rendered
 echo "Screenshot saved to $output"
 
 if [[ "${HIVE_IOS_DISPLAY:-0}" == 1 ]]; then
-    xcrun simctl launch --terminate-running-process "$device" "$bundle" --measure-display
-    report="$container/Documents/display.txt"
-    for ((attempt=0; attempt<160; attempt++)); do
-        if [[ -s "$report" ]]; then break; fi
-        sleep 0.25
-    done
-    if [[ ! -s "$report" ]]; then
-        echo "Timed out measuring the iOS simulator display clock." >&2
-        exit 1
+    runs=${HIVE_IOS_DISPLAY_RUNS:-1}
+    warmup=${HIVE_IOS_WARMUP_SECONDS:-0}
+    if [[ ! "$runs" =~ ^[1-9][0-9]*$ || ! "$warmup" =~ ^[0-9]+$ ]]; then
+        echo "Specify positive integer runs and nonnegative integer warm-up seconds." >&2
+        exit 2
     fi
-    result=$(cat "$report")
-    echo "Simulated iOS display performance. $result"
-    [[ "$result" == "PASS "* ]] || exit 1
-    printf '%s\n' "${result#PASS }" > "${output%.png}-display.json"
+    # Leave the live player running while first-boot work settles.
+    sleep "$warmup"
+    status=0
+    for ((trial=1; trial<=runs; trial++)); do
+        xcrun simctl launch --terminate-running-process "$device" "$bundle" --measure-display
+        report="$container/Documents/display.txt"
+        for ((attempt=0; attempt<160; attempt++)); do
+            if [[ -s "$report" ]]; then break; fi
+            sleep 0.25
+        done
+        if [[ ! -s "$report" ]]; then
+            echo "Timed out measuring the iOS simulator display clock." >&2
+            exit 1
+        fi
+        # Move each atomic report before relaunch to avoid reading a stale pass.
+        mv "$report" "$work/display-$trial.txt"
+        result=$(cat "$work/display-$trial.txt")
+        echo "Simulated iOS display performance ($trial/$runs). $result"
+        suffix=""
+        if [[ "$runs" -gt 1 ]]; then suffix="-$trial"; fi
+        if [[ "${result#* }" == "["* ]]; then
+            printf '%s\n' "${result#* }" > "${output%.png}-display$suffix.json"
+        fi
+        [[ "$result" == "PASS "* ]] || status=1
+    done
+    [[ $status == 0 ]] || exit 1
 fi
 
 if [[ "${HIVE_IOS_DASH:-0}" == 1 ]]; then

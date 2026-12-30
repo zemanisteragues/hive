@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 HIVE_UI=1 Scripts/check.sh
 Scripts/check-storage.sh
+Scripts/check-project-rollback.sh
 if ! swift test -c release -Xswiftc -warnings-as-errors --attachments-path .build/results/attachments \
     --xunit-output .build/results/release.xml >.build/results/release.log 2>&1; then
     grep -E 'error:|recorded an issue|failed after' .build/results/release.log | head -100 >&2 || true

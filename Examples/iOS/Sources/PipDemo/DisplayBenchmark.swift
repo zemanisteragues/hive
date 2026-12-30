@@ -2,11 +2,20 @@ import Hive
 import QuartzCore
 import SwiftUI
 
-/// Use the physical display clock with a fixed-size, offscreen HiveView. A
+/// Use the system display clock with a fixed-size, offscreen HiveView. A
 /// callback is counted only after a complete frame has been rendered. This
 /// does not measure screen presentation or require screen capture permissions.
 @MainActor
 final class DisplayBenchmark: NSObject {
+    struct FrameTiming: Codable {
+        let index: Int
+        let completionGapMs: Double
+        let callbackGapMs: Double
+        let targetGapMs: Double
+        let beforeRenderMs: Double
+        let renderMs: Double
+    }
+
     struct Report: Codable {
         let scene: String
         let width: Int
@@ -17,7 +26,7 @@ final class DisplayBenchmark: NSObject {
         let fps: Double
         let p95FrameIntervalMs: Double
         let p95RenderMs: Double
-        let worstFrameIntervalMs: Double
+        let slowestFrame: FrameTiming
         let passed: Bool
     }
 
@@ -35,6 +44,8 @@ final class DisplayBenchmark: NSObject {
     private var warmupStart: Double?
     private var started: Double?
     private var previousTime = 0.0
+    private var previousCallback = 0.0
+    private var slowestFrame: FrameTiming?
     private var intervals: [Double] = []
     private var durations: [Double] = []
     private var firstPixels: CFData?
@@ -90,20 +101,31 @@ final class DisplayBenchmark: NSObject {
         let finished = CACurrentMediaTime()
         guard let warmupStart else { self.warmupStart = now; return }
         guard now - warmupStart >= 1 else { return }
-        defer { previousTime = finished }
+        defer {
+            previousCallback = now
+            previousTime = finished
+        }
         guard let started else {
             self.started = finished
             firstPixels = frame.dataProvider?.data
             return
         }
-        durations.append((finished - now) * 1000)
-        intervals.append((finished - previousTime) * 1000)
+        let timing = FrameTiming(
+            index: intervals.count + 1, completionGapMs: (finished - previousTime) * 1000,
+            callbackGapMs: (now - previousCallback) * 1000, targetGapMs: elapsed * 1000,
+            beforeRenderMs: (now - previousTime) * 1000, renderMs: (finished - now) * 1000)
+        durations.append(timing.renderMs)
+        intervals.append(timing.completionGapMs)
+        if timing.completionGapMs > (slowestFrame?.completionGapMs ?? -1) { slowestFrame = timing }
         if !changed, let firstPixels, let pixels = frame.dataProvider?.data {
             changed = !CFEqual(firstPixels, pixels)
         }
         let seconds = finished - started
         guard seconds >= 5 else { return }
-        guard changed else { result = .failure(Failure("All rendered frames were identical.")); return }
+        guard changed, let slowestFrame else {
+            result = .failure(Failure("All rendered frames were identical."))
+            return
+        }
         let index = Int(ceil(0.95 * Double(intervals.count))) - 1
         let fps = Double(intervals.count) / seconds
         let p95 = intervals.sorted()[index]
@@ -111,6 +133,7 @@ final class DisplayBenchmark: NSObject {
             Report(
                 scene: scene, width: width, height: height, maxDisplayHz: capacity, frames: intervals.count,
                 elapsedSeconds: seconds, fps: fps, p95FrameIntervalMs: p95, p95RenderMs: durations.sorted()[index],
-                worstFrameIntervalMs: intervals.max() ?? 0, passed: fps >= 30 && p95 < 40))
+                slowestFrame: slowestFrame,
+                passed: fps >= 30 && p95 < 40 && slowestFrame.completionGapMs <= 250))
     }
 }

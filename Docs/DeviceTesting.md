@@ -25,7 +25,7 @@ Run the optimized [benchmark](../Scripts/check-display.sh) on an awake Mac with 
 Scripts/check-display.sh
 ```
 
-The [shared probe](../Examples/iOS/Sources/PipDemo/DisplayBenchmark.swift) uses the system display link, advances a HivePlayer using the target timestamps and renders a full HiveView to an offscreen image. It checks that rendered pixels change. After a one-second warm-up, each scene is measured for at least five seconds. The local thresholds require at least 30 completed frames per second and a 95th-percentile interval below 40 ms. This leaves scheduling headroom alongside the [heavy-render test](Testing.md). The JSON report at `.build/device-test/display.json` includes the screen's maximum cadence, completed frames, elapsed time, 95th-percentile render time and frame interval, and the longest gap.
+The [shared probe](../Examples/iOS/Sources/PipDemo/DisplayBenchmark.swift) uses the system display link, advances a HivePlayer using the target timestamps and renders a full HiveView to an offscreen image. It checks that rendered pixels change. After a one-second warm-up, each scene is measured for at least five seconds. The local thresholds require at least 30 completed frames per second, a 95th-percentile interval below 40 ms and no individual frame gap over 250 ms. The last limit matches the suspension threshold in the [playback clock](../Sources/Hive/DisplayClock.swift). The independent [heavy-render test](Testing.md) measures unpaced throughput and memory growth. The JSON report at `.build/device-test/display.json` includes the screen's maximum cadence, completed frames, elapsed time, 95th-percentile render time and frame interval, and details for the longest completion gap. In `slowestFrame`, `beforeRenderMs` measures the time from the previous render completing to this callback starting. Adding `renderMs` yields `completionGapMs`. Compare that with the time between callback starts (`callbackGapMs`) and the spacing of OS target timestamps (`targetGapMs`). A long wait followed by a short render calls for investigating scheduling and main-thread work outside the draw. A long render calls for profiling the render itself.
 
 ### Mac reference run
 
@@ -45,3 +45,24 @@ HIVE_IOS_DISPLAY=1 Scripts/smoke-ios.sh
 ```
 
 This opt-in run builds PipDemo in release mode, creates a fresh simulator, installs the demo, runs the [Pip interaction test](iOS.md#reproduce-the-simulator-check) and launches the app with `--measure-display`. It saves `.build/snapshots/Pip-iOS-display.json` and removes only its temporary simulator. Add `HIVE_IOS_DASH=1` to exercise the offline game afterward. Simulated playback tests code paths using host resources. It cannot establish physical iPhone performance or touch behavior.
+
+To let first-boot tasks settle and repeat on the same simulator, use the following command.
+
+```sh
+HIVE_IOS_DISPLAY=1 HIVE_IOS_DISPLAY_RUNS=3 HIVE_IOS_WARMUP_SECONDS=30 Scripts/smoke-ios.sh
+```
+
+The script leaves Pip playing for the specified number of seconds, then launches a fresh benchmark process for each trial. It saves each trial as a numbered JSON file, completes the requested measurements even when one misses the gate, and reports failure if any trial missed a threshold.
+
+### Fresh simulator reference runs
+
+Two fresh iPhone 15 simulators on iOS 26.3.1 completed the interaction check on 30 December 2026. These measurements used the same render sizes and thresholds as the Mac run.
+
+| Run | Scene | Frames/s | p95 render | p95 completion gap | Longest gap | Current gate |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| First | Pip | 60.00 | 0.90 ms | 17.56 ms | 21.66 ms | Pass |
+| First | Chase | 47.23 | 17.76 ms | 55.10 ms | 190.00 ms | Fail |
+| Repeat | Pip | 47.80 | 0.92 ms | 17.59 ms | 1,033.49 ms | Fail |
+| Repeat | Chase | 59.05 | 2.25 ms | 18.85 ms | 77.11 ms | Pass |
+
+**Simulator timing remains variable.** Other tests overlapped the first run. Both runs began shortly after a simulator boot. The repeat met the original rate and p95 gate, but a one-second interval in Pip escaped those aggregate checks. The new single-gap check catches it. The table applies the new threshold to both recorded runs. The measurements do not identify whether the guest, host or app caused the delay. No physical iPhone was tested.
