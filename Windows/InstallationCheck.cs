@@ -86,7 +86,11 @@ internal sealed class InstallationCheck
         else await core.ExecuteScriptAsync("document.getElementById('" + extension + "').click()");
         var saved = Saved.Task;
         if (await Task.WhenAny(saved, Task.Delay(20000)) != saved)
-            throw new TimeoutException("No Windows " + extension + " export completed.");
+        {
+            var status = await core.ExecuteScriptAsync(
+                "['message','media-status'].map(id => document.getElementById(id).textContent)");
+            throw new TimeoutException("No Windows " + extension + " export completed. " + status);
+        }
         string path = await saved;
         if (path != Path.Combine(Folder, "Saved." + extension)) throw new IOException("Unexpected export path.");
         using var stream = File.OpenRead(path);

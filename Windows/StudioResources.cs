@@ -30,7 +30,17 @@ internal static class StudioResources
         core.NavigationStarting += (_, e) => e.Cancel = e.Uri != Home;
         core.FrameNavigationStarting += (_, e) => e.Cancel = true;
         core.NewWindowRequested += (_, e) => e.Handled = true;
-        core.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+        core.PermissionRequested += (_, e) =>
+        {
+            // Successive exports (and renders which outlast a user gesture)
+            // still go through EditorWindow's source, format and picker checks.
+            // Permit only the embedded editor to request another download.
+            e.SavesInProfile = false;
+            bool exports = e.PermissionKind == CoreWebView2PermissionKind.MultipleAutomaticDownloads &&
+                core.Source == Home && Uri.TryCreate(e.Uri, UriKind.Absolute, out var requester) &&
+                requester.AbsoluteUri == Home;
+            e.State = exports ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny;
+        };
         core.AddWebResourceRequestedFilter("*", CoreWebView2WebResourceContext.All,
             CoreWebView2WebResourceRequestSourceKinds.All);
         core.WebResourceRequested += (_, e) => Resolve(core.Environment, e);
