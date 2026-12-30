@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -15,7 +15,9 @@ internal sealed class EditorWindow : Form
     private readonly WebView2 view;
     private readonly InstallationCheck check;
     private readonly string profile;
-    private readonly HashSet<CoreWebView2DownloadOperation> pendingSaves = new();
+    private int pendingSaves;
+    private string activeProjectSave;
+    private ProjectFile currentProject;
     private bool closing;
     private bool checkingClose;
 
@@ -115,56 +117,150 @@ internal sealed class EditorWindow : Form
         var download = e.DownloadOperation;
         e.Handled = true;
         var deferral = e.GetDeferral();
-        bool isProject = false;
+        pendingSaves++;
+        bool started = false, success = false;
+        string token = null, staged = null;
         try
         {
             // Leave WebView2's event callback before starting a modal Windows dialog.
             await Task.Yield();
+            if (IsDisposed || closing) return;
             var file = Path.GetFileName(e.ResultFilePath);
             var extension = Path.GetExtension(file).ToLowerInvariant();
-            isProject = extension == ".hive";
-            if (IsDisposed)
-            {
-                e.Cancel = true;
-                return;
-            }
             if (!download.Uri.StartsWith("blob:" + StudioResources.Home, StringComparison.Ordinal) ||
                 extension is not (".hive" or ".svg" or ".png" or ".webm"))
                 throw new InvalidDataException("Unrecognized export type or source.");
 
-            string destination = check == null
-                ? PickDestination(file, extension)
-                : Path.Combine(check.Folder, "Saved" + extension);
+            ProjectFile project = null;
+            string destination;
+            if (extension == ".hive")
+            {
+                var name = Path.GetFileNameWithoutExtension(file);
+                const string prefix = "hive-save-";
+                if (!name.StartsWith(prefix, StringComparison.Ordinal) || !IsIdentifier(name.Substring(prefix.Length)))
+                    throw new InvalidDataException("Unrecognized project save request.");
+                token = name.Substring(prefix.Length);
+                if (activeProjectSave != null)
+                    throw new IOException("Wait for the previous project save to finish.");
+                activeProjectSave = token;
+                project = await GetProjectFile(token);
+                destination = project?.Destination;
+            }
+            else destination = ChooseDestination(file, extension);
+
             if (destination == null)
             {
-                e.Cancel = true;
                 Text = AppName + " — Save cancelled";
                 return;
             }
-            e.ResultFilePath = destination;
+
+            // The download must never write directly into an existing project.
+            staged = project?.StagingPath();
+            e.ResultFilePath = staged ?? destination;
             Text = AppName + " — Saving…";
-            pendingSaves.Add(download);
-            download.StateChanged += Finished;
+            started = true;
+            deferral.Complete();
+            await WaitForDownload(download);
+            if (project != null)
+            {
+                if (!String.Equals(download.ResultFilePath, staged, StringComparison.OrdinalIgnoreCase))
+                    throw new IOException("Unexpected project download path.");
+                // A stalled picker or download can outlive the editor's retry timer.
+                if (await view.CoreWebView2.ExecuteScriptAsync("document.body.dataset.saveToken") != "\"" + token + "\"")
+                    throw new IOException("The save expired. Save the project again.");
+                long size = download.BytesReceived;
+                currentProject = await Task.Run(() => project.Commit(staged, size));
+                staged = null;
+            }
+            success = true;
+            Text = $"{AppName} — Saved {Path.GetFileName(destination)}";
+            check?.Saved.TrySetResult(destination);
         }
         catch (Exception ex)
         {
-            e.Cancel = true;
             ReportSaveError(ex.Message);
         }
         finally
         {
-            if (e.Cancel && isProject) NotifyUnsaved();
-            deferral.Complete();
-            // Small Blob downloads can finish while the Save As dialog is open.
-            if (pendingSaves.Contains(download)) Finished(download, EventArgs.Empty);
+            try
+            {
+                if (!started)
+                {
+                    e.Cancel = true;
+                    deferral.Complete();
+                }
+                if (staged != null) await Task.Run(() => ProjectFile.RemoveStage(staged));
+                if (token != null) await NotifySaveResult(token, success);
+            }
+            catch (Exception ex)
+            {
+                ReportSaveError("Unable to confirm the save. " + ex.Message);
+            }
+            finally
+            {
+                if (activeProjectSave == token) activeProjectSave = null;
+                pendingSaves--;
+            }
         }
     }
 
-    private void NotifyUnsaved()
+    private static async Task WaitForDownload(CoreWebView2DownloadOperation download)
+    {
+        var end = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        void StateChanged(object sender, object args)
+        {
+            if (download.State != CoreWebView2DownloadState.InProgress) end.TrySetResult(true);
+        }
+        download.StateChanged += StateChanged;
+        try
+        {
+            // A small Blob can finish before the handler was attached.
+            StateChanged(download, EventArgs.Empty);
+            await end.Task;
+            if (download.State != CoreWebView2DownloadState.Completed)
+                throw new IOException(download.InterruptReason.ToString());
+        }
+        finally { download.StateChanged -= StateChanged; }
+    }
+
+    private static bool IsIdentifier(string value) =>
+        Guid.TryParseExact(value, "N", out var guid) && guid.ToString("N") == value;
+
+    private async Task<ProjectFile> GetProjectFile(string token)
+    {
+        var core = view.CoreWebView2;
+        if (core.Source != StudioResources.Home) throw new IOException("The editor has closed.");
+        // Read only the live request. The page cannot specify a filesystem path.
+        var json = await core.ExecuteScriptAsync(
+            "((d) => [d.saveToken,d.documentId,d.saveName,d.saveAs])(document.body.dataset)");
+        var fields = new JavaScriptSerializer().Deserialize<string[]>(json);
+        if (fields?.Length != 4 || fields[0] != token || !IsIdentifier(fields[1]) ||
+            fields[3] is not ("true" or "false"))
+            throw new InvalidDataException("The requested save is no longer current.");
+        var document = fields[1];
+        if (fields[3] == "false" && currentProject?.DocumentId == document) return currentProject;
+
+        var suggested = fields[2];
+        if (String.IsNullOrWhiteSpace(suggested) || suggested.Length > 200 ||
+            suggested.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            !suggested.EndsWith(".hive", StringComparison.OrdinalIgnoreCase))
+            suggested = "Project.hive";
+        string path = ChooseDestination(suggested, ".hive");
+        return path == null ? null : await Task.Run(() => ProjectFile.Select(document, path));
+    }
+
+    private async Task NotifySaveResult(string token, bool success)
     {
         if (IsDisposed || view.CoreWebView2?.Source != StudioResources.Home) return;
-        _ = view.CoreWebView2.ExecuteScriptAsync("window.dispatchEvent(new Event('hive-save-cancelled'))");
+        // The only value interpolated from the renderer is constrained to 32 hex digits.
+        await view.CoreWebView2.ExecuteScriptAsync(
+            "window.dispatchEvent(new CustomEvent('hive-save-result',{detail:{token:'" +
+            token + "',ok:" + (success ? "true" : "false") + "}}))");
     }
+
+    private string ChooseDestination(string file, string extension) => check == null
+        ? PickDestination(file, extension)
+        : Path.Combine(check.Folder, "Saved" + extension);
 
     private string PickDestination(string file, string extension)
     {
@@ -188,24 +284,6 @@ internal sealed class EditorWindow : Form
         return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
     }
 
-    private void Finished(object sender, object args)
-    {
-        var download = (CoreWebView2DownloadOperation)sender;
-        if (download.State == CoreWebView2DownloadState.InProgress || !pendingSaves.Remove(download)) return;
-        download.StateChanged -= Finished;
-        if (download.State == CoreWebView2DownloadState.Completed)
-        {
-            Text = $"{AppName} — Saved {Path.GetFileName(download.ResultFilePath)}";
-            check?.Saved.TrySetResult(download.ResultFilePath);
-        }
-        else
-        {
-            if (String.Equals(Path.GetExtension(download.ResultFilePath), ".hive", StringComparison.OrdinalIgnoreCase))
-                NotifyUnsaved();
-            ReportSaveError(download.InterruptReason.ToString());
-        }
-    }
-
     private void ReportSaveError(string reason)
     {
         if (IsDisposed) return;
@@ -219,7 +297,7 @@ internal sealed class EditorWindow : Form
     {
         if (!closing && check == null && e.CloseReason == CloseReason.UserClosing)
         {
-            if (pendingSaves.Count > 0)
+            if (pendingSaves > 0)
             {
                 e.Cancel = true;
                 MessageBox.Show(this, "Wait for the save to finish before closing.", AppName);
@@ -239,7 +317,7 @@ internal sealed class EditorWindow : Form
         bool clean = false;
         try
         {
-            var read = view.CoreWebView2.ExecuteScriptAsync("document.body?.dataset.dirty === 'true'");
+            var read = view.CoreWebView2.ExecuteScriptAsync("document.body?.dataset.dirty !== 'false' || !!document.body.dataset.saveToken");
             clean = await Task.WhenAny(read, Task.Delay(3000)) == read && await read == "false";
         }
         catch (InvalidOperationException)
@@ -251,7 +329,7 @@ internal sealed class EditorWindow : Form
             // The renderer did not answer. Confirm with the user below.
         }
         checkingClose = false;
-        if (!IsDisposed && pendingSaves.Count == 0 && (clean || ConfirmDiscard())) FinishClose();
+        if (!IsDisposed && pendingSaves == 0 && (clean || ConfirmDiscard())) FinishClose();
     }
 
     private bool ConfirmDiscard() => MessageBox.Show(this,

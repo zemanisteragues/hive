@@ -36,6 +36,8 @@ internal sealed class InstallationCheck
         string path = await Saved.Task;
         if (path != Path.Combine(Folder, "Saved.hive"))
             throw new IOException("Unexpected project download path.");
+        await WaitFor(core, "document.body.dataset.dirty === 'false' && !document.body.dataset.saveToken",
+            "The editor did not acknowledge the saved revision.");
         var project = new JavaScriptSerializer().Deserialize<Project>(File.ReadAllText(path));
         if (project?.version != 1 || project.boards?.Length != 1 || project.boards[0].layers?.Length != initial + 1)
             throw new InvalidDataException("The exported project did not include the edit.");
@@ -44,7 +46,8 @@ internal sealed class InstallationCheck
         if (added.type != "rect" || !Array.Exists(board.clips[0].tracks, track =>
                 track.layerId == added.id && track.prop == "x" && track.keys?.Length > 0))
             throw new InvalidDataException("Missing rectangle or keyframe in the saved project.");
-        Console.WriteLine("PASS Hive Studio played, keyed a rectangle and saved the edited project.");
+        ProjectFileCheck.Run(Folder);
+        Console.WriteLine("PASS Hive Studio played, keyed a rectangle, confirmed the save and protected conflicting edits.");
     }
 
     private static async Task WaitFor(CoreWebView2 core, string expression, string message)

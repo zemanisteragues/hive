@@ -1,4 +1,4 @@
-Hive Studio | Windows x64 test preview
+Hive Studio 0.4.1 | Windows x64 test preview
 
 This preview is unsigned. Windows may warn you before launch. Download only from
 the Hive project, check its published SHA-256 digest and keep your system
@@ -12,7 +12,11 @@ https://developer.microsoft.com/microsoft-edge/webview2/
 
 Start with the example or use the File menu for a new project. Press Space to
 play or pause. Choose Save to write an editable .hive file to a folder you
-select. Export an animated SVG for a browser or a PNG for a still image.
+select. Ctrl+S updates the last destination for this project. Ctrl+Shift+S
+chooses a new file. The previous version is kept as a .hive.bak file.
+To recover it, copy it to a different filename ending in .hive and open it.
+Use Hive > Recover versions for recent local edits. Save As if another
+editor changed the project. Export an animated SVG or a PNG still image.
 
 The editor runs locally. The Windows app keeps its own browser profile under
 %LOCALAPPDATA%\Hive Studio\WebView2. Save your work before removing this folder
