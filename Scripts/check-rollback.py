@@ -31,8 +31,9 @@ def check(condition, message):
 
 def download(site):
     page = (site / "index.html").read_text()
-    links = set(re.findall(r'href="/?downloads/([\w.-]+\.zip)"', page))
-    check(len(links) == 1, "Missing or inconsistent download links")
+    # Only the Mac buttons opt into this rehearsal. Windows has a separate ZIP.
+    links = re.findall(r'data-zip href="/?downloads/([\w.-]+\.zip)"', page)
+    check(len(links) == 2 and links[0] == links[1], "Missing or inconsistent Mac download links")
     name = links.pop()
     check(f'downloads/{name}.sha256"' in page, "Checksum link does not match download")
     archive = site / "downloads" / name

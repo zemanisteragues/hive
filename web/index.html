@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hive — Interactive vector animation editor for Mac</title>
-    <meta name="description" content="Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web." />
+    <title>Hive — Vector animation editor for the web, Windows and Mac</title>
+    <meta name="description" content="Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac." />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#101014" />
     <link rel="canonical" href="https://hive.vimanyusharma.com/" />
@@ -12,16 +12,16 @@
     <meta property="og:url" content="https://hive.vimanyusharma.com/" />
     <meta property="og:site_name" content="Hive" />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:title" content="Hive — Interactive vector animation editor for Mac" />
-    <meta property="og:description" content="Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web." />
+    <meta property="og:title" content="Hive — Vector animation editor for the web, Windows and Mac" />
+    <meta property="og:description" content="Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac." />
     <meta property="og:image" content="https://hive.vimanyusharma.com/assets/Editor.png" />
     <meta property="og:image:alt" content="Orbit Buddy and its animation timeline in the Hive Mac editor" />
     <meta property="og:image:width" content="1410" />
     <meta property="og:image:height" content="910" />
     <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Hive — Interactive vector animation editor for Mac" />
-    <meta name="twitter:description" content="Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web." />
+    <meta name="twitter:title" content="Hive — Vector animation editor for the web, Windows and Mac" />
+    <meta name="twitter:description" content="Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac." />
     <meta name="twitter:image" content="https://hive.vimanyusharma.com/assets/Editor.png" />
     <meta name="twitter:image:alt" content="Orbit Buddy and its animation timeline in the Hive Mac editor" />
     <script type="application/ld+json">
@@ -39,23 +39,31 @@
           "@type": "WebPage",
           "@id": "https://hive.vimanyusharma.com/#webpage",
           "url": "https://hive.vimanyusharma.com/",
-          "name": "Hive — Interactive vector animation editor for Mac",
-          "description": "Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web.",
+          "name": "Hive — Vector animation editor for the web, Windows and Mac",
+          "description": "Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac.",
           "image": "https://hive.vimanyusharma.com/assets/Editor.png",
           "inLanguage": "en",
           "isPartOf": {
             "@id": "https://hive.vimanyusharma.com/#website"
           },
-          "mainEntity": {
-            "@id": "https://hive.vimanyusharma.com/#app"
-          }
+          "mainEntity": [
+            {
+              "@id": "https://hive.vimanyusharma.com/#app"
+            },
+            {
+              "@id": "https://hive.vimanyusharma.com/#studio"
+            },
+            {
+              "@id": "https://hive.vimanyusharma.com/#windows"
+            }
+          ]
         },
         {
           "@type": "SoftwareApplication",
           "@id": "https://hive.vimanyusharma.com/#app",
           "name": "Hive",
           "url": "https://hive.vimanyusharma.com/",
-          "description": "Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web.",
+          "description": "Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac.",
           "applicationCategory": "DesignApplication",
           "operatingSystem": "macOS 14 or later",
           "processorRequirements": "Apple silicon",
@@ -67,6 +75,37 @@
             "Keyframe animation",
             "Interactive state machines",
             "JavaScript export"
+          ]
+        },
+        {
+          "@type": "WebApplication",
+          "@id": "https://hive.vimanyusharma.com/#studio",
+          "name": "Hive Studio",
+          "url": "https://hive.vimanyusharma.com/studio",
+          "applicationCategory": "DesignApplication",
+          "browserRequirements": "Requires JavaScript",
+          "featureList": [
+            "Vector drawing",
+            "Keyframe animation",
+            "Animated SVG export",
+            "PNG export"
+          ]
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://hive.vimanyusharma.com/#windows",
+          "name": "Hive Studio for Windows",
+          "url": "https://hive.vimanyusharma.com/#windows",
+          "applicationCategory": "DesignApplication",
+          "operatingSystem": "Windows 11",
+          "processorRequirements": "x64",
+          "softwareRequirements": ".NET Framework 4.8+ and WebView2 Evergreen",
+          "downloadUrl": "https://hive.vimanyusharma.com/downloads/Hive-Windows-x64-preview.zip",
+          "featureList": [
+            "Vector drawing",
+            "Keyframe animation",
+            "Animated SVG export",
+            "PNG export"
           ]
         }
       ]
@@ -97,6 +136,10 @@
           <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
         </symbol>
         <symbol id="arrow" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7" /></symbol>
+        <symbol id="open-editor" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+        <symbol id="windows-logo" viewBox="0 0 24 24">
+          <path fill="currentColor" stroke="none" d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z" />
+        </symbol>
         <symbol id="apple" viewBox="0 0 24 24">
           <path
             fill="currentColor"
@@ -118,7 +161,7 @@
     <header class="frame">
       <a class="brand" href="#top"><img src="hive.svg" alt="" width="39" height="39" />Hive</a>
       <nav aria-label="Primary">
-        <a href="#examples">Examples</a><a href="#sizes">File sizes</a><a href="#editor">Editor</a>
+        <a href="#examples">Examples</a><a href="#sizes">File sizes</a><a href="/studio">Editor</a>
         <a href="/benchmarks">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a>
       </nav>
       <a class="nav-get" href="#download"
@@ -128,21 +171,25 @@
     <main id="main">
       <div class="hero frame">
         <div class="lead">
-          <p class="eyebrow"><i></i> Hive for Mac</p>
+          <p class="eyebrow"><i></i> Web · Windows · Mac</p>
           <h1>Animate<br /> <span>vector art.</span></h1>
           <p class="intro">
-            Draw paths and set keyframes in Hive’s native Mac editor. Make your animations respond to taps
-            and clicks on the web or in a SwiftUI app.
+            Draw a shape, set keyframes and export an animated SVG right in your browser.
+            Your projects stay on your device.
           </p>
           <div class="actions">
-            <a class="primary" data-zip href="/downloads/Hive-0.4.0-preview-macOS-arm64.zip" download
-              ><svg><use href="#apple" /></svg>Download for Mac</a
+            <a class="primary" href="/studio"
+              >Open editor <svg aria-hidden="true"><use href="#open-editor" /></svg></a
             >
             <a class="link" href="#examples"
               >Try examples <svg><use href="#arrow" /></svg
             ></a>
           </div>
-          <p class="meta">Apple silicon · macOS 14+ · <a href="#download">0.4.0 unnotarized preview</a></p>
+          <p class="meta">
+            <a href="#windows">Windows preview</a> ·
+            <a data-zip href="/downloads/Hive-0.4.0-preview-macOS-arm64.zip" download>Mac 0.4.0 ZIP</a>
+            <a href="#mac">(unnotarized)</a>
+          </p>
         </div>
         <div class="film" id="film" role="group" aria-label="Midnight Sprint animation player">
           <div class="titlebar">
@@ -192,8 +239,8 @@
             <h2>Six scenes to edit.</h2>
           </div>
           <p>
-            Open either file in Hive to explore every layer and keyframe. Start with Pip and
-            <a href="/docs/interactions">learn how to trigger a jump</a>.
+            Play these scenes here. Open either file in Hive for Mac to edit its interactive states.
+            Start with Pip and <a href="/docs/interactions">learn how to trigger a jump</a>.
           </p>
         </div>
         <noscript><p class="playback-note">Turn on JavaScript to play the scenes here, or download them to try in Hive.</p></noscript>
@@ -417,11 +464,11 @@
           </p>
         </details>
       </section>
-      <section id="editor" class="frame block">
+      <section id="editor" class="frame block" tabindex="-1" aria-labelledby="mac-editor-heading">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Inside Hive</p>
-            <h2>Direct every detail.</h2>
+            <p class="eyebrow">Inside Hive for Mac</p>
+            <h2 id="mac-editor-heading">Direct every detail.</h2>
           </div>
           <div hidden class="switch" role="group" aria-label="Editor view">
             <button data-shot="Editor" aria-pressed="true">Timeline</button
@@ -442,36 +489,45 @@
           Draw paths, group layers and set keyframes. Adjust timing and easing directly on the timeline.
         </p>
       </section>
-      <section class="frame block download" id="download">
-        <div>
-          <img src="hive.svg" width="62" height="62" alt="" />
-          <h2>Get Hive for Mac.</h2>
-          <p>Mac preview 0.4.0 · Apple silicon · macOS 14 or later</p>
-          <a class="primary" data-zip href="downloads/Hive-0.4.0-preview-macOS-arm64.zip" download
-            ><svg><use href="#apple" /></svg>Download Hive <span id="zipSize">3.26 MB</span></a
-          >
-        </div>
-        <div class="release">
-          <h3>Before you open Hive</h3>
+      <section class="frame block" id="download">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Desktop previews</p>
+            <h2>Take Hive offline.</h2>
+          </div>
           <p>
-            This build is for testing. It’s signed locally and hasn’t been notarized by Apple.
-            macOS may block it.
-            <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener"
-              >Read Apple’s guidance ↗</a
-            >
-          </p>
-          <p>
-            Unzip the download and move Hive to Applications. Try <strong>Help → Getting Started</strong>
-            or test with a copy of your project.
-          </p>
-          <a href="downloads/Hive-0.4.0-preview-macOS-arm64.zip.sha256" download
-            >Download SHA-256 checksum <svg><use href="#get" /></svg
-          ></a>
-          <p>
-            <strong>For developers</strong> · <a href="https://github.com/zemanisteragues/hive/releases/tag/v0.4.0">Hive 0.4.0 source and web release</a>
-            includes the new web player and a <a href="/benchmarks">live crowd demo</a>.
+            Prefer the browser? <a href="/studio">Open Hive Studio</a> to animate a single artboard,
+            save a <code>.hive</code> project and export SVG or PNG.
           </p>
         </div>
+        <div class="download">
+          <section class="release" id="windows">
+            <h3><svg aria-hidden="true"><use href="#windows-logo" /></svg>Hive Studio for Windows</h3>
+            <p>Windows 11 x64 · .NET Framework 4.8+ ·
+              <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a></p>
+            <p>Use the browser editor offline. Extract the entire ZIP, then open <code>HiveStudio.exe</code>.
+              This preview is unsigned. Windows may warn you or block it. Keep system protections enabled.</p>
+            <a class="primary" href="/downloads/Hive-Windows-x64-preview.zip" download
+              ><svg aria-hidden="true"><use href="#get" /></svg>Download for Windows</a>
+            <a href="/downloads/Hive-Windows-x64-preview.zip.sha256" download>Windows SHA-256 checksum</a>
+          </section>
+          <section class="release" id="mac">
+            <h3><svg aria-hidden="true"><use href="#apple" /></svg>Hive for Mac</h3>
+            <p>Mac preview 0.4.0 · Apple silicon · macOS 14 or later</p>
+            <p>Build interactive states and export video in the <a href="#editor">native Mac editor</a>.
+              Unzip and move Hive to Applications.
+              This test build is signed locally and hasn’t been notarized by Apple. macOS may block it.
+              <a href="https://support.apple.com/en-us/102445">Apple’s guidance ↗</a></p>
+            <a class="primary" data-zip href="downloads/Hive-0.4.0-preview-macOS-arm64.zip" download
+              ><svg aria-hidden="true"><use href="#get" /></svg>Download for Mac <span id="zipSize">3.26 MB</span></a>
+            <a href="downloads/Hive-0.4.0-preview-macOS-arm64.zip.sha256" download>Mac SHA-256 checksum</a>
+          </section>
+        </div>
+        <p class="footnote">
+          Test with a copy of your project. For state machines and multiple artboards, use Hive for Mac.
+          Explore the <a href="https://github.com/zemanisteragues/hive/releases/tag/v0.4.0">Hive 0.4.0 release</a>
+          and <a href="/benchmarks">browser benchmarks</a>.
+        </p>
       </section>
     </main>
     <footer class="frame">

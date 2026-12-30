@@ -274,7 +274,7 @@ h1 span {
 .meta {
   margin-top: 17px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
 }
 .meta a,
@@ -567,7 +567,7 @@ h3 {
   margin-left: 4px;
 }
 .file:hover,
-.release a:hover,
+.release a:not(.primary):hover,
 .footnote a:hover {
   color: var(--violet);
 }
@@ -716,24 +716,47 @@ details p {
 }
 .download {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 7%;
-  align-items: center;
-}
-.download img {
-  margin-bottom: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
 }
 .download p {
-  margin: 16px 0 24px;
   color: var(--text);
 }
 #zipSize {
   font: 500 13px var(--mono);
   padding-left: 12px;
   border-left: 1px solid #47335c55;
+  white-space: nowrap;
 }
 .release {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: clamp(24px, 3vw, 42px);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel);
   font-size: 15px;
+}
+.release h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.release h3 svg {
+  color: var(--violet);
+  flex: none;
+}
+.release h3 + p,
+.release > a:last-child {
+  font-size: 13px;
+}
+.release p:last-of-type {
+  margin-bottom: 10px;
+}
+.release .primary {
+  margin-top: auto;
 }
 footer {
   border-top: 1px solid var(--line);
@@ -852,10 +875,7 @@ footer .brand {
   }
   .download {
     grid-template-columns: 1fr;
-    gap: 38px;
-  }
-  .release {
-    max-width: 580px;
+    gap: 18px;
   }
   nav {
     gap: 20px;
@@ -909,7 +929,7 @@ footer .brand {
     gap: 7px;
   }
   .meta {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 14px;
   }
   .titlebar {
@@ -986,7 +1006,7 @@ footer .brand {
     font-size: 13px;
     margin-top: 25px;
   }
-  .download p {
+  .download p:last-of-type {
     font-size: 14px;
   }
   .editor-preview {
@@ -1051,5 +1071,20 @@ header nav [aria-current] {
   footer nav { gap: 14px; }
   footer > a:last-child {
     flex-basis: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .release {
+    padding: 18px;
+  }
+  .release h3 {
+    font-size: 19px;
+  }
+  .release .primary {
+    padding-inline: 11px;
+  }
+  #zipSize {
+    padding-left: 8px;
+    font-size: 11px;
   }
 }

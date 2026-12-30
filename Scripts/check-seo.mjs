@@ -15,8 +15,10 @@ const deployed = process.env.HIVE_SITE_URL
 const { origin } = new URL(deployed || 'https://hive.test')
 const files = new Set((await readdir(web, { recursive: true, withFileTypes: true }))
   .filter(file => file.isFile()).map(file => '/' + relative(fileURLToPath(web), file.parentPath + '/' + file.name)))
-const pages = new Map([...files].filter(file => file.endsWith('.html') && file !== '/404.html')
+const routes = new Map([...files].filter(file => file.endsWith('.html') && file !== '/404.html')
   .map(file => [file === '/index.html' ? '/' : file.slice(0, -5), file]))
+const pages = new Map(routes)
+pages.delete('/studio') // The editor is reachable via ordinary links and excluded from the sitemap.
 const notFound = '/nonexistent-hive-page-for-testing'
 const blocked = /\b(noindex|nofollow|none)\b/i
 let browser, page
@@ -29,7 +31,7 @@ before(async () => {
     const url = new URL(route.request().url())
     if (url.origin !== origin) return route.abort()
     if (deployed) return route.continue()
-    const file = pages.get(url.pathname) ?? url.pathname
+    const file = routes.get(url.pathname) ?? url.pathname
     if (!files.has(file)) return route.fulfill({ status: 404, path: fileURLToPath(new URL('404.html', web)) })
     return route.fulfill({ path: fileURLToPath(new URL('.' + file, web)) })
   })
@@ -44,7 +46,7 @@ async function text(path, mime) {
   return response.text()
 }
 
-test('robots allows crawling and the XML sitemap covers every public HTML file once', async () => {
+test('robots allows crawling and the XML sitemap covers every indexable page once', async () => {
   const robots = await text('/robots.txt', /^text\/plain/i)
   assert.match(robots, /^user-agent:\s*\*\s*$/im)
   const sitemaps = [...robots.matchAll(/^sitemap:[ \t]*(\S+)/gim)].map(m => m[1])
@@ -68,20 +70,9 @@ test('robots allows crawling and the XML sitemap covers every public HTML file o
   }
 })
 
-test('both Mac download buttons serve the advertised ZIP and its matching checksum', async () => {
-  await page.goto(origin + '/')
-  const buttons = await page.locator('a[data-zip][download]').evaluateAll(links => links.map(link => link.href))
-  assert.equal(buttons.length, 2)
-  assert.equal(buttons[0], buttons[1])
-  const url = new URL(buttons[0])
-  assert.equal(url.origin, origin)
-  assert.match(url.pathname, /^\/downloads\/Hive-\d+\.\d+\.\d+(-preview)?-macOS-arm64\.zip$/)
-  const checksum = await page.locator('#download a[download][href$=".sha256"]').evaluate(link => link.href)
+async function checkArchive(url, section) {
+  const checksum = await page.locator(section + ' a[download][href$=".sha256"]').evaluate(link => link.href)
   assert.equal(checksum, url.href + '.sha256')
-  if (url.pathname.includes('-preview-')) {
-    assert.match(await page.locator('#download').innerText(), /preview/i)
-    assert.match(await page.locator('#download').innerText(), /unnotarized|hasn[’']t been notarized/i)
-  }
   async function bytes(path) {
     if (!deployed) return readFile(new URL('.' + path, web))
     const response = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
@@ -92,7 +83,48 @@ test('both Mac download buttons serve the advertised ZIP and its matching checks
   const digest = createHash('sha256').update(archive).digest('hex')
   const manifest = (await bytes(url.pathname + '.sha256')).toString().trim().split(/\s+/)
   assert.deepEqual(manifest, [digest, url.pathname.split('/').pop()])
-  assert.equal(await page.locator('#zipSize').innerText(), (archive.length / 1e6).toFixed(2) + ' MB')
+  return archive.length
+}
+
+test('both Mac download buttons serve the advertised ZIP and its matching checksum', async () => {
+  await page.goto(origin + '/')
+  const buttons = await page.locator('a[data-zip][download]').evaluateAll(links => links.map(link => link.href))
+  assert.equal(buttons.length, 2)
+  assert.equal(buttons[0], buttons[1])
+  const url = new URL(buttons[0])
+  assert.equal(url.origin, origin)
+  assert.match(url.pathname, /^\/downloads\/Hive-\d+\.\d+\.\d+(-preview)?-macOS-arm64\.zip$/)
+  if (url.pathname.includes('-preview-')) {
+    assert.match(await page.locator('#mac').innerText(), /preview/i)
+    assert.match(await page.locator('#mac').innerText(), /unnotarized|hasn[’']t been notarized/i)
+  }
+  const length = await checkArchive(url, '#mac')
+  assert.equal(await page.locator('#zipSize').innerText(), (length / 1e6).toFixed(2) + ' MB')
+})
+
+test('Windows test download has its own checksum and visible prerequisites and signing status', async () => {
+  await page.goto(origin + '/')
+  const section = page.locator('#windows')
+  const copy = await section.innerText()
+  for (const item of ['Windows 11 x64', '.NET Framework 4.8', 'WebView2', 'unsigned', 'HiveStudio.exe']) {
+    assert.ok(copy.includes(item), 'Missing Windows information: ' + item)
+  }
+  const zip = new URL(await section.locator('a[href$=".zip"][download]').evaluate(link => link.href))
+  assert.equal(zip.href, origin + '/downloads/Hive-Windows-x64-preview.zip')
+  await checkArchive(zip, '#windows')
+})
+
+test('the static Open editor link reaches a noindex editor with a JavaScript fallback', async () => {
+  await page.goto(origin + '/')
+  const link = page.locator('.hero a.primary[href="/studio"]')
+  assert.equal((await link.innerText()).trim(), 'Open editor')
+  await link.click()
+  await page.waitForURL(origin + '/studio')
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex')
+  assert.equal(await page.locator('noscript').count(), 1)
+  assert.ok(await page.locator('noscript a[href="/"]').isVisible())
+  assert.equal(await page.locator('script[type="module"][src="/studio/main.js"]').count(), 1)
+  assert.equal(await page.locator('link[rel="stylesheet"][href="/studio/styles.css"]').count(), 1)
 })
 
 test('a missing page stays out of search', async () => {
@@ -147,6 +179,11 @@ function checkSchema(path, { schema, canonical, heading, links, copy }) {
     assert.ok(links.includes(origin + zip.pathname), 'SoftwareApplication should link to the visible download')
     assert.ok(app.softwareVersion && copy.includes(app.softwareVersion) && zip.pathname.includes(app.softwareVersion),
       'The visible version, structured data and downloadable ZIP should agree')
+    assert.equal(typed('WebApplication')?.url, publicOrigin + '/studio')
+    assert.ok(links.includes(origin + '/studio'))
+    const windows = schema.find(item => item.operatingSystem === 'Windows 11')
+    assert.equal(windows?.downloadUrl, publicOrigin + '/downloads/Hive-Windows-x64-preview.zip')
+    assert.ok(links.includes(origin + new URL(windows.downloadUrl).pathname))
   } else {
     const crumbs = typed('BreadcrumbList')?.itemListElement
     assert.ok(crumbs?.length >= 2, 'Expected a breadcrumb trail')
@@ -241,7 +278,8 @@ async function checkLinks(crawled) {
         if (url.hash) assert.ok(crawled.get(target).ids.includes(decodeURIComponent(url.hash.slice(1))),
           'Broken fragment from ' + path + ' to ' + href)
       } else {
-        assert.ok(files.has(target) && !target.endsWith('.html'), 'Broken or noncanonical link from ' + path + ' to ' + href)
+        assert.ok(routes.has(target) || files.has(target) && !target.endsWith('.html'),
+          'Broken or noncanonical link from ' + path + ' to ' + href)
         assets.add(target)
       }
     }
@@ -257,7 +295,7 @@ async function checkLinks(crawled) {
 
 test('permanent aliases resolve in a single hop without dropping the query', async () => {
   const aliases = new Map([['/index', '/'], ['/index.html', '/']])
-  for (const path of pages.keys()) {
+  for (const path of routes.keys()) {
     if (path === '/') continue
     aliases.set(path + '.html', path)
     aliases.set(path + '/', path)

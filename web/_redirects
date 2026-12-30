@@ -1,5 +1,7 @@
 /index.html / 301
 /index / 301
+/studio.html /studio 301
+/studio/ /studio 301
 /benchmarks.html /benchmarks 301
 /benchmarks/ /benchmarks 301
 /benchmarks/expanded.html /benchmarks/expanded 301

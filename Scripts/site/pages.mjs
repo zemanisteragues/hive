@@ -1,8 +1,8 @@
 // Route keys are also the permanent public URLs and the source paths for individual articles.
 export const pages = {
   '/': {
-    title: 'Hive — Interactive vector animation editor for Mac',
-    description: 'Animate vector art with keyframes and state machines on Mac. Try editable examples, compare export formats and play Hive animations in SwiftUI or on the web.',
+    title: 'Hive — Vector animation editor for the web, Windows and Mac',
+    description: 'Draw and animate vector art in your browser or on Windows. Set keyframes, export animated SVGs and build interactive states with Hive for Mac.',
     image: 'Editor',
   },
   '/benchmarks': {

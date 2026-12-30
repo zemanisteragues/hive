@@ -7,6 +7,8 @@ The public product site is the [web directory](../web/) on [hive.vimanyusharma.c
 | Change | Source | Refresh |
 | --- | --- | --- |
 | Home copy, release links, signing status | [Homepage](../web/index.html) outside the generated metadata, gallery and comparison sections | Run both builders below |
+| Browser editor | [Studio](../Studio/) | Run the site builder after changing the editor. The Windows app embeds these same sources. |
+| Windows download | [Windows packaging](../Windows/README.md) and the [desktop preview section](../web/index.html) | Stage the verified Windows ZIP and adjacent checksum under `web/downloads/`. Check Windows and Mac downloads separately. |
 | Sample descriptions and file sizes | [Home builder](../Scripts/build-home.mjs), [sample measurements](../web/samples/measurements.json) and [format sizes](../web/formats/sizes.json) | Run the home builder. It compares byte counts to the linked files. |
 | URLs, titles, descriptions and share images | [Page catalog](../Scripts/site/pages.mjs) | Run the site builder |
 | Individual guide or post | The matching HTML fragment under [docs](../Scripts/site/docs/) or [blog](../Scripts/site/blog/) | Run the site builder |
@@ -27,6 +29,16 @@ git diff --check
 ```
 
 Commit changes to both source files and generated output. The two `--check` commands are read-only. Run `HIVE_EXTRA_BROWSERS=1 Scripts/ci-stage.sh browsers` for the broader suite, including Firefox and WebKit.
+
+## Serve the editor
+
+The homepage and shared navigation point to [Hive Studio](https://hive.vimanyusharma.com/studio). The editor is a JavaScript application with a `noindex` directive. Keep the link visible in the homepage HTML and keep the app out of the sitemap. Links to `/studio/` and `/studio.html` redirect to `/studio`.
+
+Edit the [Studio source](../Studio/index.html), then run `node Scripts/build-site.mjs`. The builder writes `web/studio.html`, copies the editor modules to `web/studio/` and adjusts the stylesheet and icon paths to use the site's fonts and branding. Windows continues to use the original relative paths. Remove stale files in `web/studio/` if you rename or delete a module. Deploy the HTML, modules and styles together. Use the local Workers server below to check the production routes.
+
+For an editor change, run `node --test Scripts/check-studio-model.mjs Scripts/check-studio-render.mjs Scripts/check-studio.mjs` and follow the [Windows checks](../Windows/README.md). From the homepage, test **Open editor**, add a shape, move to another frame, change its position and preview the motion. Save, reopen the `.hive` file and export SVG and PNG. The advanced sample projects on the homepage use Mac features outside Studio's supported subset.
+
+## Check the benchmarks
 
 The [benchmark overview](https://hive.vimanyusharma.com/benchmarks) has static tables and an optional live demo. The [interactive comparison](https://hive.vimanyusharma.com/benchmarks/expanded) uses an earlier build and loads its own results file. Keep these experiments separate. The site tests recompute crowd medians from the downloads and compare them to the visible cells. See [the measurement commands](WebSpeed.md#compare-playback-and-cpu-locally) before recording a new release.
 
@@ -54,11 +66,13 @@ In another terminal, run the hosted checks against the local server. This exerci
 
 ```sh
 HIVE_SITE_URL=http://127.0.0.1:8741 node --test Scripts/check-seo.mjs Scripts/check-site.mjs
+HIVE_STUDIO_URL=http://127.0.0.1:8741/studio node --test Scripts/check-studio.mjs
 ```
 
 | Symptom | Check |
 | --- | --- |
 | Guide returns a directory listing or a missing page | Use the Workers routing configuration. A plain file server can treat `docs/` and `docs.html` differently. |
+| The editor opens without controls or styles | Check for failed requests under `/studio/`. Regenerate from `Studio/` and verify that the host serves `/studio` as HTML, `/studio/main.js` as JavaScript and `/studio/styles.css` as CSS. |
 | Page appears in the sitemap but the crawl fails | Follow an ordinary link from the homepage with scripts off. Add a link to the relevant directory and check the path’s case. |
 | Old title or wrong social card | Check the catalog, run the builder and inspect the response HTML at the canonical URL. Check the PNG and its dimensions. External services may retain cached previews. |
 | Search returns stale text | Rebuild the site and check that the new HTML and `reading-index.js` were deployed together. |
