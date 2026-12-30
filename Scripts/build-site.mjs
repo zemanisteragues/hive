@@ -23,6 +23,8 @@ const home = readFileSync(new URL('index.html', site), 'utf8')
 const download = home.match(/data-zip href="\/(downloads\/Hive-(\d+\.\d+\.\d+)(?:-preview)?-macOS-arm64\.zip)"/)
 assert.ok(download && existsSync(new URL(download[1], site)), 'Missing current Mac download')
 const windows = home.match(/href="\/(downloads\/Hive-Windows-x64-preview\.zip)" download/)
+const studioVersion = readFileSync(new URL('../Windows/VERSION', import.meta.url), 'utf8').trim()
+assert.match(studioVersion, /^\d+\.\d+\.\d+$/)
 assert.ok(windows, 'Missing Windows preview link')
 if (checking) {
   for (const file of [download[1], windows[1]]) {
@@ -86,14 +88,14 @@ function schema(path, headline, image) {
     }
     const editor = {
       '@type': 'WebApplication', '@id': url + '#studio', name: 'Hive Studio', url: origin + '/studio',
-      applicationCategory: 'DesignApplication', browserRequirements: 'Requires JavaScript',
+      applicationCategory: 'DesignApplication', browserRequirements: 'Requires JavaScript', softwareVersion: studioVersion,
       featureList: ['Vector drawing', 'Keyframe animation', 'Animated SVG export', 'PNG export'],
     }
     const desktop = {
       '@type': 'SoftwareApplication', '@id': url + '#windows', name: 'Hive Studio for Windows',
       url: url + '#windows', applicationCategory: 'DesignApplication', operatingSystem: 'Windows 11',
       processorRequirements: 'x64', softwareRequirements: '.NET Framework 4.8+ and WebView2 Evergreen',
-      downloadUrl: origin + '/' + windows[1], featureList: editor.featureList,
+      softwareVersion: studioVersion, downloadUrl: origin + '/' + windows[1], featureList: editor.featureList,
     }
     graph.push(app, editor, desktop)
     page.mainEntity = [app, editor, desktop].map(item => ({ '@id': item['@id'] }))

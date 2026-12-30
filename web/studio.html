@@ -20,7 +20,8 @@
       <div class="menu" id="file-menu" hidden>
         <button id="new"><i data-icon="plus"></i>New project</button>
         <button id="open"><i data-icon="folder"></i>Open project…<kbd>Ctrl O</kbd></button>
-        <button id="save-as"><i data-icon="save"></i>Save .hive copy<kbd>Ctrl S</kbd></button>
+        <button id="save-as"><i data-icon="save"></i>Save as…<kbd>Ctrl Shift S</kbd></button>
+        <button id="versions"><i data-icon="undo"></i>Recover versions…</button>
         <hr>
         <button id="sample"><i data-icon="landscape"></i>Open example</button>
         <button data-settings><i data-icon="settings"></i>Project settings</button>
@@ -137,9 +138,16 @@
       <li>Press <strong>Play</strong>. Drag diamonds along a track to retime them. Select a diamond and press Delete to remove that pose.</li>
       <li><strong>Save</strong> downloads an editable .hive project. Export an animated SVG or a PNG of the current frame.</li>
     </ol>
-    <p>One local draft is kept when storage is available. Save a copy before switching projects or devices. This preview supports one artboard and timeline with basic vector layers.</p>
+    <p>Use Hive → Recover versions for earlier local edits when storage is available. Save a copy before switching projects or devices. This preview supports one artboard and timeline with basic vector layers.</p>
     <p><kbd>Space</kbd> Play or pause · <kbd>← →</kbd> Nudge a layer · <kbd>Shift</kbd> ×10 · <kbd>K</kbd> Key position · <kbd>0</kbd> Fit · <kbd>Esc</kbd> Deselect</p>
     <footer><button class="accent" data-close>Got it</button></footer>
+  </dialog>
+  <dialog id="recovery" aria-labelledby="recovery-title">
+    <h2 id="recovery-title">Recover versions</h2>
+    <p>Open a copy of a recent edit from this device. Keep separate project files for long-term backups.</p>
+    <div id="versions-list"></div>
+    <p id="recovery-status" role="status"></p>
+    <footer><button data-close>Close</button></footer>
   </dialog>
   <dialog id="confirm" aria-labelledby="replace-title">
     <h2 id="replace-title">Replace the current draft?</h2>
