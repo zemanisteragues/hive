@@ -1,17 +1,17 @@
 // Build from checked-in Markdown. See Docs/Operations.md for pinned tool versions.
-import { readFile, writeFile, stat } from 'node:fs/promises'
+import { writeFile, stat } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
+import { handbookSources } from './handbook-sources.mjs'
 import { marked } from '../.build/handbook/node_modules/marked/lib/marked.esm.js'
 
 const root = new URL('../Docs/', import.meta.url)
 const tools = createRequire(new URL('../.build/handbook/package.json', import.meta.url))
 const { chromium } = tools('playwright-core')
-const chapters = ['Architecture', 'RuntimeFlows', 'EntityRelationships', 'DataDictionary', 'RefreshRates', 'Operations']
-const template = await readFile(new URL('./handbook.html', import.meta.url), 'utf8')
-const pages = await Promise.all(chapters.map(async chapter => ({
-  chapter, html: marked.parse(await readFile(new URL(chapter + '.md', root), 'utf8')),
-})))
+const { chapters, template, digest } = await handbookSources()
+const pages = chapters.map(({ chapter, title, markdown }) => ({
+  chapter, title, html: marked.parse(markdown),
+}))
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 try {
@@ -33,9 +33,10 @@ try {
     const main = document.querySelector('main')
     const references = new Set()
     let count = 0
-    for (const { chapter, html } of pages) {
+    for (const { chapter, title, html } of pages) {
       const article = document.createElement('article')
       article.id = chapter
+      article.dataset.title = title
       article.innerHTML = html
       main.append(article)
       for (const element of article.querySelectorAll('h2, h3, h4')) {
@@ -80,7 +81,7 @@ try {
     return { content: main.innerHTML, count, references: [...references] }
   }, pages)
   for (const path of references) await stat(new URL(path, root))
-  const html = template.replace('<!-- CHAPTERS -->', () => content)
+  const html = template.replace('SOURCE_DIGEST', digest).replace('<!-- CHAPTERS -->', () => content)
   await page.setContent(html)
   if (await page.locator('figure svg').count() < count || await page.locator('nav a').count() !== chapters.length) {
     throw Error('Incomplete reader')

@@ -1,42 +1,75 @@
 # JavaScript and offline web playback
 
+## Pick a starting point
+
+| Goal | First step | Expected result |
+| --- | --- | --- |
+| See an animation without installing anything | Open [Pip.html](../Examples/Pip/Pip.html) in a browser. | Hover over Pip to listen, click to hop, move away to return to the greeting. |
+| Edit an existing example | From the repository root run `./hive web` and visit [the playground](http://127.0.0.1:8000/Web/). | Three interactive scenes. Edit [main.js](../Examples/Web/main.js) and reload. Stop the server with Control-C. |
+| Add motion to an existing site | Choose **Export → JavaScript module** in Hive or copy [Pip.js](../Examples/Pip/Pip.js). | One self-contained ES module for the current artboard. No runtime installation. |
+| Integrate with React | Copy the [Mascot component](../Examples/Web/README.md#add-pip-to-a-react-screen). | One player per mounted component, disposed on unmount. |
+| Render a Hive project directly in SwiftUI | Follow the [native integration guide](iOS.md). | Load a `.hive` or `.hivepack` from an app or package bundle. |
+
+The local server command needs Python 3.7 or later. `./hive doctor web` checks that setup. To serve it directly without the shortcut, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory Examples` from the repository root. If you see “Port 8000 is in use” or “Address already in use”, try `./hive web 8100` and visit [the alternate port](http://127.0.0.1:8100/Web/).
+
 ## Import one character
 
-Choose **Export → JavaScript module**. The resulting `.js` contains its own player, vector timelines, embedded artwork and interactions for the current artboard. Import it as a browser ES module. It has no external runtime dependency. Each call mounts a separate instance inside an existing HTML element. Give the element a width and height or an aspect ratio.
+Start with an empty directory. Save [Pip.js](../Examples/Pip/Pip.js) and this `index.html` side by side. From **that directory**, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [http://127.0.0.1:8000/](http://127.0.0.1:8000/). If the port is busy, change it in both the command and URL.
 
 ```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>My first Hive character</title>
 <div id="character" style="width:240px; aspect-ratio:1"></div>
 <button id="jump">Jump</button>
+<button id="pause">Pause</button>
 <script type="module">
   import mountPip from "./Pip.js"
-  const pip = mountPip(document.querySelector("#character"), { label: "Pip" })
-  document.querySelector("#jump").onclick = () => pip.fire("Jump")
+
+  const pip = mountPip(document.querySelector("#character"), {
+    autoplay: false,
+    label: "Pip the red panda"
+  })
+  console.log(pip.state, pip.clips, pip.inputs)
+  document.querySelector("#jump").onclick = () => {
+    if (pip.fire("Jump")) pip.play()
+  }
+  document.querySelector("#pause").onclick = () => pip.pause()
 </script>
+</html>
 ```
 
-Copy [Pip.js](../Examples/Pip/Pip.js) next to your page to try this snippet. Use [Kite.js](../Examples/Kite/Kite.js) for a scripted kite with an animated mesh. Serve the files over HTTP with the JavaScript MIME type or import them through a bundler. See the [vanilla JavaScript and React examples](../Examples/Web/README.md) for the full setup. To build the standalone offline playground and source ZIP, run `python3 Scripts/build-web-demo.py` from the repository root.
+Pip appears still. The console shows **Hello**, the clips **Hello**, **Hop** and **Listen**, and the inputs **Jump** and **Hover**. Select **Jump** and watch for a hop followed by normal playback. **Pause** holds the current pose. Starting paused gives the user control over motion. A visible button also makes the action available from the keyboard.
 
-Pass `{ autoplay: false }` to mount paused. Read `player.clips` and `player.inputs` to discover available controls. Call `player.destroy()` on unmount to cancel animation frames, release listeners and remove only this character. The player exposes the host controls below without creating a global variable.
+To use your own export, replace the import path, match the artboard's aspect ratio and give the scene a meaningful label. Use the input names printed by your export. The default export is a mount function. It requires an existing `HTMLElement`. Calling it twice appends two stages. Store the returned instance and call `destroy()` during teardown, before removing or reusing the host.
 
-If you mount several copies from the same module, the player can [share vector paths and frames](WebChanges.md) for compatible clips. Active players use one display callback and keep their own clocks, pointer targets and inputs. The default uses SVG for the first copy of each clip. Pass `{ renderer: "canvas" }` to use canvas from the first copy when supported, or `{ renderer: "svg" }` to keep a separate SVG tree for every clip. Unsupported effects always use SVG. See [measured CPU and memory use](WebSpeed.html).
+## Understand the two clocks
 
-These modules target browsers and compatible WebViews with DOM and SVG support. Use [HiveKit](iOS.md) for native Apple views. The JavaScript modules need browser APIs, so plain Node.js and React Native without a WebView cannot render them. The module contains sampled artwork and does not load arbitrary HivePack files.
+For automatic playback, omit the `autoplay` option or call `play()`. To drive the player yourself, pause it and pass **elapsed seconds** between poses to `advance`. A 30 fps host can step one frame with `advance(1 / 30)`. Calling both on the same player advances it twice.
+
+For a predictable pose in a single timeline, pause, call `clip("Hop")` and advance by the desired time. Each successful `clip` call starts that timeline at zero and bypasses the graph. Use the [Midnight Sprint example](../Examples/Web/README.md#put-one-animation-in-your-page) to see repeatable frame selection. To reproduce a state-machine path, reset the graph and replay inputs in order. Each advance evaluates one transition, so a single large step cannot stand in for a sequence of events.
+
+## Choose the deployment format
+
+- **One file to open locally.** Choose **Export → Interactive web page**. It includes the graph, timelines and pointer listeners. No server or CDN is required.
+- **One artboard to embed in a page.** Import an exported JavaScript module over HTTP or use a bundler. The module contains sampled artwork. It cannot load arbitrary HivePack files.
+- **Three scenes and source to share.** Run `python3 Scripts/build-web-demo.py` from the repository root. Open `dist/Playground.html` offline or extract `dist/Hive-Web.zip` and read `Web/README.md`. Use `--output-dir "path/to/folder"` for a separate destination. Rebuild after editing the source.
+- **Multiple scenes in one app.** The repository’s [Piplo exporter](../Scripts/export-piplo.sh) uses the internal Swift exporter’s `.sharedModule` format. Its generated modules import an adjacent `runtime.js`. Ship them together to share a scheduler and a cache for compatible Canvas clips.
 
 ## Control playback cost
 
-New web exports accept `player.setFrameRates(30, 120)`. This targets 30 updates per second in the entry state and up to 120 for other states and transitions. Use `player.setFrameRates(30, 60)` for a lower interaction limit. Both settings preserve clip duration. [Piplo’s measurements](RefreshRates.md) distinguish browser callback frequency from actual player advances. Input changes wake the player on the next display callback. Each character keeps its own elapsed time even if display callbacks arrive irregularly. Direct `advance(seconds)` calls bypass the caps. Omit the call or pass zero to follow the display rate.
+Each mounted copy has independent timing, inputs and pointer targets. Copies from one module share one display callback. By default the first copy of a clip uses SVG. Other copies may [share paths and frames](WebChanges.md). Set `renderer: "canvas"` to try Canvas for the first copy or `renderer: "svg"` to keep a separate SVG tree per copy. Unsupported Canvas effects fall back to SVG. Read `player.renderer` to confirm the active backend. See [measured CPU and memory use](WebSpeed.html).
+
+Current web exports accept `player.setFrameRates(30, 120)`. This targets 30 updates per second in the entry state and up to 120 for other states and transitions. Use `player.setFrameRates(30, 60)` for a lower interaction limit. Both settings preserve clip duration during normal playback. [Piplo’s measurements](RefreshRates.md) distinguish browser callback frequency from actual player advances. Input changes wake the player on the next display callback. Each character keeps its own elapsed time. After a stall the scheduler limits a single display callback gap to 250 ms, so playback can lag wall time. Use a host clock for synchronization with external media. Direct `advance(seconds)` calls bypass the caps. Omit the call or pass zero to follow the display rate.
 
 Read `player.updates` for the cumulative count of animation advances, `player.frameRate` for the current cap and `player.renderer` for the active backend. The update count does not measure presented frames. Older self-contained exports must be regenerated to use these controls.
 
-Multi-asset integrations can use the Swift exporter’s `.sharedModule` format. Write `WebExport.sharedRuntime()` to `runtime.js` next to the generated modules. They share one browser scheduler and a cache for compatible Canvas clips. The [Piplo exporter](../Scripts/export-piplo.sh) demonstrates this workflow.
-
-## Open an offline page
-
-Choose **Export → Interactive web page**. Open the resulting HTML file locally to play the current artboard. Each page includes the timelines, pointer listeners, graph and a small JavaScript player. It requires no server or CDN. [Pip.html](../Examples/Pip/Pip.html) is a ready-to-open example. Hover over Pip to enter Listen, click to hop and move away to return to Hello.
-
 ## Host controls
 
-Use the exported page directly or load it in an iframe. With same-origin access, use `iframe.contentWindow.hive` after the iframe loads. In the exported page's console, try this sequence.
+The standalone interactive page exposes `window.hive`. If you embed it in a same-origin iframe, read `iframe.contentWindow.hive` after the iframe loads. A module returns the instance directly and creates no global. The multi-scene playground keeps its players local to [main.js](../Examples/Web/main.js).
+
+Open [Pip.html](../Examples/Pip/Pip.html) and try this sequence in its browser console.
 
 ```js
 const player = window.hive
@@ -52,11 +85,11 @@ player.advance(0.45)
 player.play()
 ```
 
-- `state`, `time`, `paused` and `inputs` expose the current state name, elapsed seconds, pause flag and input names.
+- `state`, `time`, `paused`, `clips` and `inputs` expose the active state name, elapsed seconds since entering it, pause flag, timeline names and input names. Elapsed time keeps increasing across loops. A transition starts a new elapsed clock.
 - `set(name, value)` updates a numeric or Boolean input. `fire(name)` sends a one-update trigger. Both return a success flag.
-- With autoplay off, new exports apply a changed input immediately to just the SVG properties it controls. Repeated values skip redundant writes. The final binding to a property takes precedence. This lets a game drive a needle and charge bar from its own clock. Re-export existing modules to pick up this optimization.
+- While paused, current exports apply a changed input immediately to just the SVG properties it controls. Repeated values skip redundant writes. The final binding to a property takes precedence. This lets a game drive a needle and charge bar from its own clock. Re-export existing modules to pick up this optimization.
 - `pause()` stops the animation clock. `advance(seconds)` steps the graph once, including while paused. `play()` resumes display updates.
-- `clip(name)` plays a single timeline without graph transitions. `reset()` restores the entry state and initial inputs. With no graph, the selected timeline starts by default.
+- `clip(name)` selects a single timeline without graph transitions. It returns false for an unknown name. `reset()` restores the entry state and initial inputs. With no graph, the selected timeline starts by default.
 
 ## Pointer events
 
@@ -70,11 +103,35 @@ Rig transforms, layout and script output are sampled at export time using the in
 
 The generator embeds escaped JSON and generated SVG. The fixed player handles that data without executing author-entered source. The page uses inline CSS and JavaScript, SVG animation, shadow DOM and pointer events. Site policies blocking inline code can prevent playback.
 
+## Troubleshoot by symptom
+
+| Symptom | Diagnosis and recovery |
+| --- | --- |
+| A blank area or missing controls | Open the Network panel. Check that the page and each module returned 200, and the module response contains JS. A dev server can return a 200 HTML fallback. Check filename case and the directory being served. |
+| Module import blocked, CORS or incorrect MIME type | For local ES modules use a loopback HTTP server. Serve JavaScript as `text/javascript` and load the entry with `type="module"`. If another origin hosts the module, configure that server to allow the page’s origin. For offline playback use the self-contained page. |
+| “Pass the host element to mount().” | Inspect the selector result. Mount after the element exists. A module script in the HTML or a React effect provides a reliable mount point. |
+| The stage exists but the character is invisible | Check `host.getBoundingClientRect()`. A zero-height or hidden parent can leave no drawing area. Set width and height or width and aspect ratio. |
+| No `window.hive` or a missing `runtime.js` | Use the return value of the module mount function. Shared modules need the matching runtime beside them. Standalone JS exports contain their own player. |
+| `fire` returns false or a successful call shows no motion | Check case and type. Only trigger inputs accept `fire`. If paused, call `advance(0)` to process the queued input, then advance time to display the motion. A valid trigger may be consumed without a matching transition. Call `reset()` to exit standalone clip mode. |
+| Restart jumps back to an unexpected pose | `reset()` restores initial inputs and the entry clip. A prior `clip()` selection is lost. Reapply the clip after reset. Both operations preserve the web player's pause state. |
+| Progress is too fast or the same screen slows down after navigation | Give each player one clock. Cancel custom animation callbacks and call `destroy()` in router or component cleanup. Repeated mounts leave extra players until explicitly destroyed. |
+| Node or React Native reports a missing DOM API | Mount on a client that provides DOM and SVG APIs, such as a browser or a WebView. Apple hosts can use [HiveKit](iOS.md). |
+| Content security policy blocks the standalone page | Inspect the browser’s blocked resource message. Prefer a module imported from your app’s permitted JavaScript entry and verify styling and embedded asset policies during deployment. |
+| An older export lacks `setFrameRates` | Regenerate the module from its editable master. Check for stale asset caches and deploy matching shared modules and runtime together. |
+
 ## Verify locally
+
+To verify the developer examples, use Python 3, Node 24 and Chrome. From the repository root, run these commands. They build a temporary ZIP, serve its contents on loopback, open the offline page with networking disabled and run the documented HTML and React examples.
+
+```sh
+npm ci --prefix Examples/Piplo
+node --test Scripts/check-web-starter.mjs
+```
+
+For the broader suite on a Mac with Xcode, use the same installation and run the following.
 
 ```sh
 Scripts/refresh-web.sh --check
-npm ci --prefix Examples/Piplo
 node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
 xcrun swift Scripts/check-web.swift Examples/Pip/Pip.html
 xcrun swift Scripts/check-modules.swift

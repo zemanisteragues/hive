@@ -2,7 +2,22 @@
 
 Hive is a native macOS editor for interactive vector animation. It includes a SwiftUI editor, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player. Projects are versioned JSON files with the `.hive` extension. Files stay local unless you choose a shared folder or distribute an export.
 
-[Engineering handbook](Docs/Handbook.html) · [Documentation index](Docs/README.md) · [Architecture](Docs/Architecture.md) · [ER diagrams](Docs/EntityRelationships.md) · [Data dictionary](Docs/DataDictionary.md) · [Build and test](Docs/Operations.md)
+## Start here
+
+Choose one path from a checkout. You can try the [interactive Pip example](Examples/Pip/Pip.html) by opening the local file in a browser with no build step.
+
+| I want to… | First action | What to expect |
+| --- | --- | --- |
+| Animate something | `./hive edit`, then **Help → Getting Started** | Preview Pip or [keyframe your first shape](Docs/GettingStarted.md#animate-a-shape). |
+| Try the SwiftUI player | `./hive demo` | A [native window](Examples/Starter/README.md) with Jump, Pause and Speed controls. |
+| Check my setup | `./hive doctor`, then `./hive check` | A client package loads Pip, triggers a jump and compares two poses. |
+| Explore a local project | `./hive inspect Examples/Pip/Pip.hivepack` | Exact artboard, animation and input names, plus Swift calls you can use. |
+| Build for iPhone | [Add HiveKit to Xcode](Docs/iOS.md#embed-the-player) | Link the **HiveKit** product and write `import Hive`. |
+| Build for the web | `./hive web`, then open [the starter](http://127.0.0.1:8000/Web/) | Three interactive scenes. Press Control-C in Terminal to stop the server. |
+
+Native development requires macOS 14+ and Swift 6.2+. The web starter needs only Python 3.7+ and a modern browser. Run `./hive help` to list the shortcuts.
+
+[First project](Docs/GettingStarted.md) · [Fix a problem](Docs/Troubleshooting.md) · [Playback recipes](Docs/Playback.md) · [Searchable handbook](Docs/Handbook.html) · [All documentation](Docs/README.md)
 
 ![Hive editor showing the editable Orbit Buddy example](Docs/Editor.png)
 
@@ -172,30 +187,40 @@ The interactive graph travels in a Hive project. Web and Rive exports support su
 
 ## Embed in SwiftUI
 
-On macOS 14+ or iOS 17+, add this folder as a local Swift package dependency, link the **HiveKit** product and import its **Hive** module. Pass the bytes of a saved `.hive` or exported `.hivepack` project to the player. The player validates a project before loading it. The view advances playback while visible and dispatches pointer events.
+Add the checkout as a local package in Xcode. Link **HiveKit** and add [Pip.hivepack](Examples/Pip/Pip.hivepack) to the app target’s Copy Bundle Resources. This small view works on macOS 14+ and iOS 17+. Show `PipView()` from your app.
 
 ```swift
 import Hive
 import SwiftUI
 
-@MainActor
-struct BuddyView: View {
-    @State private var player: HivePlayer
-
-    init(data: Data) throws {
-        _player = State(initialValue: try HivePlayer(data: data))
-    }
+struct PipView: View {
+    @State private var player: HivePlayer?
+    @State private var errorMessage: String?
 
     var body: some View {
         VStack {
-            HiveView(player: player).aspectRatio(1.6, contentMode: .fit)
-            Button("Wave") { player.fire("Wave") }
+            if let player {
+                HiveView(player: player)
+                    .aspectRatio(player.size, contentMode: .fit)
+                    .accessibilityHidden(true)
+                Text(player.stateName ?? "Ready")
+                Button("Jump") { player.fire("Jump") }
+            } else if let errorMessage {
+                Text(errorMessage)
+            } else {
+                ProgressView()
+            }
+        }
+        .task {
+            guard player == nil else { return }
+            do { player = try HivePlayer(resource: "Pip") }
+            catch { errorMessage = error.localizedDescription }
         }
     }
 }
 ```
 
-The example above uses Orbit Buddy. [View the example graph](Docs/StateMachine.png). For Pip, use `player.fire("Jump")` or `player.set("Hover", to: 1)`. Use `HivePlayer(data: data, animation: "Idle")` for a specific Orbit Buddy clip. For interactive playback, `set(_:to:)` accepts a number or 0/1 for a Boolean. `fire(_:)` raises a trigger for the next update. A player belongs to one active view. Hardware, window size, the number of layers and paint effects all affect performance.
+Use one player per independent view. For resources owned by a Swift package target use `bundle: .module`. For document data use `try HivePlayer(data: data)`. For a scrubber, load a timeline by name and [seek in seconds](Docs/Playback.md). For interactive controls, keep the state machine and [inspect the available inputs](Docs/iOS.md#discover-timelines-and-inputs).
 
 ## Engineering and verification
 

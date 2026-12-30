@@ -2,6 +2,15 @@
 
 [Project overview](../README.md) · [Offline engineering handbook](Handbook.html) · [Feature inventory](Coverage.md) · [Run the examples](../README.md#try-the-learning-app)
 
+## Start with one task
+
+- [First project](GettingStarted.md) gets you from a fresh checkout to a moving shape, an app or a web page.
+- [Native starter](../Examples/Starter/README.md) runs a standalone SwiftUI client with no third-party dependencies.
+- [Embedding in Xcode](iOS.md) covers bundles, input discovery, UIKit and AppKit hosting.
+- [Playback](Playback.md) covers speed, scrubbing and synchronization with a host clock.
+- [Web starter](../Examples/Web/README.md) covers local serving and packaging. [Browser API](Web.md) covers integration and cleanup.
+- [Troubleshooting](Troubleshooting.md) maps symptoms to checks, fixes and retests.
+
 ## Understand the system
 
 | Question | Guide |
@@ -17,7 +26,7 @@
 | Can a project survive an interrupted write? | [Storage tests](RecoveryTesting.md) cover crashes, shutdown, failed writes and a mounted review folder. |
 | How do I build, test, upgrade or recover? | [Operations](Operations.md) covers setup, example regeneration, storage, recovery and release checks. |
 
-The [offline handbook](Handbook.html) collects those six chapters with searchable text and zoomable diagrams. Open it in a browser from the checkout. The Markdown sources also render in a Mermaid-enabled reader.
+The [offline handbook](Handbook.html) includes the first project, native and browser integration, troubleshooting and engineering chapters with searchable text and zoomable diagrams. Open it in a browser from the checkout. The Markdown sources also render in a Mermaid-enabled reader.
 
 ## Author, integrate and share
 

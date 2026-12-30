@@ -4,7 +4,7 @@ The editor runs locally. A native host links HiveKit. Web applications serve pre
 
 ## Set up a checkout
 
-Run these commands at the repository root with macOS 14 or later, Swift 6.2, the macOS SDK and Xcode’s command-line tools. Simulator builds also need the iOS simulator SDK. Browser checks use Node 24, npm and installed Google Chrome.
+For a first integration, start with [Your first project](GettingStarted.md). Run these commands at the repository root with macOS 14 or later, Swift 6.2, the macOS SDK and Xcode’s command-line tools. Simulator builds also need the iOS simulator SDK. Browser checks use Node 24, npm and installed Google Chrome.
 
 ```sh
 swift --version
@@ -74,7 +74,7 @@ npm install --prefix .build/handbook --ignore-scripts --no-save mermaid@11.17.2 
 node Scripts/build-handbook.mjs
 ```
 
-The builder checks chapter files, local destinations and internal links. It renders diagrams in an isolated browser before writing the HTML. Open the result, search for `MachineTransition` and inspect a large diagram at full size. External links and repository files still require their original locations.
+The [chapter list](../Scripts/handbook-sources.mjs) controls order and navigation labels. The builder checks chapter files, local destinations and internal links. A source digest lets the browser tests flag an outdated reader without installing the diagram generator in CI. It renders diagrams in an isolated browser before writing the HTML. Open the result, search for `MachineTransition` and inspect a large diagram at full size. External links and repository files still require their original locations.
 
 ## Prepare a release
 

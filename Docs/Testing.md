@@ -32,6 +32,13 @@ The BDD scenarios use Swift Testing descriptions, explicit setup, actions throug
 | Browser behavior | `node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs` | After `npm ci --prefix Examples/Piplo`, Chrome exercises pointer release, visibility, timing, desktop and phone layouts, examples, guides and article controls. |
 | Generated assets | `Scripts/refresh-web.sh --check` | Compare modules to their masters. Regenerate intentional changes with `--write` and inspect the diff. |
 
+## Test the first run
+
+- `./hive check` builds a standalone app package, loads the public HiveKit product and checks that a trigger changes state and a seek changes rendered pixels.
+- `python3 Scripts/check-developer.py` checks the command-line interface, paths containing spaces, invalid data, unknown artboards and an occupied port. It compiles the Swift code blocks in the README and the [iOS](iOS.md) and [playback](Playback.md) guides separately against the public macOS module. Run `Scripts/check-ios.sh` followed by `python3 Scripts/check-developer.py --ios` for the simulator target.
+- After `npm ci --prefix Examples/Piplo`, run `node --test Scripts/check-web-starter.mjs Scripts/check-handbook.mjs` with Chrome installed. This covers starter packaging, documented examples, browser lifecycles, handbook navigation and search. If a chapter changed, [rebuild the handbook](Operations.md#build-the-offline-handbook) first.
+- Before shipping onboarding changes, give a new tester the README with a clean checkout and no verbal instructions. Ask them to load Pip, trigger a jump, find a timeline, recover from an intentionally misspelled name and replay their own project. Record where they pause, the first incorrect assumption and any help required. Automated tests verify that these steps work. They cannot measure how easily someone learns them.
+
 ## Baseline provenance
 
 [Project fixtures](../Tests/HiveTests/Fixtures/Projects) contain the original Pip, Kite and Chase packs from commit `198e8c9` and Dash from `a99242d`. All use document and pack version 1. The small Legacy JSON exercises missing bindings and optional fields. It is a synthetic compatibility fixture. Earlier release tags and additional historical schema versions were unavailable. Preserve a real file for each subsequent format change.

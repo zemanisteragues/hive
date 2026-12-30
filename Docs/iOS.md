@@ -1,15 +1,18 @@
 # Hive for iOS
 
-The Swift package includes a SwiftUI player for iOS 17 and later. Add the repository as a local package in Xcode, link the **HiveKit** library product to an app target, and use `import Hive`. Copy [Pip.hivepack](../Examples/Pip/Pip.hivepack) into the target's bundle resources. The macOS app handles authoring.
+Embed a local Hive project in an iOS 17+ or macOS 14+ SwiftUI app. The editor runs on macOS. Start with [Pip.hivepack](../Examples/Pip/Pip.hivepack), a character with three timelines and two inputs.
 
 ## Embed the player
 
-The [Pip example](../Examples/iOS/Sources/PipDemo/PipDemo.swift) loads the bundled character, shows the current state and provides Listen, Jump and Pause controls. Keep one player instance per view. This minimal version starts the default state machine when the view appears.
+1. In Xcode, add this checkout as a local Swift package. Choose the folder containing [Package.swift](../Package.swift) and link the **HiveKit** library product to your app target. The Swift module is named **Hive**.
+2. Drag `Examples/Pip/Pip.hivepack` into the app project. Select the app target in Target Membership. Check **Build Phases → Copy Bundle Resources** for one copy of the file.
+3. Add the code below in a new Swift file. Display `CharacterView()` in your existing screen and run it. No separate editor process, npm installation or web server is needed.
 
 ```swift
 import Hive
 import SwiftUI
 
+@MainActor
 struct CharacterView: View {
     @State private var player: HivePlayer?
     @State private var failure: String?
@@ -17,19 +20,22 @@ struct CharacterView: View {
     var body: some View {
         VStack {
             if let player {
-                HiveView(player: player).aspectRatio(1, contentMode: .fit)
+                HiveView(player: player)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: 320)
+                    .accessibilityHidden(true)
+                Text(player.stateName ?? "Ready")
                 Button("Jump") { player.fire("Jump") }
             } else if let failure {
                 Text(failure)
+            } else {
+                ProgressView()
             }
         }
         .task {
             guard player == nil else { return }
             do {
-                guard let file = Bundle.main.url(forResource: "Pip", withExtension: "hivepack") else {
-                    throw CocoaError(.fileNoSuchFile)
-                }
-                player = try HivePlayer(data: Data(contentsOf: file))
+                player = try HivePlayer(resource: "Pip")
             } catch {
                 failure = error.localizedDescription
             }
@@ -38,9 +44,52 @@ struct CharacterView: View {
 }
 ```
 
-`HivePlayer` is main-actor isolated. It accepts a Hive project or HivePack. Pass an artboard name with `artboard:` or select a single timeline with `animation:`. `HiveView` drives playback while visible. For deterministic tests, advance a separate player with `advance(seconds:)`.
+The initial label reads **Hello**. Tap **Jump** to see **Hop** for 1.1 seconds, then **Hello** again when no hover input is active. The native button and state label make the interaction available independently of the artwork. This example hides the decorative drawing from assistive technology. Supply equivalent named controls for every essential action when adapting the sample.
 
-Set the Boolean input with `player.set("Hover", to: 1)` to enter Listen and send 0 to leave it. The example includes this control so a touch screen can exercise pointer behavior. `player.fire("Jump")` triggers Hop. Both calls return a Boolean indicating whether the player accepted the input.
+Keep one player in `@State` per independently controlled view. Recreating it inside `body` can restart the animation when unrelated UI changes. The [Pip demo](../Examples/iOS/Sources/PipDemo/PipDemo.swift) adds Listen and Pause. To embed this same SwiftUI view in UIKit, present a `UIHostingController(rootView: CharacterView())` from a view controller. In AppKit, use an `NSHostingView(rootView: CharacterView())` with a nonzero frame or layout constraints.
+
+## Choose the right bundle
+
+| How the file is included | Construction |
+| --- | --- |
+| App target resources | `try HivePlayer(resource: "Pip")` |
+| Both formats in the same bundle | `try HivePlayer(resource: "Pip.hive")` explicitly selects JSON. The bare name prefers `.hivepack`. |
+| Calling Swift package target declares `resources: [.copy("Pip.hivepack")]` | `try HivePlayer(resource: "Pip", bundle: .module)` |
+| Calling Swift package target preserves a folder with `.copy("Characters")` | `try HivePlayer(resource: "Characters/Pip", bundle: .module)` |
+| File URL, downloaded bytes or a document picker | Read the data in the host, then use `try HivePlayer(data: data)`. Avoid blocking the UI on file or network I/O. |
+
+The resource initializer reads synchronously from the chosen bundle. Use it for small shipped assets. Supply a relative resource name, including any preserved folders. A damaged pack raises an error even if a JSON copy exists, so a broken release asset is visible. SwiftPM generates `Bundle.module` only in targets with resources. Pass it from the target that owns the file.
+
+## Discover timelines and inputs
+
+First load the project without specifying an artboard or animation. Inspect the following properties in the debugger before wiring controls.
+
+| Expression | Result with Pip | Use |
+| --- | --- | --- |
+| `player.artboardNames` | `["Pip"]` | Select a different board at initialization with `artboard:`. The first board is the default. |
+| `player.artboardName` | `"Pip"` | Confirm which artboard loaded. |
+| `player.animationNames` | `["Hello", "Hop", "Listen"]` | Pass an exact timeline name to `animation:` for standalone playback. |
+| `player.inputs` | `["Jump", "Hover"]` | Check the spelling used by host controls. |
+| `player.inputDescriptors` | Jump is a trigger. Hover is a Boolean. Both start at 0. | Each descriptor has `name`, `type` and `initialValue`. The type is `.trigger`, `.boolean` or `.number`. |
+| `player.stateName` | `"Hello"` at startup | Observe the current machine state or standalone timeline name. |
+
+Use `player.fire("Jump")` for a trigger. Use `player.set("Hover", to: 1)` for Listen and send 0 to leave it. A number input accepts a finite `Double`. Each call returns whether the input was accepted. Transitions run on the next time step when their conditions are satisfied. A trigger is consumed on that step even if no transition matched.
+
+`HivePlayer` is main-actor isolated. `HiveView` supplies its own clock by default. For deterministic tests, load a separate player, call `fire("Jump")`, then `advance(seconds: 0.03)` and check that `stateName` is `"Hop"`. See [Playback](Playback.md) for timeline seeking, speed changes and using a host clock.
+
+## Troubleshoot native integration
+
+| Symptom | Check and fix |
+| --- | --- |
+| No such module HiveKit | Link the HiveKit product and write `import Hive`. Ensure the dependency is attached to the target compiling this file. |
+| Resource lookup fails | Read the bundle name in the error. Check target membership, exact filename, case and folder layout. SwiftPM callers usually need `bundle: .module`. |
+| Unknown artboard or animation | Omit both arguments, inspect `artboardNames`, then load the desired board and inspect its `animationNames`. Names are case-sensitive. |
+| Jump returns false | Check `inputDescriptors`. `Jump` is the trigger and `Hop` is a timeline. Calling `fire("Hover")` also returns false because Hover is a Boolean. |
+| Jump is accepted but nothing changes | Omit `animation:` to play the state machine. Check `paused`, scene visibility, the clock and outgoing transitions on the active state. |
+| Blank or cropped artwork | Give the host a visible, nonzero frame. Match the aspect ratio to `player.size.width / player.size.height` for other artboards. |
+| Playback runs too quickly | Give each independent view a separate player. Use a single clock per player. |
+| Main actor isolation error | Create and mutate the player on the main actor. Move file fetching to a separate task or service and hand the bytes to the view. |
+| An older runtime rejects the project | Check that the project opens in the matching editor revision. Upgrade the linked package for newer features and copy a fresh export into the host. |
 
 ## Display cadence
 
