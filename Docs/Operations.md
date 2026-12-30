@@ -24,6 +24,7 @@ For an optimized local bundle run `Scripts/package-app.sh`. It builds the execut
 | Runner integration on iOS | [Dash host](../Examples/iOS/Sources/PipDemo/DashGameView.swift) | `HIVE_IOS_DASH=1 Scripts/smoke-ios.sh` also bundles the game |
 | Web exporter or browser runtime | [WebExport](../Sources/Hive/WebExport.swift), [player](../Sources/Hive/Web/player.js), [Canvas backend](../Sources/Hive/Web/crowd.js) | Regenerate affected exports. Test a fresh page with `xcrun swift Scripts/check-web.swift Examples/Pip/Pip.html` and run consumer tests |
 | Learning app | [Piplo](../Examples/Piplo/README.md) | `cd Examples/Piplo`, then `npm ci`, `npm test` and `npm run test:browser` |
+| Public website | [Website setup and SEO](Website.md) | Regenerate pages, check the sitemap and test canonical URLs, share cards, browser flows and missing pages with the local Workers server |
 | Documentation | [Index](README.md), [handbook builder](../Scripts/build-handbook.mjs) | Regenerate the handbook, review its diagrams and run its link checks as described below |
 
 ### Regenerate Piplo artwork
@@ -78,11 +79,13 @@ The [chapter list](../Scripts/handbook-sources.mjs) controls order and navigatio
 
 ## Prepare a release
 
+Review the [release notes](../CHANGELOG.md). After committing the intended version and changes, run `Scripts/package-app.sh --candidate` from a clean Apple silicon checkout. This creates a uniquely named local ZIP, checksum, source revision and private debugging symbols under `dist/candidate-<version>-<build>-<revision>/`. It checks two launches of the extracted app in a temporary home. Keep this ad hoc build local. The distribution process below produces a separate archive.
+
 1. Run [the full checks](Testing.md) with `Scripts/check-all.sh`. Review the clean checkout, choose a new version and build number in `Resources/Info.plist` and keep the prior ZIP available.
 2. On the signing Mac, use an installed Developer ID Application certificate and a notarytool keychain profile. See [Apple’s notarization workflow](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow). Set `HIVE_SIGN_IDENTITY` to the full certificate name and `HIVE_NOTARY_PROFILE` to the profile name. Keep credentials outside the repository.
 3. Run `Scripts/package-app.sh --distribution` on Apple silicon. This explicitly submits the app to Apple. It signs with hardened runtime and a secure timestamp, waits for notarization, staples the ticket and checks the extracted ZIP. Output under `dist/release-<version>-<build>/` includes a digest, revision record and private debugging symbols. The normal local build never submits a release.
 4. Test the downloadable ZIP and adjacent digest with `Scripts/verify-release.sh path/to/archive.zip`. Try a browser download, first launch, save, close, reopen and export on a clean Mac at the minimum and current supported versions. Archive symbols privately for matching crash reports.
-5. Publish only the verified ZIP and checksum under `web/downloads/` when ready. Update the page links, release notes, preview status and displayed size together. Run `HIVE_SITE_URL=https://hive.vimanyusharma.com node --test Scripts/check-site.mjs` against the deployment and verify the downloaded archive again. For rollback restore the previous tested static deployment and matching download links. Preserve project copies before downgrading the editor.
+5. Publish only the verified ZIP and checksum under `web/downloads/` when ready. Update the page links, release notes, preview status and displayed size together. Run `HIVE_SITE_URL=https://hive.vimanyusharma.com node --test Scripts/check-site.mjs Scripts/check-seo.mjs` against the deployment and verify the downloaded archive again. For rollback restore the previous tested static deployment and matching download links. Preserve project copies before downgrading the editor.
 
 ### Additional release checks
 

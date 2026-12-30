@@ -20,6 +20,7 @@
 | What owns each record? | [Entity relationships](EntityRelationships.md) separates the project, review store, exported payloads, live players, Piplo profile and benchmark data. |
 | What does a field mean? | [Data dictionary](DataDictionary.md) lists stored and derived fields, identifiers, defaults, units, validation limits and archive framing. |
 | How do I verify 120 Hz playback? | [Refresh rates](RefreshRates.md) describes scheduling, measured browser results, simulation and device checks. |
+| How do I maintain the main Hive website? | [Website and SEO](Website.md) covers pages, previews, crawler access, redirects and deployment checks. |
 | How do I run the regression suite? | [Testing](Testing.md) describes deterministic cases, reference images, compatibility files, end-to-end flows and performance thresholds. |
 | Can I edit and preview with the keyboard? | [Mac accessibility](Accessibility.md) lists shortcuts, native actions and manual VoiceOver checks. |
 | How do I verify installation and timing? | [Device tests](DeviceTesting.md) cover relocation, display timing and the simulator. |

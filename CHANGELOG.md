@@ -24,6 +24,10 @@ This candidate targets Apple silicon Macs running macOS 14 or later. The SwiftUI
 - Shared reviews distinguish a busy folder from a content conflict. Conflicting edits to runner rules and course order require manual resolution.
 - Re-export existing web players to pick up playback fixes for transitions and reduced motion. Keep a backup when opening projects with an earlier editor. The 0.3.0 preview predates `spring()` and cannot evaluate scripts that use it.
 
+### Website
+
+- Each animation guide and blog article has its own page and social preview. Existing bookmarks still open the corresponding guide or article. The homepage includes sample downloads and file comparisons without JavaScript. See [website maintenance and verification](Docs/Website.md).
+
 ### Local verification
 
 From a clean checkout in a logged-in Mac session, run `Scripts/package-app.sh --candidate`. It builds in a new directory, checks the ZIP and launches the extracted app twice in a temporary home. The resulting `dist/candidate-<version>-<build>-<revision>/` contains the local ZIP, its SHA-256 checksum, the source revision and private debugging symbols. Keep this directory local. Follow the [distribution checklist](Docs/Operations.md#prepare-a-release) for a public build.
