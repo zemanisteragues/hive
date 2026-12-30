@@ -1,0 +1,100 @@
+using System;
+using System.IO;
+using System.Threading.Tasks;
+using System.Web.Script.Serialization;
+using Microsoft.Web.WebView2.Core;
+
+namespace HiveStudio;
+
+// Exercises the same WebView, offline assets and download handler as an editor session.
+// Only the save dialog is bypassed, always inside a fresh private test folder.
+internal sealed class InstallationCheck
+{
+    internal string Folder { get; } = Path.Combine(Path.GetTempPath(), "HiveStudio-" + Guid.NewGuid().ToString("N"));
+    internal TaskCompletionSource<string> Saved { get; } =
+        new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    internal async Task Run(CoreWebView2 core)
+    {
+        await WaitFor(core, "document.body?.dataset.ready === 'true' && !!document.querySelector('#scene [data-layer]')",
+            "Local editor scripts did not load the example.");
+        await core.ExecuteScriptAsync("document.querySelector('#play').click()");
+        await WaitFor(core, "document.querySelector('#play').getAttribute('aria-pressed') === 'true'" +
+            " && document.querySelector('#scrub').valueAsNumber > 0", "Playback did not advance.");
+        await core.ExecuteScriptAsync("document.querySelector('#play').click()");
+        const string count = "document.querySelectorAll('#scene [data-layer]').length";
+        int initial = int.Parse(await core.ExecuteScriptAsync(count));
+        await core.ExecuteScriptAsync("document.querySelector('#add-rect').click()");
+        await WaitFor(core, count + " > " + initial + " && document.body.dataset.dirty === 'true'",
+            "The rectangle did not appear or the editor failed to record the change.");
+        await core.ExecuteScriptAsync("document.querySelector('#add-key').click()");
+        await WaitFor(core, "!!document.querySelector('#rows .chosen [data-frame]')", "No position key appeared.");
+        await core.ExecuteScriptAsync("document.querySelector('#save').click()");
+        if (await Task.WhenAny(Saved.Task, Task.Delay(15000)) != Saved.Task)
+            throw new TimeoutException("No .hive file reached the Windows download handler.");
+
+        string path = await Saved.Task;
+        if (path != Path.Combine(Folder, "Saved.hive"))
+            throw new IOException("Unexpected project download path.");
+        var project = new JavaScriptSerializer().Deserialize<Project>(File.ReadAllText(path));
+        if (project?.version != 1 || project.boards?.Length != 1 || project.boards[0].layers?.Length != initial + 1)
+            throw new InvalidDataException("The exported project did not include the edit.");
+        var board = project.boards[0];
+        var added = board.layers[initial];
+        if (added.type != "rect" || !Array.Exists(board.clips[0].tracks, track =>
+                track.layerId == added.id && track.prop == "x" && track.keys?.Length > 0))
+            throw new InvalidDataException("Missing rectangle or keyframe in the saved project.");
+        Console.WriteLine("PASS Hive Studio played, keyed a rectangle and saved the edited project.");
+    }
+
+    private static async Task WaitFor(CoreWebView2 core, string expression, string message)
+    {
+        for (int attempt = 0; attempt < 150; attempt++)
+        {
+            await Task.Delay(100);
+            if (core.Source == StudioResources.Home && await core.ExecuteScriptAsync(expression) == "true") return;
+        }
+        throw new TimeoutException(message);
+    }
+
+    internal void CleanUp()
+    {
+        // The WebView2 browser can keep its profile open briefly after disposal.
+        for (int attempt = 0; attempt < 20 && Directory.Exists(Folder); attempt++)
+        {
+            try { Directory.Delete(Folder, true); }
+            catch (IOException) { System.Threading.Thread.Sleep(100); }
+            catch (UnauthorizedAccessException) { break; }
+        }
+    }
+
+    private sealed class Project
+    {
+        public int version { get; set; }
+        public Board[] boards { get; set; }
+    }
+
+    private sealed class Board
+    {
+        public Layer[] layers { get; set; }
+        public Clip[] clips { get; set; }
+    }
+
+    private sealed class Layer
+    {
+        public string id { get; set; }
+        public string type { get; set; }
+    }
+
+    private sealed class Clip
+    {
+        public Track[] tracks { get; set; }
+    }
+
+    private sealed class Track
+    {
+        public string prop { get; set; }
+        public string layerId { get; set; }
+        public object[] keys { get; set; }
+    }
+}
