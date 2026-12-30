@@ -25,6 +25,7 @@ assert.ok(download && existsSync(new URL(download[1], site)), 'Missing current M
 const windows = home.match(/href="\/(downloads\/Hive-Windows-x64-preview\.zip)" download/)
 const studioVersion = readFileSync(new URL('../Windows/VERSION', import.meta.url), 'utf8').trim()
 assert.match(studioVersion, /^\d+\.\d+\.\d+$/)
+assert.ok(home.includes('Test preview ' + studioVersion + ' · Windows 11 x64'), 'Update the Windows version shown on the homepage')
 assert.ok(windows, 'Missing Windows preview link')
 if (checking) {
   for (const file of [download[1], windows[1]]) {

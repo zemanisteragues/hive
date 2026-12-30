@@ -204,6 +204,8 @@ input[type=color]::-webkit-color-swatch { border:none; border-radius:4px }
 dialog { width:min(420px,92vw); border:1px solid #43424f; padding:25px; border-radius:15px; background:var(--panel); color:var(--ink); box-shadow:0 30px 90px #0009; user-select:text }
 dialog::backdrop { background:#070710af }
 dialog h2 { font-size:22px; margin-bottom:16px }
+#guide summary { cursor:pointer; color:var(--accent); font-weight:700 }
+#guide details { padding:10px 0; border-block:1px solid var(--line) }
 dialog label { display:block; margin-bottom:14px; color:#d2d1de }
 dialog input { margin-top:6px; color:var(--ink) }
 dialog p,dialog li { color:#c0bfd1; line-height:1.65; margin:10px 0 }

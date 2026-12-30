@@ -111,6 +111,8 @@ test('Windows test download has its own checksum and visible prerequisites and s
   }
   const zip = new URL(await section.locator('a[href$=".zip"][download]').evaluate(link => link.href))
   assert.equal(zip.href, origin + '/downloads/Hive-Windows-x64-preview.zip')
+  const version = (await readFile(new URL('../Windows/VERSION',web),'utf8')).trim()
+  assert.ok(copy.includes('Test preview ' + version), 'Outdated Windows preview version')
   await checkArchive(zip, '#windows')
 })
 

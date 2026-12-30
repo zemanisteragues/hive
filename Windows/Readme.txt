@@ -1,4 +1,4 @@
-Hive Studio 0.8.0 | Windows test preview
+Hive Studio 1.0.0 | Windows test preview
 
 This preview is unsigned. Windows may warn you before launch. Download only from
 the Hive project, check its published SHA-256 digest and keep your system
@@ -26,5 +26,7 @@ The editor runs locally. The Windows app keeps its own browser profile under
 or switching devices. Keep a backup when testing an existing project.
 
 The preview works with the same subset of project features as the web editor.
+It is a portable ZIP. It does not register associations or install an updater.
+Keep the previous build separately and back up your projects before upgrading.
 For more information see the Studio guides in the Hive repository.
 https://github.com/zemanisteragues/hive
