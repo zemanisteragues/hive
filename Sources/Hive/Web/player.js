@@ -149,7 +149,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             view.svg.remove();
             view.svg = undefined;
             view.paint = paint;
-        });
+        }, !paused);
         if (view.shared?.paint) {
             view.paint = view.shared.paint;
             return view;
@@ -213,7 +213,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         }
     }
 
-    function advance(dt) {
+    function advance(dt, scheduled = false) {
         if (destroyed || !Number.isFinite(dt) || dt < 0) return;
         inputChanged = false;
         updates++;
@@ -234,7 +234,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
                 prior = undefined;
             }
         }
-        current.paint(current.elapsed);
+        current.paint(current.elapsed, undefined, scheduled && !prior);
         if (bound.length) bind(current);
         if (!prior) pending = false;
     }
@@ -347,7 +347,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const rate = frameRate();
             if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
                 === Math.floor((last + 0.5) * rate / 1000)) return;
-            advance((now - last) / 1000);
+            advance((now - last) / 1000, true);
         }
         last = now;
     }
@@ -398,6 +398,6 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             current = { clip: current.clip, elapsed: current.elapsed };
             stage.replaceChildren();
         },
-        reset, advance
+        reset, advance(dt) { advance(dt); }
     });
 }

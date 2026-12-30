@@ -165,12 +165,101 @@ function createHiveCrowd() {
         return { width, height, render };
     }
 
-    function surfaces({ render }) {
+    // A document CSS canvas lets rapid peers display the same pixels without
+    // issuing a separate GPU copy for each destination. The screen-facing
+    // drawing gets only one update, after this animation callback's players
+    // have chosen their poses. A leader always retains a real 2D bitmap.
+    const minimumPeers = 16;
+    const displayNames = new WeakMap();
+    function sharedDisplay(clip, frames) {
+        let getContext;
+        try {
+            if (!window.CSS?.supports("background-image", "-webkit-canvas(hive)")) return;
+            getContext = document.getCSSCanvasContext?.bind(document);
+            if (!getContext) return;
+        } catch { return; }
+        const pending = new Set(), visible = new Set();
+        let source, time, display, background, failed = false;
+        function release() {
+            if (display && !visible.size) {
+                display.canvas.width = 0;
+                display = undefined;
+            }
+        }
+        function remove(view) {
+            const queued = pending.delete(view);
+            if (!visible.delete(view)) return queued;
+            view.ctx.canvas.style.background = "";
+            release();
+            return true;
+        }
+        function update() {
+            if (pending.size < minimumPeers || frames.get(time) !== source) return false;
+            try {
+                const { width, height } = source;
+                if (!display || display.canvas.width !== width || display.canvas.height !== height) {
+                    // Names live in the document. Reuse one per exported clip,
+                    // including across teardown and later remounts.
+                    let name = displayNames.get(clip);
+                    if (!name) {
+                        name = "hive-" + crypto.getRandomValues(new Uint32Array(3)).join("-");
+                        displayNames.set(clip, name);
+                    }
+                    display = getContext("2d", name, width, height);
+                    display.globalCompositeOperation = "copy";
+                    background = "center / 100% 100% no-repeat -webkit-canvas(" + name + ")";
+                }
+                display.drawImage(source, 0, 0);
+                return true;
+            } catch {
+                failed = true;
+                return false;
+            }
+        }
+        function flush() {
+            // Missing peers have paused or skipped this update under a
+            // different cap. Restore their own pose before advancing the group.
+            for (const view of visible) if (!pending.has(view)) {
+                remove(view);
+                view.draw();
+            }
+            if (update()) {
+                for (const view of pending) if (!visible.has(view)) {
+                    const ctx = view.ctx;
+                    ctx.resetTransform();
+                    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+                    ctx.canvas.style.background = background;
+                    visible.add(view);
+                }
+            } else {
+                for (const view of pending) {
+                    remove(view);
+                    view.draw();
+                }
+            }
+            pending.clear();
+            source = undefined;
+        }
+        function share(view, candidate, t) {
+            if (failed || source && source !== candidate) return false;
+            if (!source) {
+                source = candidate;
+                time = t;
+                queueMicrotask(flush);
+            }
+            pending.add(view);
+            return true;
+        }
+        return { remove, share };
+    }
+
+    function surfaces({ render }, clip, entry) {
         // Never retain an extra bitmap per time. A visible canvas can be a
         // source for a peer only at its exact time and backing resolution.
         // Repainting, resizing and unmounting invalidate this reference.
         const frames = new Map();
-        return (root, host) => {
+        const display = sharedDisplay(clip, frames);
+        return (root, host, defer) => {
             const canvas = document.createElement("canvas");
             const ctx = canvas.getContext("2d");
             if (!ctx) return null;
@@ -181,23 +270,39 @@ function createHiveCrowd() {
                 if (frames.get(key) === canvas) frames.delete(key);
                 key = undefined;
             }
-            const paint = (t, hit) => {
+            const view = { ctx, draw };
+            function draw() {
+                const w = canvas.width, h = canvas.height;
+                ctx.resetTransform();
+                ctx.clearRect(0, 0, w, h);
+                const source = frames.get(time);
+                if (source && source.width === w && source.height === h) {
+                    ctx.drawImage(source, 0, 0);
+                } else {
+                    frames.set(time, canvas);
+                    render(ctx, w, h, time);
+                }
+            }
+            const paint = (t, hit, scheduled) => {
                 time = t;
                 if (ratio !== devicePixelRatio) resize();
                 const w = canvas.width, h = canvas.height;
                 if (!w || !h) return;
                 if (!hit) {
-                    if (key === t) return;
-                    forget();
-                    key = t;
-                    const source = frames.get(t);
-                    ctx.resetTransform();
-                    ctx.clearRect(0, 0, w, h);
-                    if (source && source.width === w && source.height === h) {
-                        ctx.drawImage(source, 0, 0);
+                    if (key === t) {
+                        // An explicit advance(0) must also materialize a CSS
+                        // peer's pixels for synchronous canvas readback.
+                        if (!scheduled && display?.remove(view)) draw();
                         return;
                     }
-                    frames.set(t, canvas);
+                    forget();
+                    key = t;
+                    if (display && scheduled && entry.users > minimumPeers) {
+                        const source = frames.get(t);
+                        if (source && source.width === w && source.height === h && display.share(view, source, t)) return;
+                    }
+                    display?.remove(view);
+                    return draw();
                 }
                 render(ctx, w, h, t, hit);
             };
@@ -206,16 +311,29 @@ function createHiveCrowd() {
                 const w = Math.round(host.clientWidth * ratio), h = Math.round(host.clientHeight * ratio);
                 if (w === canvas.width && h === canvas.height) return;
                 forget();
+                display?.remove(view);
                 canvas.width = w;
                 canvas.height = h;
             };
-            const observer = new ResizeObserver(() => { resize(); paint(time); });
+            const observer = new ResizeObserver(() => {
+                resize();
+                if (key === undefined) paint(time);
+            });
             observer.observe(host);
-            paint(0);
+            // Avoid forcing layout between appends during a large autoplay
+            // mount. Explicit steps and paused mounts still paint immediately.
+            let closed = false;
+            if (display && defer && entry.users >= minimumPeers) {
+                queueMicrotask(() => { if (!closed && ratio === undefined) paint(time); });
+            } else paint(0);
             return {
                 paint,
                 hit(event) {
+                    // A host can dispatch a click in the mounting task, before
+                    // the deferred first paint has sized the backing bitmap.
+                    if (ratio !== devicePixelRatio) paint(time);
                     const r = canvas.getBoundingClientRect();
+                    if (!r.width || !r.height) return [];
                     const hit = { ids: [], x: (event.clientX - r.left) * canvas.width / r.width,
                         y: (event.clientY - r.top) * canvas.height / r.height };
                     paint(time, hit);
@@ -223,13 +341,15 @@ function createHiveCrowd() {
                 },
                 close() {
                     forget();
+                    closed = true;
+                    display?.remove(view);
                     observer.disconnect();
                 }
             };
         };
     }
 
-    function attach(clip, root, host, preferCanvas, promote) {
+    function attach(clip, root, host, preferCanvas, promote, autoplay) {
         if (!supported()) return null;
         let entry = entries.get(clip);
         if (!entry) {
@@ -244,9 +364,9 @@ function createHiveCrowd() {
         if (preferCanvas || entry.users > 0) {
             if (entry.mount === undefined) {
                 const pose = prepare(clip);
-                entry.mount = pose && surfaces(pose);
+                entry.mount = pose && surfaces(pose, clip, entry);
             }
-            view = entry.mount?.(root, host);
+            view = entry.mount?.(root, host, autoplay);
             if (view && entry.upgrade) {
                 entry.upgrade();
                 entry.upgrade = undefined;

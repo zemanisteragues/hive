@@ -443,6 +443,190 @@ for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web
     });
 }
 
+test("a click in the mounting task uses the final tile dimensions", async t => {
+    const page = await gridPage(t, "Examples/Pip");
+    const result = await page.evaluate(() => {
+        // Exercise the deferred path before the first microtask, including
+        // on browsers where CSS canvas itself is unavailable.
+        CSS.supports = () => true;
+        Object.defineProperty(document, "getCSSCanvasContext", { value: () => null });
+        const players = Array.from({ length: 17 }, () => {
+            const tile = host.appendChild(document.createElement("div"));
+            tile.style.cssText = "width:64px;height:64px";
+            return mount(tile);
+        });
+        const tile = host.lastElementChild;
+        const { left, top } = tile.getBoundingClientRect();
+        tile.firstElementChild.dispatchEvent(new MouseEvent("click", {
+            bubbles: true, clientX: left + 32, clientY: top + 35
+        }));
+        const canvas = tile.firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
+        const visible = canvas.getContext("2d").getImageData(0, 0, 64, 64).data.some(Boolean);
+        players.at(-1).advance(0);
+        const states = [players[0].state, players.at(-1).state];
+        players.forEach(p => p.destroy());
+        return [visible, ...states];
+    });
+    assert.deepEqual(result, [true, "Hello", "Hop"]);
+});
+
+test("remounting before the shared display flush discards stale draws and releases the bitmap", async t => {
+    const page = await gridPage(t, "web/players");
+    await page.evaluate(installFrameClock);
+    const result = await page.evaluate(async () => {
+        CSS.supports = () => true;
+        const allocations = [];
+        Object.defineProperty(document, "getCSSCanvasContext", {
+            value(type, name, width, height) {
+                const canvas = Object.assign(document.createElement("canvas"), { width, height });
+                allocations.push(canvas);
+                return canvas.getContext(type);
+            }
+        });
+        function batch() {
+            const players = Array.from({ length: 24 }, () => {
+                const tile = host.appendChild(document.createElement("div"));
+                tile.style.cssText = "width:64px;height:64px";
+                return mount(tile);
+            });
+            frame(0);
+            frame(125);
+            return () => {
+                players.forEach(player => player.destroy());
+                host.replaceChildren();
+            };
+        }
+        const removeFirst = batch();
+        removeFirst();
+        const removeSecond = batch();
+        await Promise.resolve();
+        const ready = [allocations.length, allocations[0]?.width, pendingFrames()];
+        removeSecond();
+        await Promise.resolve();
+        return [ready, allocations.map(canvas => canvas.width), pendingFrames()];
+    });
+    assert.deepEqual(result, [[1, 64, 1], [0], 0]);
+});
+
+if (engine === "webkit") for (const dpr of [1, 2]) {
+    test("independent WebKit players share only the same rendered pose at " + dpr + "×", async t => {
+        const page = await gridPage(t, "Examples/Pip", {
+            viewport: { width: 480, height: 480 }, deviceScaleFactor: dpr,
+        });
+        await page.mouse.move(479, 479);
+        await page.evaluate(installFrameClock);
+        await page.evaluate(() => {
+            document.body.style.margin = 0;
+            host.style.cssText = "display:grid;grid-template-columns:repeat(5,96px);width:480px";
+            window.players = Array.from({ length: 25 }, () => {
+                const tile = host.appendChild(document.createElement("div"));
+                tile.style.height = "96px";
+                return mount(tile);
+            });
+            window.surface = i => host.children[i].firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
+            frame(0);
+            frame(125);
+        });
+        // CSS backgrounds are composited separately from the transparent
+        // destination bitmap. Compare the actual page screenshot to the leader.
+        async function tile(index) {
+            const png = await page.screenshot({
+                clip: { x: index % 5 * 96, y: Math.floor(index / 5) * 96, width: 96, height: 96 }
+            });
+            return page.evaluate(async bytes => {
+                const image = new Image();
+                image.src = "data:image/png;base64," + bytes;
+                await image.decode();
+                const canvas = document.createElement("canvas");
+                canvas.width = image.width;
+                canvas.height = image.height;
+                canvas.getContext("2d").drawImage(image, 0, 0);
+                return canvas.toDataURL();
+            }, png.toString("base64"));
+        }
+        const supportsSharing = await page.evaluate(() => typeof document.getCSSCanvasContext === "function" &&
+            CSS.supports("background-image", "-webkit-canvas(hive)"));
+        if (supportsSharing) assert.match(await page.evaluate(() => surface(3).style.backgroundImage), /-webkit-canvas/);
+        const pose = await tile(0);
+        assert.ok(pose.length > 1000);
+        assert.ok(await tile(3) === pose, "the shared tile differs from its leader");
+        assert.equal(await page.evaluate(() => {
+            players[7].advance(0);
+            return !surface(7).style.backgroundImage && surface(7).toDataURL() === surface(0).toDataURL();
+        }), true, "manual step must immediately restore the destination bitmap");
+        await page.evaluate(() => {
+            players[3].pause();
+            players[4].setFrameRates(2);
+            frame(250);
+        });
+        assert.ok(await tile(0) !== pose, "the leader stopped");
+        assert.ok(await tile(3) === pose, "the paused tile changed");
+        assert.ok(await tile(4) === pose, "a capped tile advanced early");
+        await page.evaluate(() => {
+            players[3].play();
+            frame(375);
+            frame(500);
+        });
+        assert.deepEqual(await page.evaluate(() => [0, 3, 4].map(i => players[i].time)), [0.5, 0.25, 0.5]);
+        assert.ok(await tile(4) === await tile(0), "capped tile could not rejoin");
+        assert.ok(await tile(3) !== await tile(0), "a resumed clock lost its offset");
+        await page.mouse.click(144, 52);
+        await page.evaluate(() => frame(625));
+        assert.deepEqual(await page.evaluate(() => players.slice(0, 3).map(p => p.state)), ["Hello", "Hop", "Hello"]);
+        await page.evaluate(() => {
+            frame(750);
+            players[0].destroy(); // remove the source before the pending microtask
+        });
+        assert.ok(await tile(2) === await tile(8), "stale pixels after deleting the leader");
+        await page.evaluate(() => { host.children[8].style.height = "72px"; });
+        await page.waitForFunction(dpr => surface(8).height === 72 * dpr, dpr, { polling: 25 });
+        assert.equal(await page.evaluate(() => surface(8).style.backgroundImage), "");
+        await page.evaluate(() => frame(875));
+        assert.equal(await page.evaluate(() => surface(8).height), 72 * dpr);
+        assert.ok(await tile(2) === await tile(9), "other players changed when a peer resized");
+        await page.evaluate(() => players.forEach(player => player.destroy()));
+        assert.equal(await page.evaluate(() => pendingFrames()), 0);
+    });
+}
+
+for (const fault of ["missing", "getter", "throws", "null"]) {
+    test("dense automatic playback handles an unavailable CSS canvas (" + fault + ")", async t => {
+        const page = await gridPage(t, "web/players");
+        await page.evaluate(installFrameClock);
+        const results = await page.evaluate(async fault => {
+            CSS.supports = () => true;
+            let calls = 0;
+            Object.defineProperty(document, "getCSSCanvasContext", {
+                get() {
+                    if (fault === "getter") throw new Error("Blocked CSS canvas API");
+                    return fault === "missing" ? undefined : () => {
+                        calls++;
+                        if (fault === "throws") throw new Error("Blocked CSS canvas");
+                        return null;
+                    };
+                }
+            });
+            const players = Array.from({ length: 24 }, () => {
+                const tile = host.appendChild(document.createElement("div"));
+                tile.style.cssText = "width:64px;height:64px";
+                return mount(tile);
+            });
+            const tile = i => host.children[i].firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
+            frame(0);
+            frame(125);
+            await Promise.resolve();
+            const first = tile(8).toDataURL();
+            frame(250);
+            await Promise.resolve();
+            const second = tile(8).toDataURL();
+            const same = second === tile(0).toDataURL();
+            players.forEach(p => p.destroy());
+            return [calls, first !== second, same, pendingFrames()];
+        }, fault);
+        assert.deepEqual(results, [["missing", "getter"].includes(fault) ? 0 : 1, true, true, 0]);
+    });
+}
+
 test("Canvas inversion stays accurate near a flat Bézier time tangent", async t => {
     const page = await openPage(t);
     await page.setContent('<body style="margin:0"><main style="width:200px;height:200px"></main>');
