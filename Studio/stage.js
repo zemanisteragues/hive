@@ -40,6 +40,7 @@ export function stage(app) {
     paper.style.left = ((w-pw)/2+dx) + 'px'
     paper.style.top = ((h-ph)/2+dy) + 'px'
     $('fit').textContent = Math.max(1,Math.round(ratio*100)) + '%'
+    $('fit').ariaLabel = 'Fit artboard at ' + $('fit').textContent
     overlay.setAttribute('viewBox',`0 0 ${width} ${height}`)
     highlight()
   }

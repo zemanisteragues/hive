@@ -40,7 +40,15 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - name: Build portable x64 ZIP with locked packages
-        run: python Windows/package.py
+        shell: pwsh
+        run: |
+          python Windows/package.py 2>&1 | Tee-Object -Variable output
+          if ($LASTEXITCODE -ne 0) {
+            $reason = ($output | Where-Object { $_ -match 'error|failed|missing|mismatch|outdated' } | Select-Object -First 3) -join ' '
+            if (!$reason) { $reason = ($output | Select-Object -Last 3) -join ' ' }
+            Write-Output "::error title=Windows package build failed::$reason"
+            exit 1
+          }
       - name: Provision WebView2 if the runner lacks the runtime
         shell: pwsh
         run: |

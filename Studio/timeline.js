@@ -45,6 +45,7 @@ export function timeline(app) {
     mark(null)
     $('scrub').max = $('frame').max = clip.duration
     $('rate').textContent = clip.fps + ' fps'
+    $('rate').ariaLabel = 'Frame rate and duration, ' + $('rate').textContent
     $('total').textContent = '/ ' + clip.duration
     $('add-key').disabled = !layer || layer.locked
     $('loop').innerHTML = icon(clip.loop)
