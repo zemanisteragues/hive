@@ -4,7 +4,9 @@ const $ = id => document.getElementById(id)
 const seconds = clip => clip.duration / clip.fps * (clip.loop === 'pingpong' ? 2 : 1)
 const tracks = new Map()
 let context, instance, controller, revision = 0
-const track = clip => tracks.get(clip.id)
+// A timeline ID only needs to be unique within its artboard.
+const key = state => JSON.stringify([state.board.id,state.clip.id])
+const track = state => tracks.get(key(state))
 
 export function resetAudio() {
   stopAudio()
@@ -18,9 +20,10 @@ export function stopAudio() {
 
 // Schedule at most one clip cycle at a time. Web Audio time is the master
 // clock during playback. Starting each cycle from absolute time avoids drift.
-export function startAudio(clip,startFrame) {
+export function startAudio(state,startFrame) {
   stopAudio()
-  const item = track(clip)
+  const { clip } = state
+  const item = track(state)
   if (!item || !item.volume) return
   context.resume().catch(() => {})
   const origin = context.currentTime - startFrame/clip.fps
@@ -74,8 +77,14 @@ export function installMedia(app, showDialog, download) {
   const modal = $('media'), form = $('media-form')
   const status = $('media-status'), progress = $('media-progress')
   const format = $('movie-format'), input = $('audio-input')
+  let reading = false
+  function endRead() {
+    revision++
+    reading = false
+    if (!controller) $('media-options').disabled = $('movie-submit').disabled = false
+  }
   function update() {
-    const clip = app.state.clip, item = track(clip)
+    const clip = app.state.clip, item = track(app.state)
     $('audio-settings').hidden = !item
     $('audio-name').textContent = item?.file.name ?? 'No soundtrack'
     $('audio-trim').max = Math.max(0,(item?.buffer.duration || 0)-0.01)
@@ -96,43 +105,47 @@ export function installMedia(app, showDialog, download) {
   input.onchange = async () => {
     const file = input.files[0], clip = app.state.clip
     input.value = ''
-    if (!file) return
+    if (!file || controller) return
     const current = ++revision
     try {
       if (file.size > 32*1024*1024) throw Error('Choose an audio file under 32 MiB.')
+      reading = true
+      $('media-options').disabled = $('movie-submit').disabled = true
       status.textContent = 'Reading audio…'
       context ??= new AudioContext()
-      const buffer = await context.decodeAudioData(await file.arrayBuffer())
+      const bytes = await file.arrayBuffer()
+      if (current !== revision) return
+      const buffer = await context.decodeAudioData(bytes)
       if (current !== revision || clip !== app.state.clip || !modal.open) return
       if (buffer.duration > 600 || buffer.duration <= 0) throw Error('Choose up to 10 minutes of audio.')
-      tracks.set(clip.id,{buffer,file,volume:1,trim:0})
+      tracks.set(key(app.state),{buffer,file,volume:1,trim:0})
       update()
     } catch (error) { if (current === revision) status.textContent = error.message }
+    finally { if (current === revision) endRead() }
   }
   for (const field of ['audio-volume','audio-trim']) $(field).oninput = () => {
-    const item = track(app.state.clip)
+    const item = track(app.state)
     if (!item) return
     item.volume = Number($('audio-volume').value)/100
     item.trim = Number($('audio-trim').value)
     update()
   }
-  $('audio-remove').onclick = () => { revision++; tracks.delete(app.state.clip.id); update() }
+  $('audio-remove').onclick = () => { revision++; tracks.delete(key(app.state)); update() }
   format.onchange = update
   $('movie-close').onclick = () => {
     if (controller) controller.abort()
-    else { revision++; modal.close() }
+    else { endRead(); modal.close() }
   }
   modal.oncancel = e => {
     if (controller) { e.preventDefault(); controller.abort() }
-    revision++
+    else endRead()
   }
   form.onsubmit = async e => {
     e.preventDefault()
-    if (controller) return
-    revision++
+    if (controller || reading) return
     const {board,clip,project} = app.state
     const ext = format.value
-    const item = track(clip)
+    const item = track(app.state)
     controller = new AbortController()
     progress.hidden = false
     progress.value = 0

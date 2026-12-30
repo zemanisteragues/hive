@@ -7,7 +7,7 @@ import { decorate, icon } from './icons.js'
 import { properties, updateValues } from './properties.js'
 import { timeline } from './timeline.js'
 import { stage } from './stage.js'
-import { imageLayer } from './images.js'
+import { imageLayer, checkedImages } from './images.js'
 import { installMedia,resetAudio } from './media.js'
 import { organizer } from './organizer.js'
 import { interactionEditor } from './interaction-editor.js'
@@ -57,7 +57,7 @@ let state
 try {
   if (primary) previousDraft = localStorage.getItem(draft)
   if (previousDraft) {
-    state = new Session(parseProject(previousDraft))
+    state = new Session(await checkedImages(parseProject(previousDraft)))
     state.baseline = null
   }
 } catch {
@@ -350,7 +350,8 @@ async function showVersions() {
       open.append(name,date)
       open.onclick = async () => {
         try {
-          const copy = parseProject(await readCheckpoint(key))
+          const copy = await checkedImages(parseProject(await readCheckpoint(key)))
+          if (!$('recovery').open) return
           $('recovery').close()
           replaceWith(copy,true)
         } catch { label.textContent = 'This version could not be read. Try another one.' }
@@ -435,7 +436,7 @@ if (native) window.addEventListener('hive-open-project', async event => {
       throw Error('Project exceeds the size limit.')
     }
     const bytes = Uint8Array.from(atob(base64),char => char.charCodeAt(0))
-    const project = await decodeProject(bytes)
+    const project = await checkedImages(await decodeProject(bytes))
     if (current !== opening) return respond('cancel')
     replaceWith(project,false,respond)
   } catch (error) {
@@ -449,7 +450,7 @@ async function openFile(file) {
   time.stop()
   try {
     if (file.size > limits.fileBytes) throw Error('Studio opens .hive and .hivepack projects up to 8 MiB.')
-    const project = await decodeProject(new Uint8Array(await file.arrayBuffer()))
+    const project = await checkedImages(await decodeProject(new Uint8Array(await file.arrayBuffer())))
     if (current === opening) replaceWith(project)
   } catch (error) { notice(error.message) }
 }

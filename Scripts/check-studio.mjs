@@ -709,18 +709,115 @@ test('static SVG is imported as an embedded bitmap, survives saving and renders 
   assert.equal(await page.locator('#scene image').count(),1)
 })
 
-test('video dialog previews a local track and downloads a GIF without mixing in audio', async t => {
-  const page = await open(t)
-  await upload(page,Buffer.from(JSON.stringify(createProject('Short',100,100,24,12))),'Short')
-  await page.locator('#add-rect').click()
-  await page.locator('#export').click()
-  await page.locator('#movie').click()
+function testWav() {
   const wav = Buffer.alloc(16044)
   wav.write('RIFF'); wav.writeUInt32LE(wav.length-8,4); wav.write('WAVEfmt ',8)
   wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20); wav.writeUInt16LE(1,22)
   wav.writeUInt32LE(8000,24); wav.writeUInt32LE(16000,28); wav.writeUInt16LE(2,32)
   wav.writeUInt16LE(16,34); wav.write('data',36); wav.writeUInt32LE(wav.length-44,40)
   wav.writeInt16LE(16000,4000)
+  return wav
+}
+
+test('damaged embedded PNGs cannot replace the current project or its draft', async t => {
+  const page = await open(t)
+  await blank(page,'Keep edits')
+  await page.locator('#add-rect').click()
+  const draft = () => page.evaluate(() => localStorage.getItem('hive.studio.draft.v1'))
+  const before = await draft()
+  const source = new URL('../Tests/HiveTests/Fixtures/StudioMotion.hive',import.meta.url)
+  const project = JSON.parse(await readFile(source,'utf8'))
+  const layer = project.boards[0].layers[0]
+  const png = Buffer.from(layer.imageData,'base64')
+  // An intact PNG header and end marker alone do not prove that pixels can decode.
+  const empty = Buffer.concat([png.subarray(0,33),Buffer.alloc(20),png.subarray(-12)])
+  for (const [data, error] of [[png.subarray(0,24),'Invalid image data'],[empty,'Unreadable embedded PNG']]) {
+    layer.imageData = data.toString('base64')
+    await page.locator('#upload').setInputFiles({
+      name:'broken.hive', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(project)),
+    })
+    await page.locator('#message').filter({hasText:error}).waitFor()
+    assert.equal(await page.locator('#confirm').isVisible(),false)
+    assert.equal(await page.locator('#project-name').inputValue(),'Keep edits')
+    assert.equal(await draft(),before)
+  }
+  await page.reload()
+  await page.locator('#scene rect[data-layer]').waitFor()
+  assert.equal(await page.locator('#project-name').inputValue(),'Keep edits')
+})
+
+test('audio is scoped to the active board when two timelines have the same ID', async t => {
+  const page = await open(t)
+  const project = createProject('Two boards')
+  const other = createProject().boards[0]
+  other.name = 'Second board'
+  other.clips[0].id = project.boards[0].clips[0].id
+  project.boards.push(other)
+  await upload(page,Buffer.from(JSON.stringify(project)),project.name)
+  const movie = async () => {
+    await page.locator('#export').click()
+    await page.locator('#movie').click()
+  }
+  await movie()
+  await page.locator('#audio-input').setInputFiles({name:'first.wav',mimeType:'audio/wav',buffer:testWav()})
+  await page.locator('#waveform').waitFor()
+  for (const [index,name] of [['1','No soundtrack'],['0','first.wav']]) {
+    await page.locator('#movie-close').click()
+    await page.locator('#manage-boards').click()
+    await page.locator('#board-switch').selectOption(index)
+    await page.locator('#organizer [data-close]').click()
+    await movie()
+    assert.equal(await page.locator('#audio-name').textContent(),name)
+  }
+})
+
+test('an unfinished audio replacement blocks export and cannot attach after cancellation', async t => {
+  const page = await open(t)
+  const movie = async () => {
+    await page.locator('#export').click()
+    await page.locator('#movie').click()
+  }
+  await movie()
+  const input = page.locator('#audio-input'), submit = page.locator('#movie-submit')
+  await input.setInputFiles({name:'first.wav',mimeType:'audio/wav',buffer:testWav()})
+  await page.locator('#waveform').waitFor()
+  await page.evaluate(() => {
+    AudioContext.prototype.decodeAudioData = function() {
+      return new Promise(resolve => {
+        window.finishDecode = () => {
+          delete window.finishDecode
+          resolve(this.createBuffer(1,8000,8000))
+        }
+      })
+    }
+  })
+  for (const action of ['escape','done','complete']) {
+    await input.setInputFiles({name:'replacement.wav',mimeType:'audio/wav',buffer:testWav()})
+    await page.waitForFunction(() => !!window.finishDecode)
+    assert.equal(await submit.isEnabled(),false)
+    await page.evaluate(() => document.querySelector('#media-form').requestSubmit())
+    assert.equal(await page.locator('#movie-close').textContent(),'Done')
+    if (action !== 'complete') {
+      if (action === 'escape') await page.keyboard.press('Escape')
+      else await page.locator('#movie-close').click()
+      await page.locator('#media').waitFor({state:'hidden'})
+      await movie()
+      assert.equal(await submit.isEnabled(),true)
+    }
+    await page.evaluate(() => window.finishDecode())
+    assert.equal(await submit.isEnabled(),true)
+    assert.equal(await page.locator('#audio-name').textContent(),action === 'complete' ? 'replacement.wav' : 'first.wav')
+  }
+})
+
+
+test('video dialog previews a local track and downloads a GIF without mixing in audio', async t => {
+  const page = await open(t)
+  await upload(page,Buffer.from(JSON.stringify(createProject('Short',100,100,24,12))),'Short')
+  await page.locator('#add-rect').click()
+  await page.locator('#export').click()
+  await page.locator('#movie').click()
+  const wav = testWav()
   await page.locator('#audio-input').setInputFiles({name:'click.wav',mimeType:'audio/wav',buffer:wav})
   await page.locator('#waveform').waitFor()
   await page.locator('#audio-trim').fill('0.1')

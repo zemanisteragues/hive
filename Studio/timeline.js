@@ -133,7 +133,7 @@ export function timeline(app) {
     mark(null)
     const state = app.state, { fps, duration, loop } = state.clip
     const start = state.frame === duration ? 0 : state.frame
-    const clock = startAudio(state.clip,start)
+    const clock = startAudio(state,start)
     const now = performance.now()
     $('play').ariaPressed = 'true'
     $('play').title = $('play').ariaLabel = 'Pause'

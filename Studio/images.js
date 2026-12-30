@@ -34,15 +34,35 @@ export async function imageLayer(file, board) {
 }
 
 export function imageSource(data) {
-  if (typeof data !== 'string' || data.length < 32 || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) {
+  if (typeof data !== 'string' || data.length < 64 || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) {
     throw Error('Invalid image data.')
   }
   if (data.startsWith('iVBORw0KGgo')) {
     const header = atob(data.slice(0,32))
+    const end = atob(data.slice(-20))
+    if (header.slice(8,16) !== '\x00\x00\x00\x0dIHDR' || !end.endsWith('\x00\x00\x00\x00IEND\xaeB\x60\x82')) {
+      throw Error('Incomplete embedded PNG. Reimport the original image.')
+    }
     const bytes = new DataView(Uint8Array.from(header,c => c.charCodeAt(0)).buffer)
-    if (header.slice(12,16) === 'IHDR' && [16,20].every(i => bytes.getUint32(i) > 0 && bytes.getUint32(i) <= side)) {
+    if ([16,20].every(i => bytes.getUint32(i) > 0 && bytes.getUint32(i) <= side)) {
       return 'data:image/png;base64,' + data
     }
   }
   throw Error('Studio opens embedded PNGs up to 4096 × 4096. Reimport the original image.')
+}
+
+// The outer SVG can render successfully even when an embedded PNG is broken.
+// Verify decoded pixels before replacing a document or committing its draft.
+export async function checkedImages(project) {
+  const seen = new Set()
+  for (const board of project.boards) for (const layer of board.layers) {
+    if (layer.type !== 'image' || seen.has(layer.imageData)) continue
+    const image = new Image()
+    image.src = imageSource(layer.imageData)
+    try { await image.decode() }
+    catch { throw Error('Unreadable embedded PNG. Reimport the original image.') }
+    finally { image.removeAttribute('src') }
+    seen.add(layer.imageData)
+  }
+  return project
 }
