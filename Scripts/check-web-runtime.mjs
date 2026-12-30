@@ -368,21 +368,45 @@ for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web
                 const target = document.querySelector("aside");
                 window.reference = mount(target, { renderer: "canvas", autoplay: false });
                 window.original = target.firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
-                window.compareCells = () => {
+                window.compareCells = engine => {
                     const { width, height } = original;
+                    if (canvas.width !== width * 3 || canvas.height !== height * 2 || grid.time !== reference.time)
+                        throw new Error(`Grid ${canvas.width}×${canvas.height} at ${grid.time}, reference ${width}×${height} at ${reference.time}`);
                     const expected = original.getContext("2d").getImageData(0, 0, width, height).data;
                     if (!expected.some(Boolean)) throw new Error("Empty reference image");
                     const ctx = canvas.getContext("2d");
-                    return Array.from({ length: 6 }, (_, i) => {
+                    for (let i = 0; i < 6; i++) {
                         const pixels = ctx.getImageData(i % 3 * width, Math.floor(i / 3) * height, width, height).data;
-                        return i === 5 ? !pixels.some(Boolean) : pixels.every((value, j) => value === expected[j]);
-                    });
+                        if (i === 5) {
+                            if (pixels.some(Boolean)) throw new Error("Unused cell has visible content");
+                            continue;
+                        }
+                        // Compare the exact 8-bit premultiplied colors. Linux WebKit
+                        // can read the same stored red (7 at alpha 34) as 52 or 53
+                        // after copying a tile. Alpha and opaque RGB stay exact.
+                        const premultiply = (value, alpha) => Math.round(value * alpha / 255);
+                        let changed = 0, peak = 0, offset = 0;
+                        for (let j = 0; j < pixels.length; j += 4) {
+                            const a = pixels[j + 3], b = expected[j + 3];
+                            let delta = Math.abs(a - b);
+                            for (let k = 0; k < 3; k++) {
+                                delta = Math.max(delta, Math.abs(premultiply(pixels[j + k], a) - premultiply(expected[j + k], b)));
+                            }
+                            if (delta > 0) changed++;
+                            if (delta > peak) { peak = delta; offset = j; }
+                        }
+                        if (peak > 0) {
+                            const rgba = data => data.slice(offset, offset + 4).join(",");
+                            throw new Error(`${engine} cell ${i} at ${grid.time}s: ${changed}/${width * height} pixels changed, ` +
+                                `peak ${peak} at pixel ${offset / 4}, [${rgba(pixels)}] vs [${rgba(expected)}]`);
+                        }
+                    }
                 };
                 grid.advance(0.375);
                 reference.advance(0.375);
             });
             assert.equal(await page.getByRole("img", { name: "Five Pips" }).count(), 1);
-            assert.deepEqual(await page.evaluate(() => compareCells()), Array(6).fill(true));
+            await page.evaluate(engine => compareCells(engine), engine);
             await page.evaluate(() => { host.hidden = true; });
             await page.waitForFunction(() => canvas.width === 0 && canvas.height === 0);
             await page.evaluate(() => {
@@ -393,7 +417,7 @@ for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web
                 document.querySelector("aside").style.cssText = "width:80px;height:80px";
             });
             await page.waitForFunction(() => canvas.width === 240 && canvas.height === 160 && original.width === 80);
-            assert.deepEqual(await page.evaluate(() => compareCells()), Array(6).fill(true));
+            await page.evaluate(engine => compareCells(engine), engine);
             await page.evaluate(() => { grid.destroy(); reference.destroy(); });
         });
 
