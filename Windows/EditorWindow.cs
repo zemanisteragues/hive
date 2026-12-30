@@ -21,14 +21,16 @@ internal sealed partial class EditorWindow : Form
     private ProjectFile currentProject;
     private bool closing;
     private bool checkingClose;
+    private bool performance;
 
     [STAThread]
     private static int Main(string[] args)
     {
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        var test = args.Length == 1 && args[0] == "--check-installation";
-        var window = new EditorWindow(test, !test && args.Length == 1 ? args[0] : null);
+        var benchmark = args.Length == 1 && args[0] == "--check-performance";
+        var test = benchmark || (args.Length == 1 && args[0] == "--check-installation");
+        var window = new EditorWindow(test, !test && args.Length == 1 ? args[0] : null) { performance = benchmark };
         using (window) Application.Run(window);
         window.check?.CleanUp();
         return window.ExitCode;
@@ -94,7 +96,8 @@ internal sealed partial class EditorWindow : Form
             InstallMenus();
             if (check != null)
             {
-                await check.Run(core, OpenProjectAsync);
+                if (performance) await PerformanceCheck.Run(core);
+                else await check.Run(core, OpenProjectAsync);
                 ExitCode = 0;
                 Close();
             }

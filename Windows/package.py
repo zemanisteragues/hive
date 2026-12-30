@@ -27,7 +27,7 @@ def require(value, message):
 def native_version():
     """Bind an archive to its native code too, even if Studio files didn't change."""
     digest = hashlib.sha256()
-    sources = [*HOST.glob("*.cs"), HOST / "Hive.ico", HOST / "app.manifest",
+    sources = [*HOST.glob("*.cs"), HOST / "PerformanceProbe.js", HOST / "Hive.ico", HOST / "app.manifest",
                HOST / "HiveStudio.csproj", HOST / "packages.lock.json"]
     for source in sorted(sources, key=lambda path: path.name):
         data = source.read_bytes()

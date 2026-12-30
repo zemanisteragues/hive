@@ -26,6 +26,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" GeneratePathProperty="true" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="PerformanceProbe.js" LogicalName="HiveStudio.PerformanceProbe.js" />
     <EmbeddedResource Include="$(StudioRoot)/index.html;$(StudioRoot)/*.js;$(StudioRoot)/*.css"
                       LogicalName="studio/%(Filename)%(Extension)" WithCulture="false" />
     <EmbeddedResource Include="$(StudioRoot)/assets/*.woff2;$(StudioRoot)/assets/*.svg;$(StudioRoot)/assets/*.png"
