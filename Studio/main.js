@@ -24,10 +24,34 @@ const token = () => id().replaceAll('-','')
 const metadata = document.body.dataset
 metadata.documentId = token()
 let pendingSave, historyError = false
+// Only one Windows window restores and updates the shared startup draft.
+// Every window keeps independent versions and can reopen them after a crash.
+const primary = !native || !navigator.locks || await new Promise(resolve => {
+  navigator.locks.request('hive-studio-startup',{ifAvailable:true},lock => {
+    resolve(!!lock)
+    if (lock) return new Promise(release => addEventListener('pagehide',release,{once:true}))
+  }).catch(() => resolve(true))
+})
+function theme(next) {
+  const light = next === 'light' || next === 'system' && matchMedia('(prefers-color-scheme: light)').matches
+  document.documentElement.dataset.theme = light ? 'light' : 'dark'
+  $('theme').textContent = 'Appearance · ' + next
+  $('theme').dataset.mode = next
+}
+try { theme(['light','system'].includes(localStorage.getItem('hive.theme')) ? localStorage.getItem('hive.theme') : 'dark') }
+catch { theme('dark') }
+$('theme').onclick = () => {
+  const next = { dark:'light',light:'system',system:'dark' }[$('theme').dataset.mode]
+  theme(next)
+  try { localStorage.setItem('hive.theme',next) } catch { /* Session preference only. */ }
+}
+matchMedia('(prefers-color-scheme: light)').onchange = () => {
+  if ($('theme').dataset.mode === 'system') theme('system')
+}
 let previousDraft = null
 let state
 try {
-  previousDraft = localStorage.getItem(draft)
+  if (primary) previousDraft = localStorage.getItem(draft)
   if (previousDraft) {
     state = new Session(parseProject(previousDraft))
     state.baseline = null
@@ -50,10 +74,15 @@ function status(message, error = false) {
   document.body.dataset.dirty = String(state.dirty)
 }
 function keepDraft() {
-  checkpoint(metadata.documentId,state.project.name,state.json).catch(() => {
+  const current = state.json
+  checkpoint(metadata.documentId,state.project.name,current).then(() => {
+    if (!primary && current === state.json && state.dirty) status('Recovery copy')
+  }).catch(() => {
+    if (!primary && current === state.json) status('Save a copy',true)
     if (!historyError) notice('Version history unavailable. Save a .hive file to keep your work.')
     historyError = true
   })
+  if (!primary) return
   try {
     if (localStorage.getItem(draft) !== previousDraft) throw Error('Another tab changed the local draft. Save a .hive copy here.')
     localStorage.setItem(draft,state.json)
@@ -273,8 +302,11 @@ function showDialog(dialog, trigger) {
   dialog.showModal()
 }
 for (const b of all('[data-help]')) b.onclick = () => { time.stop(); showDialog($('guide'),b) }
-function replaceWith(project, recovered = false) {
-  if (pendingSave) return notice('Wait for the project save to finish before switching.')
+function replaceWith(project, recovered = false, onResult) {
+  if (pendingSave || document.querySelector('dialog[open]')) {
+    onResult?.('cancel')
+    return notice('Finish saving or close the dialog before switching.')
+  }
   const load = () => {
     time.stop()
     closeDrawers()
@@ -284,9 +316,12 @@ function replaceWith(project, recovered = false) {
     if (recovered) state.baseline = null
     keepDraft()
     refresh(true)
+    onResult?.('ok')
   }
   if (!state.dirty) return load()
-  $('replace').onclick = () => { $('confirm').close(); load() }
+  let accepted = false
+  $('confirm').onclose = () => { if (!accepted) onResult?.('cancel') }
+  $('replace').onclick = () => { accepted = true; $('confirm').close(); load() }
   $('confirm').showModal()
 }
 async function showVersions() {
@@ -363,6 +398,27 @@ $('new').onclick = () => settings(true)
 $('sample').onclick = () => replaceWith(example())
 $('open').onclick = () => $('upload').click()
 let opening = 0
+if (native) window.addEventListener('hive-open-project', async event => {
+  const {base64,token} = event.detail ?? {}
+  if (!/^[0-9a-f]{32}$/.test(token)) return
+  const respond = result => {
+    metadata.openDocumentId = metadata.documentId
+    metadata.openResult = token + ':' + result
+  }
+  const current = ++opening
+  try {
+    if (typeof base64 !== 'string' || base64.length > 4 * Math.ceil(limits.fileBytes/3)) {
+      throw Error('Project exceeds the size limit.')
+    }
+    const bytes = Uint8Array.from(atob(base64),char => char.charCodeAt(0))
+    const project = await decodeProject(bytes)
+    if (current !== opening) return respond('cancel')
+    replaceWith(project,false,respond)
+  } catch (error) {
+    notice(error.message)
+    respond('error')
+  }
+})
 async function openFile(file) {
   if (!file) return
   const current = ++opening
