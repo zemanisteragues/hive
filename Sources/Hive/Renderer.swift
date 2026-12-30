@@ -8,6 +8,18 @@ final class Renderer {
     private let images = NSCache<NSData, CGImage>()
     private let paths = NSCache<NSString, CGPath>()
     private var paints: [String: CGColor] = [:]
+    private let sRGB = CGColorSpace(name: CGColorSpace.sRGB)
+    private let maxCachedStops = 128
+    private var gradients: [[PaintGradient.Stop]: CGGradient] = [:]
+    private struct RampKey: Hashable {
+        let stops: [PaintGradient.Stop]
+        let start, end: CGFloat
+        let width, height: Int
+        let deviceRGB: Bool
+    }
+    private var candidates: Set<RampKey> = []
+    private var ramps: [RampKey: CGImage] = [:]
+    private var rampBytes = 0
     private struct OutlineKey: Hashable {
         let type: Layer.Kind
         let width, height, radius, innerRadius: Double
@@ -66,11 +78,11 @@ final class Renderer {
         ctx.clip(to: rect)
         ctx.setFillColor(color(board.background))
         ctx.fill(rect)
-        drawChildren(ctx, scene: scene, parent: nil, bones: bones)
+        drawChildren(ctx, scene: scene, parent: nil, bones: bones, shadowed: false)
         ctx.restoreGState()
     }
 
-    private func drawChildren(_ ctx: CGContext, scene: Scene, parent: ID?, bones: Bool) {
+    private func drawChildren(_ ctx: CGContext, scene: Scene, parent: ID?, bones: Bool, shadowed: Bool) {
         guard let list = scene.children[parent] else { return }
         for i in list {
             let l = scene.layers[i]
@@ -88,6 +100,7 @@ final class Renderer {
             let isolate = (l.opacity < 1 || l.blend != "Normal") && scene.children[l.id] != nil
             if isolate { ctx.beginTransparencyLayer(auxiliaryInfo: nil) }
             if l.clip { ctx.clip(to: l.bounds) }
+            let hasShadow = shadowed || l.blur > 0
             if l.blur > 0 {
                 ctx.setShadow(offset: .zero, blur: min(l.blur, 256), color: color(l.fill))
             }
@@ -125,9 +138,9 @@ final class Renderer {
                 }
             case .group: break
             case .bone where !bones: break
-            default: paint(l, in: ctx)
+            default: paint(l, in: ctx, shadowed: hasShadow)
             }
-            drawChildren(ctx, scene: scene, parent: l.id, bones: bones)
+            drawChildren(ctx, scene: scene, parent: l.id, bones: bones, shadowed: hasShadow)
             if isolate { ctx.endTransparencyLayer() }
             ctx.restoreGState()
         }
@@ -181,27 +194,93 @@ final class Renderer {
         ctx.restoreGState()
     }
 
-    private func paint(_ l: Layer, in ctx: CGContext) {
+    private func gradient(_ stops: [PaintGradient.Stop]) -> CGGradient? {
+        if stops.count <= maxCachedStops, let cached = gradients[stops] { return cached }
+        let result = CGGradient(
+            colorsSpace: sRGB, colors: stops.map { color($0.color) } as CFArray,
+            locations: stops.map { CGFloat($0.offset) })
+        guard stops.count <= maxCachedStops else { return result }
+        if gradients.count >= 128 { gradients.removeAll(keepingCapacity: true) }
+        gradients[stops] = result
+        return result
+    }
+
+    private let spread: CGGradientDrawingOptions = [.drawsAfterEndLocation, .drawsBeforeStartLocation]
+
+    // A vertical gradient is invariant under horizontal motion. Reuse a
+    // device-sized bitmap while paths scroll past, preserving the exact
+    // subpixel phase of both stops and applying the current clip on each draw.
+    private func drawRamp(
+        _ gradient: CGGradient, stops: [PaintGradient.Stop], from a: CGPoint, to b: CGPoint, in ctx: CGContext
+    ) -> Bool {
+        let matrix = ctx.ctm
+        guard stops.count <= maxCachedStops, a.x == b.x, a.y != b.y, matrix.b == 0, matrix.c == 0, matrix.a != 0,
+            matrix.d != 0
+        else {
+            return false
+        }
+        let area = ctx.boundingBoxOfClipPath.applying(matrix).integral
+        guard area.width >= 128, area.width <= 4096, area.height > 0, area.height <= 4096,
+            area.width * area.height <= 2 * 1024 * 1024,
+            ctx.bitsPerComponent == 8, let space = ctx.colorSpace, space.model == .rgb
+        else { return false }
+        let deviceRGB = CFEqual(space, CGColorSpaceCreateDeviceRGB())
+        guard deviceRGB || (sRGB.map { CFEqual($0, space) } ?? false) else { return false }
+        let key = RampKey(
+            stops: stops, start: a.applying(matrix).y - area.minY,
+            end: b.applying(matrix).y - area.minY, width: Int(area.width), height: Int(area.height),
+            deviceRGB: deviceRGB)
+        let image: CGImage
+        if let cached = ramps[key] {
+            image = cached
+        } else {
+            // Let one-off exports and changing gradients draw directly.
+            if !candidates.contains(key) {
+                if candidates.count >= 128 { candidates.removeAll(keepingCapacity: true) }
+                candidates.insert(key)
+                return false
+            }
+            guard
+                let bitmap = CGContext(
+                    data: nil, width: key.width, height: key.height, bitsPerComponent: 8, bytesPerRow: 0,
+                    space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return false }
+            bitmap.drawLinearGradient(
+                gradient, start: CGPoint(x: 0, y: key.start), end: CGPoint(x: 0, y: key.end), options: spread)
+            guard let result = bitmap.makeImage() else { return false }
+            image = result
+            let cost = result.bytesPerRow * result.height
+            if ramps.count >= 128 || rampBytes + cost > 16 << 20 {
+                ramps.removeAll(keepingCapacity: true)
+                candidates.removeAll(keepingCapacity: true)
+                rampBytes = 0
+            }
+            ramps[key] = result
+            rampBytes += cost
+        }
+        ctx.concatenate(matrix.inverted())
+        ctx.interpolationQuality = .none
+        ctx.draw(image, in: area)
+        return true
+    }
+
+    private func paint(_ l: Layer, in ctx: CGContext, shadowed: Bool) {
         let p = path(l)
         let rule: CGPathFillRule = l.evenOdd ? .evenOdd : .winding
-        if let g = l.gradient, g.stops.count > 1,
-            let gradient = CGGradient(
-                colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                colors: g.stops.map { color($0.color) } as CFArray,
-                locations: g.stops.map { CGFloat($0.offset) })
-        {
+        if let g = l.gradient, g.stops.count > 1, let gradient = gradient(g.stops) {
             ctx.saveGState()
             ctx.addPath(p)
             ctx.clip(using: rule)
             let a = CGPoint(x: (g.x1 - 0.5) * l.width, y: (g.y1 - 0.5) * l.height)
             let b = CGPoint(x: (g.x2 - 0.5) * l.width, y: (g.y2 - 0.5) * l.height)
-            let options: CGGradientDrawingOptions = [.drawsAfterEndLocation, .drawsBeforeStartLocation]
             if g.type == .linear {
-                ctx.drawLinearGradient(gradient, start: a, end: b, options: options)
+                if shadowed || !drawRamp(gradient, stops: g.stops, from: a, to: b, in: ctx) {
+                    ctx.drawLinearGradient(gradient, start: a, end: b, options: spread)
+                }
             } else {
                 ctx.drawRadialGradient(
                     gradient, startCenter: a, startRadius: 0, endCenter: a,
-                    endRadius: hypot(b.x - a.x, b.y - a.y), options: options)
+                    endRadius: hypot(b.x - a.x, b.y - a.y), options: spread)
             }
             ctx.restoreGState()
         } else if l.fill != "none" {

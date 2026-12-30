@@ -43,13 +43,23 @@ struct GoldenFrames {
         let expected = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
         let width = 320, height = Int((Double(width) * board.height / board.width).rounded())
         try #require(expected.width == width && expected.height == height)
-        let surface = try context(width, height)
-        surface.translateBy(x: 0, y: CGFloat(height))
-        surface.scaleBy(x: Double(width) / board.width, y: Double(-height) / board.height)
         let layers = PoseSampler().pose(board, clip: board.clips[0], frame: frame)
-        Renderer().draw(surface, board: board, scene: Scene(layers, board: board))
-        let actual = try #require(surface.makeImage())
-        let baseline = try pixels(expected), result = try pixels(actual)
+        let scene = Scene(layers, board: board)
+        let renderer = Renderer()
+        let baseline = try pixels(expected)
+        for pass in 1...3 {
+            let surface = try context(width, height)
+            surface.translateBy(x: 0, y: CGFloat(height))
+            surface.scaleBy(x: Double(width) / board.width, y: Double(-height) / board.height)
+            renderer.draw(surface, board: board, scene: scene)
+            let actual = try #require(surface.makeImage())
+            try compare(actual, to: baseline, reference: "\(reference)-pass-\(pass)")
+        }
+    }
+
+    private func compare(_ actual: CGImage, to baseline: [UInt8], reference: String) throws {
+        let width = actual.width, height = actual.height
+        let result = try pixels(actual)
         var mismatches = 0, peak = 0
         for i in stride(from: 0, to: baseline.count, by: 4) {
             var deviation = 0
