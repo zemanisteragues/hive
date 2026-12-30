@@ -28,19 +28,35 @@ Studio checks codec support on the actual browser and operating system. An avail
 
 ## Troubleshooting
 
+- **The animation plays silently.** Check the selected output device, system mixer, browser tab mute setting and Studio volume. Verify that the playhead is within the recording after trim. If the output clock stops, Studio continues the preview using the browser clock. Reconnect the device and try Pause and Play. Save a project copy before reloading the editor. Reloading clears the selected audio.
+- **Play freezes with sound in an older preview.** Update to 1.0.1 or later. On 1.0.0 you can set the volume slider to zero for a silent preview. Turn the volume back up before exporting with audio.
 - **Odd dimensions.** Change a 961 × 601 artboard to 960 × 600 or use a format that supports odd dimensions.
 - **Export too large.** GIF and video share ceilings of 18,000 source frames, five minutes and three billion rendered pixels across the full traversal. The encoder also limits encoded data to 192 MiB and input audio to 32 MiB. A device may run out of memory earlier. Reduce artboard dimensions or duration, or export shorter sections separately.
 - **Missing frames.** Studio checks video sample counts and timestamps. If the encoder drops or reorders samples, retry at a lower frame rate or resolution and check other programs using the GPU.
 - **Playback speed.** A slow export can still produce a correctly timed movie. Studio renders source frames directly and supplies explicit timestamps. Verify the saved movie in a player before publishing.
+
+## Test a physical audio device
+
+Use a disposable project and a local test recording with distinct short pulses at known times. Keep the playback volume low. Record the Windows build, audio device, WebView2 or browser version, project FPS and whether the output uses Bluetooth, USB or built-in speakers.
+
+1. Set up a 30 fps timeline with a visible key at each pulse. Start at frame 6, play through two loops and pause. Confirm the pose and audible pulse align as they pass each key.
+2. Play again. Switch outputs or disconnect a removable audio device while keeping the editor visible. Confirm the frame field keeps advancing. Note any gap in the sound and whether the browser automatically selects another output.
+3. Restore the output. Listen for the pulse corresponding to the current pose. Check for a backward jump, a repeated old pulse or two overlapping tracks. If the browser cannot resume sound, record that separately and try Pause and Play.
+4. Repeat in play-once and ping-pong modes. Compare an exported video with the source pulses in a separate player. Audio follows the full traversal, including the return leg. For quantitative latency results capture the screen and output with a shared time reference.
+
+Record results with the [Windows physical checks](../Windows/PhysicalQA.md). A simulated clock or an exported file alone cannot verify audible output on a particular device.
 
 ## Developer checks
 
 Run `npm ci --prefix Examples/Piplo` from the repository root. Follow the [Studio setup guide](Studio.md) to install the browser engines. Install `ffprobe` and `ffmpeg` on the command path for independent file inspection. Without these tools, the tests still check container signatures, progress, cancellation and unsupported formats.
 
 ```sh
+node --test Scripts/check-studio-session.mjs
+node --test --test-name-pattern='frozen clock|video dialog' Scripts/check-studio.mjs
 node --test Scripts/check-studio-media.mjs
 HIVE_BROWSER=webkit node --test Scripts/check-studio-media.mjs
 HIVE_BROWSER=firefox node --test Scripts/check-studio-media.mjs
+HIVE_STUDIO_URL=https://hive.vimanyusharma.com/studio node --test Scripts/check-studio-media.mjs
 ```
 
 The tests report unavailable codec combinations as skipped. With FFmpeg, they count decoded frames, verify the duration, inspect pixels at the start and end of a moving rectangle and check an audio timing pulse. The pulse is a synthetic test fixture. No user project or recording is required.

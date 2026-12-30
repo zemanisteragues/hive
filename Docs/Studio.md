@@ -105,12 +105,12 @@ Use Node 24 and an installed Chrome for these browser checks. On a Mac, `swift t
 Use a Windows x64 test machine with PowerShell 7, WebView2 Evergreen and the .NET 10 SDK. From the repository root with the preview ZIP and checksum present, run each command and check its result before proceeding.
 
 ```powershell
-git fetch origin tag studio-v0.8.0-preview
+git fetch origin tag studio-v1.0.0-preview
 pwsh -NoProfile -File Windows/tests/check-storage.ps1
 pwsh -NoProfile -File Windows/tests/check-rollback.ps1
 ```
 
-The storage check launches competing writers in a temporary directory. The rollback check verifies the pinned 0.8.0 ZIP and runs the previous, candidate and previous builds with separate temporary profiles. A missing tag requires the fetch above. If a checksum differs, stop and verify the archive against the release before testing. These steps leave installed apps alone and do not downgrade project data.
+The storage check launches competing writers in a temporary directory. The rollback check verifies the pinned 1.0.0 ZIP and runs the previous, candidate and previous builds with separate temporary profiles. A missing tag requires the fetch above. If a checksum differs, stop and verify the archive against the release before testing. These steps leave installed apps alone and do not downgrade project data.
 
 The [desktop dialog workflow](../.github/workflows/windows-desktop.yml) runs the native file picker test on a fresh GitHub-hosted Windows x64 runner with Windows PowerShell 5.1. It takes keyboard focus and uses the clipboard. The script refuses to run on personal desktops. Check its result in the **dialogs** job of the tagged Windows Studio workflow.
 
