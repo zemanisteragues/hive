@@ -70,7 +70,11 @@ header { border-bottom:1px solid var(--line); padding:0 15px; justify-content:sp
 .menu hr { border:0; border-top:1px solid #41414c; margin:6px }
 kbd { font:500 11px var(--mono); border-radius:4px; background:#34343f; padding:2px 5px; color:#d1cfe3; white-space:nowrap }
 .menu kbd { margin-left:auto }
-#file-menu { width:230px }
+#file-menu { width:245px; max-height:calc(100dvh - 72px); overflow:auto }
+#versions-list { max-height:44dvh; overflow:auto }
+#versions-list div { display:flex; align-items:center; gap:6px; border-bottom:1px solid #464551; padding:6px 0 }
+#versions-list button:first-child { flex:1; display:block; text-align:left; height:auto; padding:8px; overflow-wrap:anywhere }
+#versions-list small { display:block; color:#c0bfd1; margin-top:4px }
 #export-menu { right:0; left:auto }
 #shape-menu { top:40px; left:12px }
 main { display:grid; grid-template-columns:var(--left) minmax(0,1fr) var(--right); position:relative; min-height:0 }

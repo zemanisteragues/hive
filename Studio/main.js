@@ -1,4 +1,5 @@
-import { createProject, decodeProject, parseProject, limits, retime } from './model.js'
+import { createProject, decodeProject, parseProject, limits, retime, id } from './model.js'
+import { checkpoint, historyList, readCheckpoint, forgetCheckpoint } from './recovery.js'
 import { exportPNG, exportSVG } from './render.js'
 import { example } from './example.js'
 import { Session } from './session.js'
@@ -18,6 +19,11 @@ function notice(message) {
 }
 
 const draft = 'hive.studio.draft.v1'
+const native = location.origin === 'https://studio.hive.invalid'
+const token = () => id().replaceAll('-','')
+const metadata = document.body.dataset
+metadata.documentId = token()
+let pendingSave, historyError = false
 let previousDraft = null
 let state
 try {
@@ -44,6 +50,10 @@ function status(message, error = false) {
   document.body.dataset.dirty = String(state.dirty)
 }
 function keepDraft() {
+  checkpoint(metadata.documentId,state.project.name,state.json).catch(() => {
+    if (!historyError) notice('Version history unavailable. Save a .hive file to keep your work.')
+    historyError = true
+  })
   try {
     if (localStorage.getItem(draft) !== previousDraft) throw Error('Another tab changed the local draft. Save a .hive copy here.')
     localStorage.setItem(draft,state.json)
@@ -263,18 +273,58 @@ function showDialog(dialog, trigger) {
   dialog.showModal()
 }
 for (const b of all('[data-help]')) b.onclick = () => { time.stop(); showDialog($('guide'),b) }
-function replaceWith(project) {
+function replaceWith(project, recovered = false) {
+  if (pendingSave) return notice('Wait for the project save to finish before switching.')
   const load = () => {
     time.stop()
     closeDrawers()
     canvas.tool('select')
     state = new Session(project)
+    metadata.documentId = token()
+    if (recovered) state.baseline = null
     keepDraft()
     refresh(true)
   }
   if (!state.dirty) return load()
   $('replace').onclick = () => { $('confirm').close(); load() }
   $('confirm').showModal()
+}
+async function showVersions() {
+  const list = $('versions-list'), label = $('recovery-status')
+  list.replaceChildren()
+  label.textContent = 'Loading versions…'
+  try {
+    const versions = await historyList()
+    label.textContent = versions.length ? '' : 'No versions on this device yet.'
+    for (const { key, name, time } of versions.reverse()) {
+      const row = document.createElement('div')
+      const open = document.createElement('button'), remove = document.createElement('button')
+      const date = document.createElement('small')
+      date.textContent = new Date(time).toLocaleString()
+      open.append(name,date)
+      open.onclick = async () => {
+        try {
+          const copy = parseProject(await readCheckpoint(key))
+          $('recovery').close()
+          replaceWith(copy,true)
+        } catch { label.textContent = 'This version could not be read. Try another one.' }
+      }
+      remove.textContent = 'Delete'
+      remove.ariaLabel = 'Delete version of ' + name + ' from ' + date.textContent
+      remove.onclick = async () => {
+        if (!confirm('Remove this recovery copy from this device?')) return
+        try { await forgetCheckpoint(key); await showVersions() }
+        catch { label.textContent = 'This version could not be removed.' }
+      }
+      row.append(open,remove)
+      list.append(row)
+    }
+  } catch { label.textContent = 'Version history is unavailable. Save a .hive copy of your project.' }
+}
+$('versions').onclick = () => {
+  time.stop()
+  showDialog($('recovery'),$('versions'))
+  showVersions()
 }
 const form = $('settings').querySelector('form')
 function settings(isNew) {
@@ -339,19 +389,47 @@ function download(blob,filename) {
   link.remove()
   setTimeout(() => URL.revokeObjectURL(link.href),60000)
 }
-function save() {
+function save(asCopy = false) {
+  if (pendingSave || canvas.busy) return
   time.stop()
-  download(new Blob([state.json],{type:'application/octet-stream'}),state.project.name + '.hive')
-  state.baseline = state.json
-  document.body.dataset.dirty = 'false'
-  notice('Project download requested. Keep the .hive file to edit again.')
+  const blob = new Blob([state.json],{type:'application/octet-stream'})
+  const filename = state.project.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_') + '.hive'
+  if (!native) {
+    // A browser download supplies no completion signal. Retain the warning
+    // when a user tries to replace an edited project, even after a download.
+    download(blob,filename)
+    return notice('Download requested. Check your .hive file before replacing this draft.')
+  }
+  const key = token()
+  pendingSave = { token:key, document:state, revision:state.json }
+  Object.assign(metadata,{ saveToken:key, saveAs:String(asCopy), saveName:filename })
+  $('save').disabled = $('save-as').disabled = true
+  status('Saving…')
+  // If WebView2 never begins the transfer, allow retry without discarding edits.
+  pendingSave.timeout = setTimeout(() => completeSave({ token:key, ok:false }), 120000)
+  try { download(blob,'hive-save-' + key + '.hive') }
+  catch { completeSave({ token:key, ok:false }) }
 }
-$('save').onclick = $('save-as').onclick = save
-window.addEventListener('hive-save-cancelled', () => {
-  state.baseline = null
-  document.body.dataset.dirty = 'true'
-  notice('Project save cancelled or unavailable. Your edits are still here.')
-})
+function completeSave(result) {
+  if (!pendingSave || result?.token !== pendingSave.token) return
+  const { document:original, revision, timeout } = pendingSave
+  clearTimeout(timeout)
+  pendingSave = null
+  for (const key of ['saveToken','saveName','saveAs']) delete metadata[key]
+  $('save').disabled = $('save-as').disabled = false
+  if (state !== original) return
+  if (result.ok === true) {
+    state.baseline = revision
+    status(state.dirty ? 'New edits' : 'Saved')
+    notice(state.dirty ? 'Earlier version saved. Newer edits still need saving.' : 'Project saved.')
+  } else {
+    status('Save unconfirmed',true)
+    notice('Save cancelled or unconfirmed. Check the destination before trying again.')
+  }
+}
+$('save').onclick = () => save()
+$('save-as').onclick = () => save(true)
+if (native) window.addEventListener('hive-save-result', e => completeSave(e.detail))
 for (const format of ['svg','png']) $(format).onclick = async () => {
   time.stop()
   const { board,clip,frame,project } = state
@@ -382,7 +460,7 @@ document.addEventListener('keydown',e => {
   if (e.altKey) return
   if (command) {
     const actions = { z:() => backward(e.shiftKey), y:() => backward(true), d:() => arrange('duplicate'),
-      o:() => $('open').click(), s:save }
+      o:() => $('open').click(), s:() => save(e.shiftKey) }
     if (Object.hasOwn(actions,key)) { e.preventDefault(); actions[key]() }
     return
   }
