@@ -1,6 +1,8 @@
 // From the repository root with the dependencies in Docs/Benchmarks.md:
 // HIVE_PIP_BASELINE=/path/to/previous/Pip.js node Scripts/benchmark-crowd-updates.mjs
 // --smoke runs one short round. --matched drives all three variants at 10 Hz.
+// --players-only excludes the grid. --capped compares ordinary players at
+// a 10 Hz automatic target so the scheduled WebKit path participates.
 // The batch shares one clock and surface for a synchronized scene. The other
 // variants have independent players. Neither clock changes nor CPU measure
 // displayed frames or energy use.
@@ -17,16 +19,20 @@ const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const { firefox, webkit } = require("playwright-core");
 const target = process.env.HIVE_BROWSER ?? "chrome";
 assert(["chrome", "firefox", "webkit"].includes(target), "Use chrome, firefox or webkit for HIVE_BROWSER");
+const capped = process.argv.includes("--capped");
+const playersOnly = capped || process.argv.includes("--players-only");
+assert(!(capped && process.argv.includes("--matched")), "Choose capped autoplay or manual updates");
 const settings = {
     count: 1000, columns: 32, side: 30, warmupMs: 500, sampleMs: smoke ? 600 : 3000,
-    rounds: smoke ? 1 : 3, manualHz: process.argv.includes("--matched") ? 10 : 0,
+    rounds: smoke ? 1 : 3, capHz: capped ? 10 : 0, manualHz: process.argv.includes("--matched") ? 10 : 0,
 };
 const viewport = {
     width: settings.columns * settings.side,
     height: Math.ceil(settings.count / settings.columns) * settings.side,
 };
-const variants = ["baseline", "hive", "batch"];
-const name = "crowd-updates" + (settings.manualHz ? "-matched" : "") + (target === "chrome" ? "" : "-" + target);
+const variants = playersOnly ? ["baseline", "hive"] : ["baseline", "hive", "batch"];
+const mode = capped ? "-capped" : (settings.manualHz ? "-matched" : "") + (playersOnly ? "-players" : "");
+const name = "crowd-updates" + mode + (target === "chrome" ? "" : "-" + target);
 
 function describe(file) {
     const source = readFileSync(file, "utf8");
@@ -36,7 +42,7 @@ function describe(file) {
     return { module: digest(source), asset: digest(asset) };
 }
 
-async function mountGrid({ engine, count, columns, side, manualHz }) {
+async function mountGrid({ engine, count, columns, side, manualHz, capHz }) {
     const { default: mount } = await import(engine === "baseline" ? "/previous.js" : "/Pip.js");
     const host = document.body.appendChild(document.createElement("div"));
     host.style.width = columns * side + "px";
@@ -50,7 +56,9 @@ async function mountGrid({ engine, count, columns, side, manualHz }) {
         for (let i = 0; i < count; i++) {
             const tile = host.appendChild(document.createElement("div"));
             tile.style.height = side + "px";
-            players.push(mount(tile, { autoplay }));
+            const player = mount(tile, { autoplay });
+            if (capHz && !player.setFrameRates(capHz)) throw Error("Could not set playback target");
+            players.push(player);
         }
     }
     const renderers = {};
@@ -140,7 +148,11 @@ async function run(engine, round) {
         await page.mouse.move(viewport.width - 1, viewport.height - 1);
         await page.waitForTimeout(200);
         const blank = target === "chrome" ? await counters() : null;
+        const start = performance.now();
         const renderers = await page.evaluate(mountGrid, { ...settings, engine });
+        const mountMs = performance.now() - start;
+        await page.evaluate(() => new Promise(requestAnimationFrame));
+        const firstCallbackMs = performance.now() - start;
         if (engine === "batch") assert.deepEqual(renderers, { canvas: 1 });
         if (engine === "hive") assert.deepEqual(renderers, { canvas: settings.count });
         const { manualHz, warmupMs, sampleMs } = settings;
@@ -161,7 +173,7 @@ async function run(engine, round) {
         await page.evaluate(() => players.forEach(p => p.destroy()));
         assert.deepEqual(errors, []);
         return {
-            engine, round, renderers, seconds, minChangedPixels,
+            engine, round, renderers, seconds, minChangedPixels, mountMs, firstCallbackMs,
             medianHz: median(changes) / seconds, slowestHz: Math.min(...changes) / seconds,
             cpuMsPerSec: cpu * factor,
             gpuProcessCpuMsPerSec: blank ? (after.cpu[after.gpu] - before.cpu[before.gpu]) * factor : null,

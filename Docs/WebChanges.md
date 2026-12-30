@@ -18,11 +18,29 @@ Use `player.destroy()` on unmount. Destroying the last player releases the share
 
 For a synchronized crowd with no separate hit targets, [`mount.grid`](Web.md#draw-a-synchronized-grid) repeats one tile over a single canvas. It has one timeline and one accessible label for the whole group.
 
+## Repeated poses in WebKit
+
+See the [WebKit branch measurements and raw trials](WebKit/README.md) for the comparison with Hive 0.4.0.
+
+When the browser exposes both the CSS canvas API and its image syntax, Hive can present one copy of the leader's canvas as the background of at least 16 matching peers. Each player keeps its own clock and hit testing. This optimization applies to scheduled playback of the same clip at the same elapsed time and pixel dimensions. A paused or slower player keeps its earlier pose when the group moves on. Distinct poses, resizing, crossfades and unsupported browsers use ordinary Canvas drawing. If the browser declines a CSS canvas, the players continue on that path.
+
+The CSS background is visible in the composed page. Reading an internal canvas in isolation can miss it. Use a screenshot to compare visible output. A manual `advance(0)` restores the individual bitmap synchronously. During a large autoplay mount, repeated players can defer their first size read to a microtask so the host can finish inserting the group without forcing layout after every append.
+
+To compare two standalone exports containing identical Pip artwork, install the [browser benchmark dependencies](Benchmarks.md#repeat-the-measurements) and the matching Playwright WebKit build. Point `HIVE_PIP_BASELINE` at the earlier file. The current file comes from `Examples/Pip/Pip.js`.
+
+```sh
+export HIVE_PIP_BASELINE=/path/to/earlier/Pip.js
+HIVE_BROWSER=webkit node Scripts/benchmark-crowd-updates.mjs --players-only
+HIVE_BROWSER=webkit node Scripts/benchmark-crowd-updates.mjs --capped
+```
+
+The first run uses unrestricted autoplay. The second requests 10 updates per second on both players. Both keep independent input and timing for each character and check every tile for visible movement. The `--matched` option uses manual steps and bypasses this scheduled optimization. `firstCallbackMs` includes module loading, mounting and the wait for a browser callback. It does not measure presentation time.
+
 ## When to expect a benefit
 
 Repeated characters of the same size playing in sync have the most reuse. Pip's **Hello** and **Hop** qualify. The shadow in **Hop** has a single animated fill opacity. **Listen** fades a shape with a stroke as well as a fill, which needs SVG compositing. The module keeps SVG for boards with live property bindings and clips with masks, filters, blend modes, animated paths, text, images, radial gradients or group opacity. The standalone character HTML page always uses SVG.
 
-Large canvases consume memory proportional to their backing pixel count. A crowd with many different motions or sizes can have different performance from the grid. The helper also increases download size. [Pip.js](../Examples/Pip/Pip.js) grew from 15,877 to **17,194 bytes** with `gzip -9cn` in this pass. The editable project remains 7,682 bytes.
+Large canvases consume memory proportional to their backing pixel count. A crowd with many different motions or sizes can have different performance from the grid. The helper also increases download size. [Pip.js](../Examples/Pip/Pip.js) measures **21,791 bytes** with `gzip -9cn`, up from 20,424 before CSS canvas sharing. The editable project remains 7,682 bytes.
 
 ## What was checked
 
