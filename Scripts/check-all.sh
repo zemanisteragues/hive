@@ -5,9 +5,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # A local invocation runs every stage in order. CI invokes the same stages in
-# separate steps on one machine, preserving build products and test reports.
+# three independent jobs. Stages in each job reuse the same checkout.
 check_hive_native() {
     HIVE_UI=1 Scripts/check.sh
+    python3 Scripts/check-developer.py
 }
 
 check_hive_storage() {
@@ -45,6 +46,7 @@ check_hive_demo() {
 }
 
 check_hive_browsers() {
+    node --test Scripts/check-web-starter.mjs Scripts/check-handbook.mjs
     node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     if [[ "${HIVE_EXTRA_BROWSERS:-0}" == 1 ]]; then
         node Examples/Piplo/node_modules/playwright-core/cli.js install firefox webkit
@@ -60,6 +62,7 @@ check_hive_browsers() {
 
 check_hive_ios() {
     Scripts/check-ios.sh
+    python3 Scripts/check-developer.py --ios
     HIVE_IOS_DASH=1 Scripts/smoke-ios.sh
     git diff --check
 }
