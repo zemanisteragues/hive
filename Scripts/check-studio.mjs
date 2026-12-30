@@ -416,6 +416,26 @@ test('desktop, tablet and phone keep editing and playback controls on screen', a
   }
 })
 
+test('light appearance persists and follows the OS when requested', async t => {
+  const page = await open(t,{ colorScheme:'dark' })
+  const toggle = async () => {
+    await page.locator('#file').click()
+    await page.locator('#theme').click()
+  }
+  const mode = () => page.locator('html').getAttribute('data-theme')
+  await toggle()
+  await page.reload()
+  assert.equal(await mode(),'light')
+  await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+  const errors = await page.evaluate(async () => {
+    const {violations} = await axe.run(document,{ runOnly:['color-contrast'] })
+    return violations.flatMap(v => v.nodes.map(n => [n.target,n.failureSummary]))
+  })
+  assert.deepEqual(errors,[])
+  await toggle()
+  assert.equal(await mode(),'dark')
+})
+
 test('automated accessibility checks on the editor and project settings', async t => {
   const page = await open(t)
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
@@ -487,6 +507,23 @@ test('Windows completion confirms only the matching document revision, with canc
   await page.evaluate(() => { HTMLAnchorElement.prototype.click = function () { window.lastFile = this.download } })
   await page.locator('#add-rect').click()
   const data = () => page.evaluate(() => ({...document.body.dataset,file:window.lastFile}))
+  const nativeOpen = async (token, json) => {
+    const base64 = Buffer.from(json).toString('base64')
+    await page.evaluate(detail => window.dispatchEvent(new CustomEvent('hive-open-project',{detail})), {token,base64})
+  }
+  const openToken = 'f'.repeat(32)
+  await nativeOpen(openToken,'not a project')
+  await page.waitForFunction(token => document.body.dataset.openResult === token+':error',openToken)
+  const copy = JSON.stringify(createProject('Opened via Windows'))
+  await nativeOpen(openToken,copy)
+  await page.locator('#confirm [data-close]').click()
+  await page.waitForFunction(token => document.body.dataset.openResult === token+':cancel',openToken)
+  await nativeOpen(openToken,copy)
+  await page.locator('#replace').click()
+  await page.waitForFunction(token => document.body.dataset.openResult === token+':ok',openToken)
+  assert.equal((await data()).openDocumentId,(await data()).documentId)
+  assert.equal(await page.locator('#project-name').inputValue(),'Opened via Windows')
+  await page.locator('#add-rect').click()
   const reply = (token,ok) => page.evaluate(detail => {
     dispatchEvent(new CustomEvent('hive-save-result',{detail}))
   },{token,ok})

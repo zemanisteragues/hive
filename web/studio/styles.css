@@ -264,9 +264,11 @@ dialog button { padding:0 14px }
 [data-theme=light] :is(button,h3,.block label,.paint-row>label,.track-label,#frame,#draft-status,#ticks span,.row.chosen,.track.chosen,dialog p,dialog li,dialog label,#versions-list small) { color:var(--ink) }
 [data-theme=light] :is(button:hover:not(:disabled),button[aria-expanded=true],.menu button:hover:not(:disabled)) { background:#dedce8; color:var(--ink) }
 [data-theme=light] :is(button[aria-pressed=true],#loop,#auto[aria-pressed=true],.prop button[aria-pressed=true]) { color:var(--accent); background:var(--active) }
-[data-theme=light] :is(button.accent,#play,button.accent:hover:not(:disabled)) { color:#fff; background:var(--accent) }
+[data-theme=light] button.accent,[data-theme=light] #play,[data-theme=light] button.accent:hover:not(:disabled),[data-theme=light] #export.accent { color:#fff; background:var(--accent) }
 [data-theme=light] :is(#stage,#ruler,.menu,#zoom,.drawer,#message,kbd) { background-color:var(--field); color:var(--ink); border-color:var(--line) }
 [data-theme=light] #stage { background:radial-gradient(#c1bfcd 1px,transparent 1px) center / 18px 18px var(--bg) }
+[data-theme=light] #file b { color:var(--ink) }
+[data-theme=light] .prop span { color:var(--dim) }
 [data-theme=light] :is(#caption,#resolution,#total,#draft-status,.prop button,#rate) { color:var(--dim) }
 [data-theme=light] :is(.track,#timeline,#ruler,.block,.menu hr,.track-label,dialog,#layer-actions) { border-color:var(--line) }
 [data-theme=light] :is(.track,.row).chosen { background:var(--active) }
