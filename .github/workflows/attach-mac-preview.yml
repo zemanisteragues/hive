@@ -1,0 +1,52 @@
+name: Attach verified 0.4.0 test preview
+on:
+  push:
+    branches: [release/mac-preview-0.4.0]
+permissions: {}
+concurrency: attach-hive-mac-preview-0.4.0
+
+jobs:
+  upload:
+    if: github.repository == 'zemanisteragues/hive' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # Use the verified main commit, never run app code or check out the triggering branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 9720b3c142148ba5c6761dcc46c8dbc46e3bdf41
+          persist-credentials: false
+          sparse-checkout: |
+            Docs/Releases
+            web/downloads
+      - name: Validate the preview and attach it to the existing release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.4.0
+          zip=Hive-0.4.0-preview-macOS-arm64.zip
+          notes="$GITHUB_WORKSPACE/Docs/Releases/0.4.0.md"
+          cd web/downloads
+          echo "5eb9b7fa916fa402d582ec892654b3463a47c6d2a40337a9f617df18f48d67c8  $zip" | sha256sum --check --strict
+          echo "e0de85377c376217fc7ec6e202b5299042fca539078b6799f31104e6b0d626e0  $zip.sha256" | sha256sum --check --strict
+          echo "890c44ccd0b63262745aca56531bf7f2f684bfe49bbb146acbed0c1fb0324c47  $notes" | sha256sum --check --strict
+          sha256sum --check --strict "$zip.sha256"
+          unzip -tq "$zip"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha)" = 305f9ac93c68601f8ce76ed22542068630b243ef
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$RUNNER_TEMP/release.json"
+          jq -e '.id == 503779003 and .draft == false and .immutable == false' "$RUNNER_TEMP/release.json"
+          previous=$(jq -r .body "$RUNNER_TEMP/release.json")
+          test "$(printf %s "$previous" | sha256sum | cut -d' ' -f1)" = 770ce68e01e95eb0ebb6c3bb7e726e478a23ad43b76b0d024fbf4ca3ac9116a7
+          for file in "$zip.sha256" "$zip"; do
+            if jq -e --arg name "$file" '.assets[] | select(.name == $name)' "$RUNNER_TEMP/release.json" >/dev/null; then
+              gh release download "$tag" --repo "$GITHUB_REPOSITORY" -p "$file" --dir "$RUNNER_TEMP"
+              cmp "$file" "$RUNNER_TEMP/$file"
+            else
+              gh release upload "$tag" "$file" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --title 'Hive 0.4.0 — Mac preview, web and source' --notes-file "$notes"
