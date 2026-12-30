@@ -23,10 +23,10 @@ function updatePosition() {
     const frame = Math.floor((chase.time % duration) * fps + 1e-6) % frameCount;
     if (frame !== lastFrame) {
         lastFrame = frame;
-        const seconds = (frame / fps).toFixed(1);
+        const seconds = (frame / fps).toFixed(2);
         timeline.value = frame;
         timeline.style.setProperty("--filled", 100 * frame / (frameCount - 1) + "%");
-        timeline.setAttribute("aria-valuetext", `Frame ${frame + 1}, ${seconds} seconds`);
+        timeline.setAttribute("aria-valuetext", `Frame ${frame}, ${seconds} seconds`);
         byId("elapsed").textContent = seconds;
     }
     if (!chase.paused) clock = requestAnimationFrame(updatePosition);
@@ -54,7 +54,6 @@ function toggle(player) {
 for (const [id, player] of Object.entries(players)) {
     byId(id + "-toggle").addEventListener("click", () => toggle(player));
 }
-all.hidden = false;
 function playAll(playing) {
     for (const player of Object.values(players)) {
         if (playing) player.play();
@@ -98,6 +97,10 @@ byId("pip").addEventListener("click", playPip);
 byId("restart").addEventListener("click", () => restart(kite));
 byId("kite").addEventListener("click", () => restart(kite));
 refresh();
+// Leave setup instructions visible if a module fails to load or mount.
+byId("setup").hidden = true;
+byId("players").hidden = false;
+all.hidden = false;
 
 window.addEventListener("pagehide", event => {
     if (event.persisted) return;

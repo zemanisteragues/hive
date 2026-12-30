@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>Midnight Sprint · Hive animation playground</title>
   <style>
     * { box-sizing:border-box }
@@ -62,7 +63,8 @@
     .caption p { font-size:14px; margin-top:3px }
     .actions { display:flex; gap:9px }
     a { color:var(--accent) }
-    #local { margin-top:24px; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+    #setup { margin-top:24px; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--panel) }
+    #setup li { margin-top:12px }
     code { overflow-wrap:anywhere }
     [hidden] { display:none }
     @media (min-width:760px) and (max-height:820px) {
@@ -104,11 +106,20 @@
     </div>
     <button id="all" class="playback" hidden>Pause all</button>
   </header>
-  <p id="local" hidden>Browser modules load over HTTP. From the folder containing the examples, run
-    <code>python3 -m http.server 8000 --bind 127.0.0.1</code>
-    and open <a href="http://127.0.0.1:8000/Web/">the playground</a>.
-    The download also includes <a href="../Playground.html">Playground.html</a> for offline use.</p>
-  <div class="players">
+  <section id="setup" aria-labelledby="loading">
+    <h1 id="loading">Loading the playground</h1>
+    <noscript>Enable JavaScript to run the animations.</noscript>
+    <p>If the players do not appear, check how you opened this page.</p>
+    <ul>
+      <li>For offline use, extract the ZIP and open <code>Playground.html</code> at its top level.</li>
+      <li>To edit the source, run <code>python3 -m http.server 8000 --bind 127.0.0.1</code> inside
+        <code>Examples</code> or the extracted ZIP folder. Open
+        <a href="http://127.0.0.1:8000/Web/">the playground over HTTP</a>.</li>
+      <li>Already on a server? Check that <code>Web/main.js</code>, <code>Chase/Chase.js</code>,
+        <code>Pip/Pip.js</code> and <code>Kite/Kite.js</code> load as JavaScript in the Network panel.</li>
+    </ul>
+  </section>
+  <div id="players" hidden>
     <section aria-labelledby="title">
       <div class="intro">
         <h1 id="title">Midnight Sprint</h1>
@@ -128,7 +139,7 @@
           </button>
           <input type="range" id="timeline" aria-label="Midnight Sprint frame" aria-controls="chase"
                  min="0" max="191" step="1" value="0">
-          <span class="time"><span id="elapsed">0.0</span> / 6.4 s</span>
+          <span class="time"><span id="elapsed">0.00</span> / 6.40 s</span>
         </div>
       </article>
     </section>
@@ -163,12 +174,6 @@
     </div>
   </div>
 </main>
-<script>
-  if (location.protocol === 'file:' && !document.querySelector('meta[name="offline"]')) {
-    document.querySelector('#local').hidden = false;
-    document.querySelector('.players').hidden = true;
-  }
-</script>
 <script type="module" src="./main.js"></script>
 </body>
 </html>
