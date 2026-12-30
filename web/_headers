@@ -1,7 +1,16 @@
 /downloads/*
   Content-Disposition: attachment
   X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
 /samples/*.hivepack
   Content-Disposition: attachment
+  X-Robots-Tag: noindex
 /samples/*.hive
   Content-Disposition: attachment
+  X-Robots-Tag: noindex
+/formats/*.hivepack
+  X-Robots-Tag: noindex
+/formats/*.hive
+  X-Robots-Tag: noindex
+/formats/*.riv
+  X-Robots-Tag: noindex

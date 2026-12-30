@@ -1,0 +1,28 @@
+<article id="packing" tabindex="-1">
+  <a class="back" href="/blog">← All articles</a>
+  <p class="eyebrow"><i></i> File formats</p>
+  <h1>What fits in a 7,681-byte panda?</h1>
+  <p>Download the gallery’s <a href="/samples/Pip.hive" download>Pip.hive</a> and <a href="/samples/Pip.hivepack" download>Pip.hivepack</a>. The first is 78,194 bytes. The second is 7,681. Open them in Hive and you’ll find the same 97 layers, 48 tracks and 311 keyframes. Where did the other 70,513 bytes go?</p>
+  <h2>The useful repetition in a drawing</h2>
+  <p>Open the larger file in a text editor and look for the <code>layers</code> array. Each shape has properties in common with many of its neighbors. Keys in an animation track also share a structure. A human-readable file spells those names out repeatedly. A compressor can describe repeated stretches of data more economically.</p>
+  <p>HivePack wraps the project in a 12-byte header and a checksummed zlib stream. Unpacking this pair yields the exact original JSON. No one had to simplify Pip’s tail, remove the Listen clip or bake a frame into a picture.</p>
+  <figure class="byte-table">
+    <table>
+      <caption>Three editable gallery scenes · bytes on disk</caption>
+      <thead><tr><th scope="col">Project</th><th scope="col">JSON</th><th scope="col">Pack</th><th scope="col">Saved</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><a href="/samples/Cafe.hivepack" download>Café</a></th><td>57,209</td><td>5,927</td><td>89.64%</td></tr>
+        <tr><th scope="row"><a href="/samples/Pip.hivepack" download>Pip</a></th><td>78,194</td><td>7,681</td><td>90.18%</td></tr>
+        <tr><th scope="row"><a href="/samples/Vault.hivepack" download>Vault</a></th><td>177,201</td><td>12,095</td><td>93.17%</td></tr>
+      </tbody>
+    </table>
+    <figcaption>Subtract the packed size from the JSON size and divide by the JSON size. <a href="/samples/measurements.json" download>Download the six sample measurements</a>.</figcaption>
+  </figure>
+  <h2>Why is the web page bigger?</h2>
+  <p>The browser needs instructions for drawing and running the character. On this site the gallery’s Pip module takes 91,421 bytes. A separate 30,223-byte player is shared with the other gallery scenes. Those numbers describe files before HTTP compression. The browser can also cache a shared file across requests.</p>
+  <p>That’s why a small project on disk can have a larger delivery cost. For a web page, inspect what the browser actually receives on its first visit and on a repeat visit. For a project handoff, compare the editable files themselves.</p>
+  <h2>Check which panda you measured</h2>
+  <p>The <a href="/#sizes">five-format comparison</a> uses a second Pip project with a solid background. It packs to 7,682 bytes. The transparent gallery version above comes in one byte smaller. Keeping each pair together is a small habit that makes a size comparison reproducible.</p>
+  <p>Try <a href="/docs/files">packing your own editable scene</a>, then <a href="/docs/export">choose an export</a> for the people who will play it.</p>
+  <div class="follow"><a href="/blog">All articles ↑</a><a href="/blog/timing">How to land a joke in 17 frames →</a></div>
+</article>

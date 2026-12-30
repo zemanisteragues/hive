@@ -1,0 +1,31 @@
+<article id="pip" tabindex="-1">
+  <a class="back" href="/blog">← All articles</a>
+  <p class="eyebrow"><i></i> Interaction</p>
+  <h1>Why Pip needs two kinds of input</h1>
+  <p>Move a pointer over Pip in the <a href="/#examples">interactive gallery</a> and the ears twitch. Click and the little red panda jumps. Now try two versions of that jump. In one, leave the pointer over Pip. In the other, move away before landing. The jump looks the same, but the pose that follows can change.</p>
+  <figure class="pip-demo">
+    <div class="pip-view">
+      <div id="pip-stage" aria-hidden="true"></div>
+      <img src="/assets/Pip.png" width="640" height="640" alt="Pip, a red panda with a striped tail." />
+    </div>
+    <div class="pip-controls">
+      <h2>Follow the states</h2>
+      <p>Try Hover and Jump in the project’s State Machine view.</p>
+      <div id="pip-test" hidden>
+        <div class="pip-buttons"><button id="hover" aria-pressed="false">Hover off</button><button id="jump">Jump</button></div>
+        <output id="pip-state" aria-live="polite">State · Hello</output>
+      </div>
+      <a href="/samples/Pip.hivepack" download>Download this project ↓</a>
+    </div>
+  </figure>
+  <h2>What should survive the click?</h2>
+  <p>Imagine using one on/off switch for both actions. Turning it on can start a jump. If it stays on, what tells the character to stop jumping? Turning it off after takeoff loses a useful piece of information. We still want to know if the pointer is nearby.</p>
+  <p>Open Pip’s <strong>State Machine</strong> in Hive. The click sends <strong>Jump</strong>, a trigger. Think of it as a single request. The player checks it on an update and clears it. <strong>Hover</strong> is a Boolean. Pointer enter sets it to true and pointer leave sets it to false. It keeps that value between updates.</p>
+  <h2>Read the arrows out of Hop</h2>
+  <p><strong>Hello</strong> lasts four seconds and loops. <strong>Listen</strong> loops every two. Both states can enter <strong>Hop</strong> when Jump fires. Hop plays once for 66 frames at 60 fps, giving us 1.1 seconds to change our minds about where the pointer belongs.</p>
+  <p>Both exits wait for Hop to finish. The first checks Hover and takes Pip to Listen if it’s on. The remaining route leads back to Hello. That order matters because the general route would otherwise have a chance to take every landing.</p>
+  <h2>A test for your own character</h2>
+  <p>Draw three boxes for the poses before, during and after an action. Write down what starts the action and what the character should remember when it ends. A trigger is useful for the start. A lasting value gives the exit a choice.</p>
+  <p>Try the <a href="/docs/interactions">listener checklist</a> to trace Pip’s graph in the editor, or <a href="/docs/web">connect Jump to an HTML button</a>.</p>
+  <div class="follow"><a href="/blog">All articles ↑</a><a href="/blog/packing">What fits in a 7,681-byte panda? →</a></div>
+</article>

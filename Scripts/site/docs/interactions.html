@@ -1,0 +1,19 @@
+<article id="interactions" tabindex="-1">
+  <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 03</p>
+  <h1>Make Pip respond to a click</h1>
+  <p class="standfirst">Space plays one animation. Preview runs the state machine that decides which animation should play next. Compare the two using Pip the red panda.</p>
+  <a class="sample-link" href="/samples/Pip.hivepack" download>Download Pip · .hivepack ↓</a>
+  <ol>
+    <li>Choose <strong>File → Open…</strong> and select the downloaded project. In Animate, look for the three clips <strong>Hello</strong>, <strong>Listen</strong> and <strong>Hop</strong>.</li>
+    <li>Click <strong>Preview</strong>. Hover over Pip to enter Listen. Click to jump, wait for Pip to land, then move the pointer away. Look for a return to Hello.</li>
+    <li>Choose <strong>Exit Preview → State Machine</strong>. Press <strong>Run</strong> and use the inputs. Switch <strong>Hover</strong> on and fire <strong>Jump</strong>. Compare the active state with the clip you saw in Preview.</li>
+  </ol>
+  <figure><a href="/assets/StateMachine.png"><img src="/assets/StateMachine.png" loading="lazy" width="1410" height="910" alt="Orbit Buddy’s State Machine view with input controls and transitions between animation states." /></a>
+    <figcaption>The same controls in Orbit Buddy. Follow the arrows between states in the graph.</figcaption></figure>
+  <h2>Trace an unresponsive click</h2>
+  <p>If firing Jump works, check the <strong>Listeners</strong> tab. The click listener targets the Pip layer and fires Jump. Clicking empty space can miss that target. Pointer enter and leave separately set the Hover value.</p>
+  <p>If firing Jump also fails, stop the test and click a transition label. Check that the current state has an outgoing transition to Hop guarded by Jump. In this project, both Hello and Listen have one. Give Hop time to finish before testing again.</p>
+  <aside><strong>Try another project.</strong> In <a href="/samples/Vault.hivepack" download>Treasure chest</a>, look for the <strong>Tap</strong> trigger and the <strong>Treasure</strong> clip. The name of the event can differ from the name of the animation.</aside>
+  <p>Read <a href="/blog/pip">why Pip needs both a trigger and a Boolean</a>.</p>
+  <div class="follow"><a href="/docs">All guides ↑</a><a href="/docs/files">Save, pack and recover →</a></div>
+</article>

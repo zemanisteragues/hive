@@ -1,0 +1,26 @@
+<article id="web" tabindex="-1">
+  <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 06</p>
+  <h1>Put Pip on a web page</h1>
+  <p class="standfirst">Use a standalone HTML export for a file you can double-click. Use a JavaScript module when your own page needs to control the character.</p>
+  <h2>Connect a button to Jump</h2>
+  <ol>
+    <li>Open <a href="/samples/Pip.hivepack" download>Pip’s compact project</a> and select <strong>Export → JavaScript module</strong>. Save the file as <code>Pip.js</code>.</li>
+    <li>Put the following markup in an HTML page beside that module. The square container gives the player a visible area.</li>
+  </ol>
+  <pre tabindex="0" aria-label="HTML and JavaScript for the Jump button"><code>&lt;div id="pip" style="width:240px;aspect-ratio:1"&gt;&lt;/div&gt;
+&lt;button id="jump"&gt;Jump&lt;/button&gt;
+&lt;script type="module"&gt;
+  import mountPip from "./Pip.js"
+  const pip = mountPip(document.querySelector("#pip"))
+  document.querySelector("#jump").onclick = () =&gt; pip.fire("Jump")
+&lt;/script&gt;</code></pre>
+  <ol start="3">
+    <li>Serve both files from the same site over HTTP or HTTPS. Load the page and click <strong>Jump</strong>. Look for a hop followed by a return to the greeting.</li>
+    <li>If your page removes the character without reloading, call <code>pip.destroy()</code> before removing its container to release the listeners and animation updates.</li>
+  </ol>
+  <h2>Debug an empty container</h2>
+  <p>Check that the element has a width and height. In the browser’s network panel, inspect the response for <code>Pip.js</code>. It should contain JavaScript with a JavaScript content type. A missing file can produce an HTML fallback page even with a successful response.</p>
+  <aside><strong>Two different exports.</strong> The Mac editor’s module includes its player. The gallery on this site uses a shared runtime for multiple scenes. Export your own module from the project for the single-file example above.</aside>
+  <p>For a still character, inspect <code>pip.paused</code>, <code>pip.state</code> and <code>pip.inputs</code> inside the module. Input names are case-sensitive. See <a href="/blog/pip">how Pip’s graph works</a>.</p>
+  <div class="follow"><a href="/docs">All guides ↑</a><a href="/docs/troubleshooting">Troubleshooting →</a></div>
+</article>

@@ -1,0 +1,22 @@
+<article id="keyframes" tabindex="-1">
+  <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 02</p>
+  <h1>Animate a simple bounce</h1>
+  <p class="standfirst">Give a circle three poses. You’ll see which changes affect the artwork everywhere and which ones happen at a particular frame.</p>
+  <h2>Set the starting pose</h2>
+  <ol>
+    <li>Choose <strong>File → New project</strong> and select <strong>Design</strong>. Press <kbd>O</kbd> for the ellipse tool. Drag a circle near the bottom of the artboard.</li>
+    <li>Press <kbd>V</kbd> and select the circle. In <strong>Transform</strong>, note the <strong>Y</strong> value. You’ll use that number for the landing.</li>
+    <li>Switch to <strong>Animate</strong>. Open the clip menu and choose <strong>Animation settings…</strong>. For this exercise, set a duration of 30 frames at 30 fps and choose looping playback.</li>
+  </ol>
+  <h2>Key the rise and the landing</h2>
+  <ol>
+    <li>Move the playhead to frame 15. Reduce <strong>Y</strong> by 80. The circle should rise. On the first edit after frame zero, Hive also keys the original value at zero.</li>
+    <li>At frame 30, restore the original <strong>Y</strong> value. Expand the layer in the timeline and check for diamonds at 0, 15 and 30.</li>
+    <li>Play with <kbd>Space</kbd>. Drag the middle diamond from 15 to 10. The rise takes less time and the fall takes longer, even though the height stays the same.</li>
+  </ol>
+  <aside><strong>Only one pose?</strong> Verify that you changed Y in Animate. Design changes the base artwork. The diamond beside a property toggles its key, so clicking a filled diamond removes that key.</aside>
+  <h2>Refine the movement</h2>
+  <p>Double-click a key or use <strong>Easing</strong> to change how the circle travels between poses. Step with comma and period to compare the spacing near the top. Use <kbd>⌘ Z</kbd> to undo a drag, or Option-drag a key to copy it.</p>
+  <p>See how a larger scene uses the same principle in <a href="/blog/timing">Midnight Sprint</a>.</p>
+  <div class="follow"><a href="/docs">All guides ↑</a><a href="/docs/interactions">Test taps and triggers →</a></div>
+</article>

@@ -13,7 +13,6 @@ const driver = new Map([["chrome", chromium], ["firefox", firefox], ["webkit", w
 assert.ok(driver, "Use chrome, firefox or webkit for HIVE_BROWSER");
 const deployed = process.env.HIVE_SITE_URL;
 const { origin } = new URL(deployed || "https://hive.test");
-const pages = new Map([["/", "/index.html"], ["/docs", "/docs.html"], ["/blog", "/blog.html"]]);
 let browser;
 before(async () => {
     browser = await driver.launch(engine === "chrome" ? { channel: "chrome" } : {});
@@ -44,7 +43,8 @@ async function visit(t, path, phone = false) {
         if (url.origin !== origin || !["GET", "HEAD"].includes(request.method())) return route.abort();
         if (url.protocol === "blob:") return route.continue();
         if (deployed) return route.continue();
-        const file = pages.get(url.pathname) ?? url.pathname;
+        const file = request.isNavigationRequest() && !url.pathname.includes(".")
+            ? (url.pathname === "/" ? "/index" : url.pathname) + ".html" : url.pathname;
         return route.fulfill({ path: fileURLToPath(new URL("../web" + file, import.meta.url)) });
     });
     const response = await page.goto(origin + path);
@@ -93,11 +93,11 @@ test("keyboard-only playback, focus containment, seeking and escape", async t =>
     assert.equal(await page.locator('[data-scene="Pip"]').getAttribute("aria-pressed"), "true");
 });
 
-for (const path of ["/", "/docs", "/blog", "/blog#pip", "/blog#timing"]) {
+for (const path of ["/", "/docs", "/docs/keyframes", "/blog", "/blog/pip", "/blog/timing", "/blog/packing"]) {
     test("automated accessibility checks for " + path, async t => {
         const page = await visit(t, path);
         if (path === "/") await page.locator("#gallery article button").first().waitFor();
-        if (path === "/blog#pip") await page.locator("#jump").waitFor();
+        if (path === "/blog/pip") await page.locator("#jump").waitFor();
         await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
         const failures = await page.evaluate(async () => {
             await document.fonts.ready;
@@ -167,14 +167,16 @@ test("a reader can find a guide, open the result and clear the search", async t 
     await search.fill("three poses");
     assert.equal(await page.locator(".matches").textContent(), "1 match");
     await search.press("Enter");
-    await page.locator("#keyframes").waitFor();
-    assert.equal(new URL(page.url()).hash, "#keyframes");
+    await page.locator("article#keyframes").waitFor();
+    assert.equal(new URL(page.url()).pathname, "/docs/keyframes");
+    await search.fill("three poses");
+    assert.equal(await page.locator(".matches").textContent(), "1 match");
     await search.press("Escape");
     assert.equal(await page.locator("[data-entry]:visible").count(), 7);
 });
 
 test("the timing article seeks forward and back to the requested video frames", async t => {
-    const page = await visit(t, "/blog#timing");
+    const page = await visit(t, "/blog/timing");
     for (const frame of [108, 125, 47]) {
         await page.locator('[data-frame="' + frame + '"]').click();
         await page.waitForFunction(frame => {
@@ -187,7 +189,7 @@ test("the timing article seeks forward and back to the requested video frames", 
 });
 
 test("a reader can trigger Pip, land in Listen and leave the article", async t => {
-    const page = await visit(t, "/blog#pip");
+    const page = await visit(t, "/blog/pip");
     const state = name => page.getByText("State · " + name, { exact: true }).waitFor();
     await page.locator("#hover").click();
     await state("Listen");
@@ -197,4 +199,33 @@ test("a reader can trigger Pip, land in Listen and leave the article", async t =
     await page.locator("#pip .back").click();
     await page.locator("#journal").waitFor();
     assert.equal(await page.locator("#pip-stage").locator('[role="img"]').count(), 0);
+});
+
+test("old guide and blog bookmarks reach their permanent pages and preserve query strings", async t => {
+    const page = await visit(t, "/docs");
+    for (const section of ["docs", "blog"]) {
+        await page.goto(origin + "/" + section);
+        const slugs = await page.locator("[data-entry]").evaluateAll(links => links.map(a => a.pathname.split("/").pop()));
+        assert.equal(slugs.length, section === "docs" ? 7 : 3);
+        for (const slug of slugs) {
+            const url = origin + "/" + section;
+            await page.goto(url + "?ref=bookmark#" + slug, { waitUntil: "commit" });
+            await page.waitForURL(url + "/" + slug + "?ref=bookmark");
+            await page.locator("article#" + slug + " h1").waitFor();
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        }
+    }
+    await page.goto(origin + "/docs#main");
+    assert.equal(page.url(), origin + "/docs#main");
+});
+
+test("blog search uses full article text and exact numbers", async t => {
+    const page = await visit(t, "/blog", true);
+    const search = page.getByRole("searchbox");
+    await search.fill("17");
+    assert.equal(await page.locator(".matches").textContent(), "1 match");
+    await search.fill("zlib");
+    await search.press("Enter");
+    await page.locator("article#packing").waitFor();
+    assert.equal(new URL(page.url()).pathname, "/blog/packing");
 });
