@@ -93,11 +93,14 @@ test("keyboard-only playback, focus containment, seeking and escape", async t =>
     assert.equal(await page.locator('[data-scene="Pip"]').getAttribute("aria-pressed"), "true");
 });
 
-for (const path of ["/", "/docs", "/docs/keyframes", "/blog", "/blog/pip", "/blog/timing", "/blog/packing"]) {
+for (const path of ["/", "/docs", "/docs/keyframes", "/blog", "/blog/pip", "/blog/timing", "/blog/packing",
+    "/benchmarks", "/benchmarks/expanded"]) {
     test("automated accessibility checks for " + path, async t => {
         const page = await visit(t, path);
         if (path === "/") await page.locator("#gallery article button").first().waitFor();
         if (path === "/blog/pip") await page.locator("#jump").waitFor();
+        if (path === "/benchmarks") await page.locator("#crowd-toggle").waitFor();
+        if (path === "/benchmarks/expanded") await page.locator("#tabs button").first().waitFor();
         await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
         const failures = await page.evaluate(async () => {
             await document.fonts.ready;
@@ -111,6 +114,70 @@ for (const path of ["/", "/docs", "/docs/keyframes", "/blog", "/blog/pip", "/blo
         assert.deepEqual(failures, []);
     });
 }
+
+test("the mobile benchmark demo uses one paused surface and supports keyboard playback", async t => {
+    const page = await visit(t, "/benchmarks", true);
+    const toggle = page.locator("#crowd-toggle");
+    await toggle.waitFor();
+    assert.equal(await toggle.innerText(), "Play");
+    await page.locator("#crowd-size").selectOption("1000");
+    assert.equal(await page.locator("#crowd canvas").count(), 1);
+    await toggle.press("Enter");
+    assert.equal(await toggle.innerText(), "Pause");
+    await toggle.press("Space");
+    assert.equal(await toggle.innerText(), "Play");
+    assert.equal(await page.locator(".bench-charts table").count(), 3);
+});
+
+test("published crowd tables agree with the downloadable three-run medians", async t => {
+    const page = await visit(t, "/benchmarks");
+    const data = await page.evaluate(async () => {
+        const read = async name => (await fetch("/benchmarks/data/" + name + ".json")).json();
+        const archive = await read("results");
+        const rows = query => [...document.querySelectorAll(query)].filter(r => r.cells.length === 3)
+            .map(row => [...row.cells].slice(1).map(c => Number(c.textContent.replaceAll(",", ""))));
+        return {
+            release: await Promise.all(["crowd-updates", "crowd-updates-firefox", "crowd-updates-webkit"].map(read)),
+            earlier: archive.browsers.runs.filter(r => r.n === 1000),
+            tables: rows(".bench-charts tbody tr"),
+            comparison: rows(".bench-comparison tbody tr")
+        };
+    });
+    function medians(runs, engines) {
+        return engines.map(engine => {
+            const group = runs.filter(r => r.engine === engine);
+            assert.equal(group.length, 3);
+            const median = key => group.map(r => r[key]).sort((a, b) => a - b)[1];
+            return [Number(median("cpuMsPerSec").toFixed(1)), Number(median("medianHz").toFixed(2))];
+        });
+    }
+    assert.deepEqual(data.tables, data.release.flatMap(d => {
+        assert.equal(d.current.asset, d.previous.asset);
+        assert.equal(d.settings.count, 1000);
+        assert.ok(d.runs.every(r => r.minChangedPixels > 10));
+        return medians(d.runs, ["baseline", "hive", "batch"]);
+    }));
+    assert.deepEqual(data.comparison, ["chrome", "firefox", "webkit"].flatMap(browser =>
+        medians(data.earlier.filter(r => r.browser === browser), ["hive", "canvas-lite", "webgl2"])));
+});
+
+test("interactive comparison exposes all seven workloads and their downloadable data", async t => {
+    const page = await visit(t, "/benchmarks/expanded", true);
+    const tabs = page.locator("#tabs button");
+    await tabs.first().waitFor();
+    assert.equal(await tabs.count(), 7);
+    await page.locator("#count").selectOption("100");
+    await page.locator("#metric").selectOption("cpuMsPerSec");
+    await page.locator("#numbers summary").click();
+    for (const tab of await tabs.all()) {
+        await tab.click();
+        assert.equal(await tab.getAttribute("aria-pressed"), "true");
+        assert.ok(await page.locator("#results tbody tr").count() > 0);
+        assert.doesNotMatch(await page.locator("#results").innerText(), /undefined|NaN|Infinity/);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    assert.equal(await page.locator(".archive-links a[download]").count(), 4);
+});
 
 test("the desktop timeline respects reduced motion, supports keyboard seeks and compares formats", async t => {
     const page = await visit(t, "/");

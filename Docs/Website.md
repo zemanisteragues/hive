@@ -10,6 +10,7 @@ The public product site is the [web directory](../web/) on [hive.vimanyusharma.c
 | Sample descriptions and file sizes | [Home builder](../Scripts/build-home.mjs), [sample measurements](../web/samples/measurements.json) and [format sizes](../web/formats/sizes.json) | Run the home builder. It compares byte counts to the linked files. |
 | URLs, titles, descriptions and share images | [Page catalog](../Scripts/site/pages.mjs) | Run the site builder |
 | Individual guide or post | The matching HTML fragment under [docs](../Scripts/site/docs/) or [blog](../Scripts/site/blog/) | Run the site builder |
+| Benchmark results | [Summary](../Scripts/site/benchmarks.html), [detailed report](../Scripts/site/benchmarks/expanded.html) and [raw measurements](../web/benchmarks/data/) | Keep the build, platform and timing method with each result. Update the Dataset distributions and dates in the site builder. Run the site and browser checks. |
 | Guide list, blog cards or shared navigation | [Directory](../Scripts/site/directory.html), [overview](../Scripts/site/guides.html), [journal](../Scripts/site/journal.html), [header](../Scripts/site/header.html) or [footer](../Scripts/site/footer.html) | Run the site builder |
 | Search and interactive demos | [Reading pages](../web/reading.js) or [homepage](../web/site.js) | Run the browser checks |
 
@@ -26,6 +27,8 @@ git diff --check
 ```
 
 Commit changes to both source files and generated output. The two `--check` commands are read-only. Run `HIVE_EXTRA_BROWSERS=1 Scripts/ci-stage.sh browsers` for the broader suite, including Firefox and WebKit.
+
+The [benchmark overview](https://hive.vimanyusharma.com/benchmarks) has static tables and an optional live demo. The [interactive comparison](https://hive.vimanyusharma.com/benchmarks/expanded) uses an earlier build and loads its own results file. Keep these experiments separate. The site tests recompute crowd medians from the downloads and compare them to the visible cells. See [the measurement commands](WebSpeed.md#compare-playback-and-cpu-locally) before recording a new release.
 
 ## Add a page
 

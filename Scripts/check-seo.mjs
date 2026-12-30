@@ -56,7 +56,7 @@ test('robots allows crawling and the XML sitemap covers every public HTML file o
         root.namespaceURI !== 'http://www.sitemaps.org/schemas/sitemap/0.9') throw Error('Invalid XML sitemap')
     return [...root.querySelectorAll('url > loc')].map(loc => loc.textContent.trim())
   }, xml)
-  for (const path of ['/', '/docs', '/blog']) assert.ok(pages.has(path), path)
+  for (const path of ['/', '/docs', '/blog', '/benchmarks', '/benchmarks/expanded']) assert.ok(pages.has(path), path)
   assert.deepEqual(entries.sort(), [...pages.keys()].map(path => publicOrigin + path).sort())
   // Hosts may append rules for unrelated agents. Check the site's search crawler groups.
   for (const group of robots.split(/(?=^user-agent:)/im)) {
@@ -133,6 +133,18 @@ function checkSchema(path, { schema, canonical, heading, links, copy }) {
     }
     if (path.startsWith('/blog/')) assert.equal(typed('BlogPosting')?.headline, heading)
     if (path.startsWith('/docs/')) assert.equal(typed('TechArticle')?.headline, heading)
+    if (path.startsWith('/benchmarks')) {
+      const dataset = typed('Dataset')
+      assert.equal(dataset?.name, heading.replace(/\s+/g, ' '))
+      assert.equal(dataset.url, canonical)
+      assert.equal(dataset.distribution.length, path === '/benchmarks' ? 5 : 3)
+      for (const { contentUrl, encodingFormat } of dataset.distribution) {
+        const url = new URL(contentUrl)
+        assert.equal(url.origin, publicOrigin)
+        assert.ok(links.includes(origin + url.pathname), 'Missing visible data link ' + url.pathname)
+        assert.equal(encodingFormat, url.pathname.endsWith('.csv') ? 'text/csv' : 'application/json')
+      }
+    }
   }
   assert.ok(schema.some(node => node.url === canonical || node['@id']?.split('#')[0] === canonical),
     'Structured data should identify ' + canonical)
