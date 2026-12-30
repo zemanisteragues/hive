@@ -21,8 +21,8 @@ if ((Get-Content -LiteralPath "$zip.sha256" -Raw).Trim() -ne "$hash  $([IO.Path]
     throw 'Archive digest or name mismatch.'
 }
 
-# Use the native common-dialog controls for path selection. Send only
-# shortcuts to the foreground Hive frame and never type a path as keystrokes.
+# Use the native common-dialog controls for path selection. All input
+# goes to the verified foreground Hive frame or its own modal dialog.
 Add-Type -AssemblyName System.Windows.Forms,UIAutomationClient,UIAutomationTypes,WindowsBase
 $references = @(
     [Windows.Forms.SendKeys].Assembly.Location
@@ -166,11 +166,22 @@ public static class HiveDialogDriver
                 object pattern;
                 if (!field.TryGetCurrentPattern(ValuePattern.Pattern, out pattern)) continue;
                 var value = (ValuePattern)pattern;
-                value.SetValue(path);
-                Thread.Sleep(250);
+                // SetValue alone can change the visible edit text without
+                // notifying the shell's filename parser. Use a real paste.
+                field.SetFocus();
+                Thread.Sleep(150);
+                if (GetForegroundWindow() != dialog || !field.Current.HasKeyboardFocus)
+                    throw new Exception("Filename control did not receive focus.");
+                Clipboard.SetText(path);
+                SendKeys.SendWait("^a");
+                SendKeys.SendWait("^v");
+                Thread.Sleep(500);
                 if (!String.Equals(value.Current.Value, path, StringComparison.OrdinalIgnoreCase))
                     throw new Exception("Native file dialog did not accept the isolated path.");
-                Press(app, dialog, 1);
+                if (GetForegroundWindow() != dialog || !field.Current.HasKeyboardFocus)
+                    throw new Exception("Filename control lost focus.");
+                SendKeys.SendWait("{ENTER}");
+                Thread.Sleep(350);
                 return;
             }
             Thread.Sleep(150);
