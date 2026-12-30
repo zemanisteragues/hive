@@ -23,7 +23,7 @@ check_hive_release() {
         tail -40 .build/results/release.log >&2
         exit 1
     fi
-    tail -1 .build/results/release.log
+    awk -f Scripts/summarize-swift.awk .build/results/release.log
     HIVE_PERF=1 swift test -c release --skip-build --filter heavyPreview
 }
 
@@ -49,7 +49,8 @@ check_hive_browsers() {
     node Scripts/build-home.mjs --check
     node Scripts/build-site.mjs --check
     node --test Scripts/check-seo.mjs Scripts/check-web-starter.mjs Scripts/check-handbook.mjs \
-        Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs Scripts/check-studio-machine.mjs Scripts/check-studio-compat.mjs
+        Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs Scripts/check-studio-machine.mjs Scripts/check-studio-compat.mjs \
+        Scripts/check-studio-rig-properties.mjs Scripts/check-studio-workflows.mjs
     node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     node --test Scripts/check-studio-render.mjs Scripts/check-studio-media.mjs Scripts/check-studio.mjs
     if [[ "${HIVE_EXTRA_BROWSERS:-0}" == 1 ]]; then

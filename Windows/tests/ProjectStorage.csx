@@ -53,6 +53,7 @@ try
         throw new IOException("A failed commit changed the backup.");
     AssertClean();
     Console.WriteLine("PASS concurrent commits, rolling backups, independent lock and deletion conflict.");
+    ProjectStorageCases.Run(folder);
     return 0;
 }
 finally

@@ -24,6 +24,7 @@ New-Item -ItemType Directory -Path $build | Out-Null
 try {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../ProjectFile.cs') -Destination $build
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ProjectStorage.csx') -Destination (Join-Path $build 'Program.cs')
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'ProjectStorageCases.csx') -Destination (Join-Path $build 'ProjectStorageCases.cs')
     $project = Join-Path $build 'Storage.csproj'
     @'
 <Project Sdk="Microsoft.NET.Sdk">
