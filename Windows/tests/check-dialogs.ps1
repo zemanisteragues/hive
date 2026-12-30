@@ -186,8 +186,6 @@ public static class HiveDialogDriver
 $folder = Join-Path $env:RUNNER_TEMP ('Hive Dialogs ' + [Guid]::NewGuid().ToString('N'))
 $source = Join-Path $folder 'Source.hive'
 $target = Join-Path $folder 'Target.hive'
-$profile = Join-Path $folder 'WebView2'
-$previousProfile = $env:WEBVIEW2_USER_DATA_FOLDER
 $app = $null
 $stage = 'extracting the isolated candidate'
 New-Item -ItemType Directory -Path $folder | Out-Null
@@ -197,11 +195,12 @@ try {
     $json = '{"version":1,"name":"Dialog test","boards":[{"id":"b","name":"Board","width":960,"height":600,"background":"#FFFFFF","layers":[],"clips":[{"id":"c","name":"Timeline","fps":30,"duration":90,"loop":"loop","tracks":[]}],"machine":{"entry":"","states":[],"inputs":[],"transitions":[],"listeners":[],"bindings":[]}}]}'
     [IO.File]::WriteAllText($source,$json)
     [IO.File]::WriteAllText($target,$json)
-    $env:WEBVIEW2_USER_DATA_FOLDER = $profile
+    # The default app profile was checked absent on this disposable VM above.
+    # Exercise exactly the location used on a clean first launch.
     $stage = 'opening a new window and loading Source.hive'
     $app = Start-Process -FilePath $exe -ArgumentList ('"' + $source + '"') -WorkingDirectory $folder -PassThru
     $frame = [HiveDialogDriver]::Wait($app,' Source.hive',$false,30000)
-    if (!(Test-Path -LiteralPath $profile)) { throw 'WebView2 did not use the isolated profile.' }
+    if (!(Test-Path -LiteralPath (Join-Path $local 'WebView2'))) { throw 'The new profile was not created.' }
 
     $stage = 'editing and cancelling Save As'
     [HiveDialogDriver]::Keys($app,$frame,'r')
@@ -250,7 +249,6 @@ catch {
     throw
 }
 finally {
-    $env:WEBVIEW2_USER_DATA_FOLDER = $previousProfile
     if ($app -and !$app.HasExited) {
         $app.Kill()
         [void]$app.WaitForExit(5000)
