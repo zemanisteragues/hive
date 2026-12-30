@@ -5,6 +5,8 @@
 ## Start with one task
 
 - [Hive Studio](Studio.md) covers browser animation, keyboard controls, export and compatibility. See [Windows setup](../Windows/README.md) to run it offline.
+- Try [rigging and effects](StudioRigs.md), [timeline interactions](StudioInteractions.md) and [media export](StudioMedia.md) in Studio.
+- See the [Studio 1.0.0 preview notes](Releases/Studio-1.0.0.md), [Windows device checks](../Windows/PhysicalQA.md) and [packaging and signing guide](../Windows/Distribution.md) before testing a Windows release.
 - [First project](GettingStarted.md) gets you from a fresh checkout to a moving shape, an app or a web page.
 - [Native starter](../Examples/Starter/README.md) runs a standalone SwiftUI client with no third-party dependencies.
 - [Embedding in Xcode](iOS.md) covers bundles, input discovery, UIKit and AppKit hosting.

@@ -6,6 +6,8 @@ Hive is a vector animation editor. [Start drawing in your browser](https://hive.
 
 [Studio guide](Docs/Studio.md) · [Windows setup](Windows/README.md) · [Supported projects](Docs/Studio.md#project-compatibility)
 
+[Studio 1.0.0 unsigned preview](Docs/Releases/Studio-1.0.0.md) · [Windows device testing](Windows/PhysicalQA.md) · [Packaging and signing](Windows/Distribution.md)
+
 [Hive 0.4.0 Mac preview, web and source](https://github.com/zemanisteragues/hive/releases/tag/v0.4.0) · [Browser benchmarks and live crowd](https://hive.vimanyusharma.com/benchmarks) · [Release notes](Docs/Releases/0.4.0.md)
 
 The [Mac preview](https://hive.vimanyusharma.com/#download) is for testing on Apple silicon with macOS 14 or later. It is signed locally and unnotarized, so macOS may block it.
