@@ -15,7 +15,8 @@ const rounded = n => Math.round(n * 1000) / 1000
 // Imported content is assigned using textContent and input.value.
 export function properties(root, state, edit, settings, keyPose, stop) {
   const { board, layer, clip, pose } = state
-  const locked = layer?.locked ? 'disabled' : ''
+  const inherited = state.isLockedByParent(layer)
+  const locked = layer?.locked || inherited ? 'disabled' : ''
   function field(prop, short, min = -1e9, max = 1e9) {
     const name = labels[prop], anim = !['fontSize','sides','innerRadius'].includes(prop)
     const key = anim ? `<button aria-label="Toggle ${name} keyframe" title="Toggle ${name} keyframe" data-key="${prop}" ${locked}>${icon('key')}</button>` : ''
@@ -73,7 +74,7 @@ export function properties(root, state, edit, settings, keyPose, stop) {
   const stops = layer.gradient?.stops
   const fills = stops ? stops.map((_,i) => colorRow('Stop ' + (i+1),'stop'+i)).join('') : colorRow('Fill','fill')
   root.innerHTML =
-    `<div class="block"><div class="section-title">${icon(type)}<input aria-label="Layer name" id="layer-name" maxlength="128" ${locked}><button id="lock" title="Lock or unlock layer" aria-label="Lock or unlock layer">${icon(layer.locked?'lock':'unlock')}</button></div></div>` +
+    `<div class="block"><div class="section-title">${icon(type)}<input aria-label="Layer name" id="layer-name" maxlength="128" ${locked}><button id="lock" title="Lock or unlock layer" aria-label="Lock or unlock layer">${icon(locked?'lock':'unlock')}</button></div></div>` +
     (type === 'text' ? section('Text',`<textarea aria-label="Text content" maxlength="16384" ${locked}></textarea>`) : '') +
     section('Transform', pairs(field('x','X'),field('y','Y')) + width +
       pairs(field('scaleX','X%'), field('scaleY','Y%')) + pairs(field('rotation','°'), extra) +
@@ -94,7 +95,10 @@ export function properties(root, state, edit, settings, keyPose, stop) {
   const name = root.querySelector('#layer-name')
   name.value = layer.name
   name.onchange = () => edit(() => { layer.name = name.value.trim() || layer.name })
-  root.querySelector('#lock').onclick = () => edit(() => { layer.locked = !layer.locked })
+  const lock = root.querySelector('#lock')
+  lock.disabled = inherited
+  if (inherited) lock.ariaLabel = lock.title = 'Locked by a parent layer'
+  else lock.onclick = () => edit(() => { layer.locked = !layer.locked })
   if (type === 'text') {
     const text = root.querySelector('textarea')
     text.value = layer.text
@@ -134,7 +138,7 @@ export function updateValues(root, state) {
   const easing = new Set(keys.map(k => [Object.keys(k.easing)[0], easePoints(k.easing)].join('/')))
   const select = root.querySelector('#ease')
   select.value = easing.size > 1 ? 'mixed' : [...easing][0]?.split('/')[0] || 'none'
-  select.disabled = root.querySelector('#curve').disabled = !keys.length || state.layer.locked
+  select.disabled = root.querySelector('#curve').disabled = !keys.length || !state.editable
   root.querySelector('#at-key').textContent = keys.length ? 'Frame ' + state.frame : ''
   root.querySelector('#key-pose').textContent = keys.length ? 'Remove keys at frame' : 'Add position keyframe'
 }

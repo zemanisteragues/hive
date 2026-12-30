@@ -55,7 +55,7 @@ export function checkSpring(session, ranges) {
 }
 
 export function applySpring(session, frequency, damping) {
-  if (!session.layer || session.layer.locked) throw Error('Select an unlocked layer.')
+  if (!session.editable) throw Error('Select an unlocked layer.')
   const ranges = intervals(session)
   checkSpring(session, ranges)
   const tracks = ranges.map(({ track, index, left, right, frames }) => {

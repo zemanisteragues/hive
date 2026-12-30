@@ -44,12 +44,13 @@ export function timeline(app) {
   }
   function draw() {
     const { clip, board, selected, layer } = app.state
+    const rig = new Rig(board.layers)
     mark(null)
     $('scrub').max = $('frame').max = clip.duration
     $('rate').textContent = clip.fps + ' fps'
     $('rate').ariaLabel = 'Frame rate and duration, ' + $('rate').textContent
     $('total').textContent = '/ ' + clip.duration
-    $('add-key').disabled = !layer || layer.locked
+    $('add-key').disabled = !layer || rig.locked.has(layer.id)
     $('loop').innerHTML = icon(clip.loop)
     $('loop').ariaLabel = $('loop').title = 'Playback: ' + ({ loop:'Loop', once:'Play once', pingpong:'Ping-pong' })[clip.loop] + '. Change repeat mode'
     $('loop').style.color = clip.loop === 'once' ? 'var(--dim)' : ''
@@ -60,7 +61,7 @@ export function timeline(app) {
       for (const key of track.keys) byLayer.get(track.layerId).add(key.frame)
     }
     const fragment = document.createDocumentFragment()
-    for (const layer of new Rig(board.layers).ordered.reverse()) {
+    for (const layer of rig.ordered.reverse()) {
       const row = document.createElement('div')
       row.className = 'track' + (layer.id === selected ? ' chosen' : '')
       row.dataset.layer = layer.id
@@ -94,12 +95,12 @@ export function timeline(app) {
         const locate = e => Math.max(0,Math.min(clip.duration,Math.round((e.clientX-rect.left)*clip.duration/rect.width)))
         if (key) selectKey(key,layer,from)
         else { app.select(layer.id); app.seek(locate(event)) }
+        if (key && rig.locked.has(layer.id)) return
         let to = from
         lane.setPointerCapture(event.pointerId)
         lane.onpointermove = e => {
           if (e.pointerId !== event.pointerId) return
           if (!key) return app.seek(locate(e))
-          if (layer.locked) return
           to = locate(e)
           key.style.left = percent(to,clip.duration)
         }

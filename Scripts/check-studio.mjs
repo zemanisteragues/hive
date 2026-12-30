@@ -7,7 +7,7 @@ import { readFile, readdir } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { after, before, test } from 'node:test'
-import { createLayer, createProject, parseProject } from '../Studio/model.js'
+import { createLayer, createProject, parseProject, setKey } from '../Studio/model.js'
 
 const require = createRequire(new URL('../Examples/Piplo/package.json', import.meta.url))
 const { chromium, firefox, webkit } = require('playwright-core')
@@ -225,6 +225,47 @@ test('undo keeps both scale axes, rotation and the selection in sync, locking pr
   await page.keyboard.press('Delete')
   assert.equal(await transform(), rotated)
   assert.equal(await page.locator('#overlay [data-handle]').count(), 0)
+})
+
+test('a locked ancestor blocks keyboard edits and key drags while siblings remain editable', async t => {
+  const page = await open(t)
+  const project = createProject('Protected artwork')
+  const board = project.boards[0]
+  const parent = createLayer('group', { name:'Protected', locked:true })
+  const nested = createLayer('group', { name:'Nested', parentId:parent.id })
+  const child = createLayer('rect', { name:'Child', parentId:nested.id, x:200, y:200 })
+  const sibling = createLayer('ellipse', { name:'Sibling', x:400, y:200 })
+  board.layers.push(parent,nested,sibling,child)
+  setKey(board.clips[0],child.id,'x',45,300)
+  await upload(page,Buffer.from(JSON.stringify(project)),project.name)
+
+  const choose = layer => page.locator('#layers [data-layer="' + layer.id + '"] button').first().click()
+  await choose(child)
+  for (const selector of ['#layer-name', '#lock', '[data-prop=x]', '#add-key', '#rig-parent', '[data-act=remove]']) {
+    assert.ok(await page.locator(selector).isDisabled(), selector)
+  }
+  for (const shortcut of ['ArrowLeft','k','Control+d','Delete']) await page.keyboard.press(shortcut)
+  const lane = page.locator('#rows [data-layer="' + child.id + '"] .lane')
+  const key = await center(lane.locator('[data-frame="45"]'))
+  await page.mouse.move(key.x,key.y)
+  await page.mouse.down()
+  await page.mouse.move(key.x+70,key.y,{ steps:4 })
+  await page.mouse.up()
+  assert.equal(await page.locator('#frame').inputValue(),'45')
+  assert.ok(await page.locator('#curve').isDisabled())
+  assert.ok(await page.locator('#ease').isDisabled())
+  await page.keyboard.press('Delete')
+  assert.ok(await page.locator('#undo').isDisabled())
+  assert.deepEqual(parseProject((await download(page,'#save','hive')).toString()),project)
+
+  await seek(page,0)
+  await choose(sibling)
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('[data-prop=x]').inputValue(),'401')
+  await page.getByRole('button',{ name:'Unlock Protected', exact:true }).click()
+  await choose(child)
+  await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('[data-prop=x]').inputValue(),'301')
 })
 
 test('a timeline diamond moves both position keys, preserves easing and can be deleted and restored', async t => {

@@ -107,15 +107,15 @@ function paint(playing = false) {
 }
 function inspect() {
   properties($('properties'),state,edit,settings,togglePose,time.stop)
-  const layer = state.layer
+  const { layer, editable } = state
   if (layer) rigControls($('properties'),state,edit,paint)
   const layers = state.board.layers.filter(l => (l.parentId ?? null) === (layer?.parentId ?? null))
   for (const button of all('[data-act]')) {
-    button.disabled = !layer || layer.locked ||
+    button.disabled = !editable ||
       (button.dataset.act === 'down' && layer === layers[0]) ||
       (button.dataset.act === 'up' && layer === layers.at(-1))
   }
-  $('add-key').disabled = !layer || layer.locked
+  $('add-key').disabled = !editable
 }
 function select(layerId) {
   time.stop()
@@ -150,14 +150,16 @@ function rebuildLayers() {
       row.style.paddingLeft = (13 + 9 * Math.min(6, rig.depth.get(layer.id))) + 'px'
       row.className = 'row' + (layer.hidden ? ' off' : '')
       const name = layer.name || 'Layer'
+      const locked = rig.locked.has(layer.id)
       row.innerHTML = `<button>${icon(layer.type)}<span></span></button>
-        <button class="${layer.locked?'':'unlocked'}">${icon(layer.locked?'lock':'unlock')}</button>
+        <button class="${locked?'':'unlocked'}">${icon(locked?'lock':'unlock')}</button>
         <button>${icon(layer.hidden?'hidden':'eye')}</button>`
       const [choose, lock, eye] = row.children
       choose.lastElementChild.textContent = name
       choose.title = name
       choose.onclick = () => { select(layer.id); closeDrawers() }
-      lock.ariaLabel = lock.title = (layer.locked ? 'Unlock ' : 'Lock ') + name
+      lock.disabled = eye.disabled = rig.locked.has(layer.parentId)
+      lock.ariaLabel = lock.title = lock.disabled ? name + ' is locked by a parent' : (locked ? 'Unlock ' : 'Lock ') + name
       eye.ariaLabel = eye.title = (layer.hidden ? 'Show ' : 'Hide ') + name
       lock.onclick = () => edit(() => { layer.locked = !layer.locked })
       eye.onclick = () => edit(() => { layer.hidden = !layer.hidden })
@@ -233,14 +235,15 @@ $('undo').onclick = () => backward(false)
 $('redo').onclick = () => backward(true)
 $('project-name').onchange = e => edit(() => { state.project.name = e.target.value.trim() || 'Untitled' })
 function togglePose() {
+  if (!state.editable) return
   edit(() => {
-    if (!state.layer || state.layer.locked) return
     if (!state.keys.length) return state.keyPosition()
     for (const track of state.tracks) if (track.keys.some(k => k.frame === state.frame)) state.toggle(track.prop)
   })
 }
 function arrange(action) {
-  if (action === 'remove' && state.layer && state.board.layers.some(l => l.parentId === state.selected) &&
+  if (!state.editable) return
+  if (action === 'remove' && state.board.layers.some(l => l.parentId === state.selected) &&
       !confirm('Delete this layer and its children on all timelines? Undo restores the full group.')) return
   edit(() => state.arrange(action))
 }
@@ -582,7 +585,7 @@ document.addEventListener('keydown',e => {
     else arrange('remove')
     return
   }
-  if (key.startsWith('arrow') && state.layer && !state.layer.locked) {
+  if (key.startsWith('arrow') && state.editable) {
     e.preventDefault()
     const prop = key === 'arrowleft' || key === 'arrowright' ? 'x' : 'y'
     const direction = key === 'arrowleft' || key === 'arrowup' ? -1 : 1

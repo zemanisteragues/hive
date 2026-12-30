@@ -21,10 +21,27 @@ export class Session {
   get board() { return this.project.boards[this.boardIndex] }
   get clip() { return this.board.clips[this.clipIndex] }
   get layer() { return this.board.layers.find(layer => layer.id === this.selected) }
+  get editable() {
+    const layer = this.layer
+    return !!layer && !layer.locked && !this.isLockedByParent(layer)
+  }
   get pose() { return this.layer && sample(this.layer, this.clip, this.frame) }
   get dirty() { return this.json !== this.baseline }
   get tracks() { return this.clip.tracks.filter(t => t.layerId === this.selected) }
   get keys() { return this.tracks.flatMap(t => t.keys.filter(k => k.frame === this.frame)) }
+  // Live edits need only the ancestor flags. Leave the child's own lock intact
+  // and avoid computing world transforms on every pointer movement.
+  isLockedByParent(layer) {
+    if (layer?.parentId == null) return false
+    const byId = new Map()
+    for (const item of this.board.layers) byId.set(item.id,item)
+    for (let remaining = byId.size; layer.parentId != null; remaining--) {
+      if (!remaining) return true
+      layer = byId.get(layer.parentId)
+      if (!layer || layer.locked) return true
+    }
+    return false
+  }
   snapshot() {
     const { json, boardIndex, clipIndex, frame, selected } = this
     return { json, boardId: this.board.id, boardIndex, clipIndex, frame, selected }
@@ -131,22 +148,22 @@ export class Session {
   // Auto-key seeds a starting pose the first time a property is animated.
   // With auto-key off, properties already on a track still follow the playhead.
   adjust(prop, value) {
+    if (!this.editable) return
     const layer = this.layer
-    if (!layer || layer.locked) return
     const track = this.tracks.find(track => track.prop === prop)
     if (this.frame && this.auto && !track?.keys.length) setKey(this.clip, layer.id, prop, 0, layer[prop])
     if (track?.keys.length || this.auto && this.frame) setKey(this.clip, layer.id, prop, this.frame, value)
     else layer[prop] = value
   }
   toggle(prop) {
-    if (!this.layer || this.layer.locked) return
+    if (!this.editable) return
     const value = this.pose[prop]
     if (removeKey(this.clip, this.selected, prop, this.frame)) {
       if (!this.tracks.some(t => t.prop === prop)) this.layer[prop] = value
     } else setKey(this.clip, this.selected, prop, this.frame, value)
   }
   keyPosition() {
-    if (!this.layer || this.layer.locked) return
+    if (!this.editable) return
     const { x, y } = this.pose
     for (const [prop, value] of Object.entries({ x, y })) {
       if (this.frame && !this.tracks.some(t => t.prop === prop)) setKey(this.clip, this.selected, prop, 0, value)
@@ -168,7 +185,7 @@ export class Session {
     if (type === 'group') {
       const selected = this.layer, pose = this.pose
       Object.assign(layer, { x:0, y:0, fill:'none' })
-      if (selected && !selected.locked) {
+      if (this.editable) {
         // Translate the base and every authored pose into the new local space.
         // This gives the group a useful mask and origin without moving artwork.
         Object.assign(layer,{ x:pose.x, y:pose.y, width:Math.abs(pose.width), height:Math.abs(pose.height) })
@@ -195,9 +212,11 @@ export class Session {
   }
   arrange(action) {
     const layer = this.layer
-    if (!layer || layer.locked) return
+    if (!layer) return
     const layers = this.board.layers, index = layers.indexOf(layer)
-    const rig = new Rig(layers), ids = rig.subtree(layer.id)
+    const rig = new Rig(layers)
+    if (rig.locked.has(layer.id)) return
+    const ids = rig.subtree(layer.id)
     if (action === 'remove') {
       if (this.board.machine.listeners.some(l => ids.has(l.layerId)))
         throw Error('Remove the associated transition in Interactions before deleting this layer.')

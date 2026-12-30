@@ -6,6 +6,7 @@ import { Rig, bindBone, newMesh, setWeight, supportsMesh } from './rig.js'
 export function rigControls(root, state, edit, paint) {
   const { layer, board } = state
   const rig = new Rig(board.layers), subtree = rig.subtree(layer.id)
+  const locked = rig.locked.has(layer.id)
   const block = document.createElement('div')
   block.className = 'block rig-controls'
   root.append(block)
@@ -19,7 +20,7 @@ export function rigControls(root, state, edit, paint) {
     const label = add('label', text, parent)
     const input = add(tag, '', label)
     input.id = 'rig-' + key
-    input.disabled = layer.locked
+    input.disabled = locked
     return input
   }
   function number(key, text, value, min, max, parent, step = 'any') {
@@ -36,7 +37,7 @@ export function rigControls(root, state, edit, paint) {
     const button = add('button', label, parent)
     button.id = 'rig-' + key
     button.className = 'wide'
-    button.disabled = layer.locked
+    button.disabled = locked
     button.onclick = () => edit(change)
     return button
   }
@@ -116,7 +117,7 @@ export function rigControls(root, state, edit, paint) {
     refreshBinding = () => {
       const link = mesh.bindings.find(b => b.bone === bone.value)
       bind.textContent = link ? 'Rebind' : 'Bind'
-      remove.disabled = weight.disabled = layer.locked || !link
+      remove.disabled = weight.disabled = locked || !link
       weight.value = link ? Math.round(link.weights[state.meshPoint] * 1e6) / 1e4 : 0
     }
     bone.onchange = () => { state.activeBone = bone.value; refreshBinding() }
