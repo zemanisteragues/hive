@@ -11,7 +11,7 @@ Hive lets you draw a scene once and control it from an app or browser. In this g
 | Embed in a native app | Same Mac tools, plus Xcode for iOS 17+ | Run `./hive demo` or use [the Xcode guide](iOS.md#embed-the-player). |
 | Add animation to a web page | Python 3.7+ and a modern browser | Run `./hive web` and visit [the local starter](http://127.0.0.1:8000/Web/). |
 
-Run commands in Terminal from the folder containing [Package.swift](../Package.swift), [hive](../hive) and this Docs folder. Use a checkout containing the new tools. The downloadable 0.3.0 preview predates these changes. The shortcuts are optional. Their underlying commands are listed below.
+You can also [download the Mac preview](https://hive.vimanyusharma.com/#download) to try the editor on Apple silicon with macOS 14 or later. This test build is unnotarized and macOS may block it. The command-line tools below require a source checkout. Run them in Terminal from the folder containing [Package.swift](../Package.swift), [hive](../hive) and this Docs folder.
 
 ## Verify the native setup
 

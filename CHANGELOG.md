@@ -1,8 +1,8 @@
 # Hive release notes
 
-## 0.4.0 · Build 4 · Web and source · 30 December 2026
+## 0.4.0 · Build 4 · Mac preview, web and source · 30 December 2026
 
-The [web and source release](Docs/Releases/0.4.0.md) includes the web starter and benchmark data. The editor targets Apple silicon Macs running macOS 14 or later. The SwiftUI player also supports iOS 17 or later. The public Mac preview remains at 0.3.0. The 0.4.0 Mac application still needs Developer ID signing, notarization and final archive verification.
+The [0.4.0 release](Docs/Releases/0.4.0.md) includes the Mac editor preview, web starter and benchmark data. The [Mac download](https://hive.vimanyusharma.com/#download) is a locally signed, unnotarized test build for Apple silicon Macs running macOS 14 or later. macOS may block it. The SwiftUI player also supports iOS 17 or later.
 
 ### Editor
 
