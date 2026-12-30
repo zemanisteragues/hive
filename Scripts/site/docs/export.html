@@ -1,14 +1,17 @@
 <article id="export" tabindex="-1">
-  <p class="eyebrow"><i></i> Hive 0.3.0 · Guide 05</p>
+  <p class="eyebrow"><i></i> Hive 0.4.0 · Guide 05</p>
   <h1>Choose the right export</h1>
   <p class="standfirst">First decide what the recipient needs to do. Someone reviewing a pose needs a different file from someone testing a click.</p>
   <h2>Capture one pose or one clip</h2>
   <ol>
     <li>Select the artboard, open <strong>Animate</strong> and choose a clip. Pause on the pose you want for a still.</li>
-    <li>Choose <strong>Export → PNG image</strong> for a bitmap or <strong>SVG image</strong> for a vector still. To capture movement, choose <strong>Animated GIF</strong>, <strong>MP4 video</strong> or <strong>Animated SVG</strong>.</li>
+    <li>Choose <strong>File → Export → PNG image…</strong> for a bitmap or <strong>SVG image…</strong> for a vector still. To capture movement, choose <strong>Animated GIF…</strong>, <strong>MP4 video…</strong> or <strong>Animated SVG…</strong>.</li>
     <li>Open the result outside Hive. Check the first pose, the last pose and the background. A clip export follows the selected timeline, so a recorded click sequence requires a separate recording.</li>
   </ol>
-  <aside><strong>Black background or missing audio?</strong> The Hive 0.3.0 preview uses black behind transparent areas and writes silent H.264 video. Set a solid artboard background before export if you need a specific color. GIF playback is capped at 25 fps.</aside>
+  <h2>Add audio to an MP4</h2>
+  <p><strong>MP4 video…</strong> creates a silent movie. For sound, choose <strong>File → Export → MP4 video with audio…</strong>. Select a local WAV, AIFF, MP3 or M4A file, then choose where to save the movie.</p>
+  <p>Audio starts at frame zero. A shorter recording ends early and a longer one is trimmed to the movie. Keep the source audio with your project so you can choose it again on the next export.</p>
+  <aside><strong>Check timing and background.</strong> H.264 video uses the clip’s frame rate and fills transparent areas with black. Choose a solid artboard background for a different color. MP4 supports up to 4,096 pixels per side. GIF playback is capped at 25 fps.</aside>
   <h2>Keep interactions</h2>
   <p>For an offline demonstration, select <strong>Interactive web page</strong> and open the resulting HTML. For an existing website, use a <a href="/docs/web">JavaScript module</a>. For further editing in Hive, send a <a href="/docs/files">compact project</a>.</p>
   <h2>Exchange a Rive file</h2>
