@@ -1,12 +1,14 @@
-Hive Studio 0.4.1 | Windows x64 test preview
+Hive Studio 0.5.0 | Windows test preview
 
 This preview is unsigned. Windows may warn you before launch. Download only from
 the Hive project, check its published SHA-256 digest and keep your system
 protections enabled. Try the browser editor if your PC blocks the preview.
 
 Extract the entire ZIP before opening HiveStudio.exe. Keep the runtimes folder
-and both WebView2 DLLs alongside the executable. You need 64-bit Windows 11,
-.NET Framework 4.8 or later and the Microsoft Edge WebView2 Evergreen Runtime.
+and both WebView2 DLLs alongside the executable. The x64 ZIP needs Windows 11
+with .NET Framework 4.8 or later. The experimental ARM64 ZIP needs Windows 11
+on Arm with .NET Framework 4.8.1 or later. Both need the Microsoft Edge
+WebView2 Evergreen Runtime.
 If the runtime is missing, use Microsoft’s installer at
 https://developer.microsoft.com/microsoft-edge/webview2/
 

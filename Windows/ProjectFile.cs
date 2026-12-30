@@ -22,6 +22,14 @@ internal sealed class ProjectFile
     internal static ProjectFile Select(string documentId, string destination) =>
         new(documentId, destination, ExistingRevision(destination));
 
+    // Bind to the exact bytes the renderer accepted, even when another
+    // program edited the source while the confirmation dialog was open.
+    internal static ProjectFile FromOpen(string documentId, string path, byte[] bytes)
+    {
+        using var input = new MemoryStream(bytes, writable: false);
+        return new ProjectFile(documentId, path, Digest(input));
+    }
+
     internal string StagingPath() => Path.Combine(Path.GetDirectoryName(Destination),
         ".hive-stage-" + Guid.NewGuid().ToString("N") + ".hive");
 
@@ -35,7 +43,7 @@ internal sealed class ProjectFile
         catch (FileNotFoundException) { return null; }
     }
 
-    private static string Digest(FileStream stream)
+    private static string Digest(Stream stream)
     {
         using var hash = SHA256.Create();
         return Convert.ToBase64String(hash.ComputeHash(stream));

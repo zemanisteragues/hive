@@ -14,9 +14,12 @@ internal sealed class InstallationCheck
     internal TaskCompletionSource<string> Saved { get; } =
         new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    internal async Task Run(CoreWebView2 core)
+    internal static Task WaitForEditor(CoreWebView2 core) =>
+        WaitFor(core, "document.body?.dataset.ready === 'true'", "The offline editor did not start.");
+
+    internal async Task Run(CoreWebView2 core, Func<string, Task<bool>> open)
     {
-        await WaitFor(core, "document.body?.dataset.ready === 'true' && !!document.querySelector('#scene [data-layer]')",
+        await WaitFor(core, "!!document.querySelector('#scene [data-layer]')",
             "Local editor scripts did not load the example.");
         await core.ExecuteScriptAsync("document.querySelector('#play').click()");
         await WaitFor(core, "document.querySelector('#play').getAttribute('aria-pressed') === 'true'" +
@@ -46,7 +49,13 @@ internal sealed class InstallationCheck
         if (added.type != "rect" || !Array.Exists(board.clips[0].tracks, track =>
                 track.layerId == added.id && track.prop == "x" && track.keys?.Length > 0))
             throw new InvalidDataException("Missing rectangle or keyframe in the saved project.");
+        string previous = await core.ExecuteScriptAsync("document.body.dataset.documentId");
+        if (!await open(path) ||
+            await core.ExecuteScriptAsync("document.body.dataset.documentId") == previous ||
+            await core.ExecuteScriptAsync(count) != (initial + 1).ToString())
+            throw new IOException("Native project opening failed to restore the edited scene.");
         ProjectFileCheck.Run(Folder);
+        ProjectOpenCheck.Run(Folder);
         Console.WriteLine("PASS Hive Studio played, keyed a rectangle, confirmed the save and protected conflicting edits.");
     }
 

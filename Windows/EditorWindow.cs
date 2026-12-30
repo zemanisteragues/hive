@@ -9,12 +9,13 @@ using Microsoft.Web.WebView2.WinForms;
 
 namespace HiveStudio;
 
-internal sealed class EditorWindow : Form
+internal sealed partial class EditorWindow : Form
 {
     private const string AppName = "Hive Studio";
     private readonly WebView2 view;
     private readonly InstallationCheck check;
     private readonly string profile;
+    private readonly string startupProject;
     private int pendingSaves;
     private string activeProjectSave;
     private ProjectFile currentProject;
@@ -27,7 +28,7 @@ internal sealed class EditorWindow : Form
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         var test = args.Length == 1 && args[0] == "--check-installation";
-        var window = new EditorWindow(test);
+        var window = new EditorWindow(test, !test && args.Length == 1 ? args[0] : null);
         using (window) Application.Run(window);
         window.check?.CleanUp();
         return window.ExitCode;
@@ -35,15 +36,18 @@ internal sealed class EditorWindow : Form
 
     private int ExitCode { get; set; }
 
-    private EditorWindow(bool test)
+    private EditorWindow(bool test, string startupProject)
     {
+        this.startupProject = startupProject;
+        AutoScaleDimensions = new SizeF(96f, 96f);
+        AutoScaleMode = AutoScaleMode.Dpi;
         Text = AppName;
         StartPosition = FormStartPosition.CenterScreen;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         MinimumSize = new Size(660, 500);
         Size = new Size(1360, 880);
         WindowState = FormWindowState.Maximized;
-        BackColor = Color.FromArgb(23, 22, 30);
+        BackColor = SystemInformation.HighContrast ? SystemColors.Window : Color.FromArgb(23, 22, 30);
         view = new WebView2 { Dock = DockStyle.Fill, DefaultBackgroundColor = BackColor };
         Controls.Add(view);
 
@@ -58,6 +62,7 @@ internal sealed class EditorWindow : Form
             var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             profile = Path.Combine(local, "Hive Studio", "WebView2");
         }
+        recent = new RecentProjects(Path.GetDirectoryName(profile));
         Shown += Start;
     }
 
@@ -84,12 +89,16 @@ internal sealed class EditorWindow : Form
                     BeginInvoke((Action)(() => Fail("The packaged editor could not load. " + e.WebErrorStatus)));
             };
             core.Navigate(StudioResources.Home);
+            await InstallationCheck.WaitForEditor(core);
+            if (IsDisposed) return;
+            InstallMenus();
             if (check != null)
             {
-                await check.Run(core);
+                await check.Run(core, OpenProjectAsync);
                 ExitCode = 0;
                 Close();
             }
+            else if (startupProject != null) OpenProject(startupProject);
         }
         catch (WebView2RuntimeNotFoundException)
         {
@@ -171,6 +180,7 @@ internal sealed class EditorWindow : Form
                 long size = download.BytesReceived;
                 currentProject = await Task.Run(() => project.Commit(staged, size));
                 staged = null;
+                if (check == null) recent.Remember(destination);
             }
             success = true;
             Text = $"{AppName} — Saved {Path.GetFileName(destination)}";
