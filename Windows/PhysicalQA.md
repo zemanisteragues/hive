@@ -60,6 +60,8 @@ pwsh -NoProfile -File Windows/tests/check-storage.ps1
 
 Each round launches two independent writers. Both snapshot the same project and finish staging before the coordinator releases them. Exactly one must commit. The saved contents must match the winner byte for byte and the backup must match the predecessor. The test also checks that a held lock blocks the write, a deleted project stays deleted and no staging files remain.
 
+The same command runs 20 file and download scenarios separately from the repeated races. It exercises opening an existing project and selecting a save destination, including external changes with identical size and timestamps, failed transfers, backup rotation, retry and first-save conflicts. A failure names the scenario so you can identify which path lost the expected revision.
+
 To test the behavior of an existing **disposable** local OneDrive folder or an authorized SMB share, pass that test directory explicitly. The script creates a unique child folder under it. Build files stay local. A failed check may leave the child folder for inspection.
 
 ```powershell

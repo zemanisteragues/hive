@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hive-sources" content="f556603f64d85ff349ac244b0f8bfc172388673f1cbef0bc51231370a05547b2">
+<meta name="hive-sources" content="d047878e225428bf1c7368a489697883e8bb500f1b59deb036148527b076ae0a">
 <title>Hive · Developer handbook</title>
 <style>
 *{box-sizing:border-box}
@@ -1366,7 +1366,9 @@ scaleX = choose(wind &gt; 20, 1.2, 1)
 </article><article id="Testing" data-title="Testing"><h1>Hive verification</h1>
 <p>From a logged-in Mac with Xcode 26.3, an iOS runtime, Node 24 and Google Chrome, run <code>Scripts/check-all.sh</code>. It runs debug and release tests, offscreen AppKit scenarios, a release performance gate, local packaging, web export comparisons, WebKit, the Piplo demo, Chrome and a temporary simulator. It installs Piplo’s locked packages with npm ci. It never deploys or submits an app. <a href="../.github/workflows/verify.yml">GitHub Actions</a> runs that command with <code>HIVE_EXTRA_BROWSERS=1</code> on main, pull requests and branches under <code>verify/</code>. This installs the Firefox and WebKit builds matching the locked Playwright version. The rollback rehearsal needs Git history including the previous release.</p>
 <p>Push and pull request checks use macOS 26 with Xcode 26.3. The manual workflow also offers macOS 15 with the same toolchain. Neither configuration qualifies the macOS 14 minimum. Three independent jobs cover the editor, browser tests and iOS. The editor job keeps its build products across stages and checks out full history for rollback. The browser job reuses one locked installation for the demo and site checks. To repeat a failed stage locally, run <code>Scripts/check-all.sh</code> with its stage name. The browsers stage uses the packages installed in the demo stage.</p>
-<p>For quick local feedback run <code>Scripts/check.sh</code>. Swift Testing reports parameterized cases by argument. The script totals completed parameterized cases separately from the function count in the xUnit report. Repeated debug and release runs exercise the same cases. See <code>.build/results/</code> for logs, xUnit output and images on failure. Search the log for the reported seed to replay a generated scenario. Generated cases use deterministic inputs.</p>
+<p>For quick local feedback run <code>Scripts/check.sh</code>. The native suite has about 11,000 cases. Most come from parameterized Swift tests. Each input or argument combination counts once. A test with no parameters counts once, regardless of how many assertions, frames or pixels it checks. The summary excludes skipped functions. Debug and release builds repeat the same cases. Keep results from those runs separate, just as you would for the same browser test repeated across engines.</p>
+<p>Look in <code>.build/results/</code> for logs, xUnit output and images on failure. The xUnit file lists functions. The console log records the individual arguments. Run <code>awk -f Scripts/summarize-swift.awk .build/results/native.log</code> to recount a completed run. Search for the failing seed or argument in that log and rerun its function, for example <code>swift test --filter MotionChannelTests.archivedPlayback</code>. Generated inputs are deterministic.</p>
+<p>The base native run skips tests that require a display, optional fixtures, export destinations or dedicated performance runs. Use <code>HIVE_UI=1 Scripts/check.sh</code> in an unlocked graphical session. The playback lifecycle check needs live display callbacks from macOS. If the screen locked during the run, unlock it and rerun <code>HIVE_SNAPSHOTS="$PWD/.build/snapshots" swift test --filter workspaceSnapshotClockLifecycle</code>. A stopped display cannot establish whether automatic playback advances.</p>
 <p>For native line coverage, run <code>Scripts/check-coverage.sh</code> in the same GUI session. It instruments Swift and C++ in a separate build directory and includes the AppKit scenarios. Inspect <code>.build/results/coverage.txt</code> for the per-file breakdown. This measures the code linked into the macOS test bundle. Browser JavaScript, the desktop launcher, physical displays and device-only paths require separate checks. The branch counts in this report come from C++.</p>
 <p>The BDD scenarios use Swift Testing descriptions, explicit setup, actions through the editor and assertions on the resulting project, rendered output or files. For example, <code>DocumentLifecycleTests.saveOnReopen</code> opens an edited project again, chooses Save and verifies that a later edit retains the saved change. The UI scenario in <code>WorkspaceTests.swift</code> exercises creation through export in a hosted AppKit window.</p>
 <div class="sheet"><table>
@@ -1388,6 +1390,26 @@ scaleX = choose(wind &gt; 20, 1.2, 1)
 <td>Frame maps, local point arithmetic and integer half-frame ticks independently check collisions, hierarchy, rotation, scale, skew, pivots and all 240 frame rates.</td>
 </tr>
 <tr>
+<td>Timeline interaction</td>
+<td><code>swift test --filter TimelineInteractionTests</code></td>
+<td>Panned rulers, filtered tracks and collapsed keys must agree on the selected frames. Pasting near integer limits must keep only valid keys.</td>
+</tr>
+<tr>
+<td>Constraints</td>
+<td><code>swift test --filter ConstraintPoseTests</code></td>
+<td>Two-bone chains must stay connected, reach or stop at the nearest possible point, and preserve the chosen bend. Follow and aim use world pivots and short rotation arcs.</td>
+</tr>
+<tr>
+<td>Animated scripts</td>
+<td><code>swift test --filter MotionChannelTests</code></td>
+<td>Each of the 14 channels has independent limits and a separate expected field. A failed evaluation must discard earlier writes for that frame. Saved tracks must sample before script inputs.</td>
+</tr>
+<tr>
+<td>Editing stories</td>
+<td><code>swift test --filter StoryWorkflowTests</code></td>
+<td>Real temporary files exercise save during a drag, cancellation, undo and redo, document switching, draft cleanup, concurrent edits and review conflicts.</td>
+</tr>
+<tr>
 <td>Saving, undo and autosave</td>
 <td><code>swift test --filter Document</code></td>
 <td>Save prompts use test destinations. Test sessions each have their own recovery directory. Conflicts must retain the user's data and undo history.</td>
@@ -1404,8 +1426,23 @@ scaleX = choose(wind &gt; 20, 1.2, 1)
 </tr>
 <tr>
 <td>Rendering</td>
-<td><code>swift test --filter GoldenFrames</code></td>
-<td>Nine rendered poses are compared in sRGB against immutable PNGs. See below.</td>
+<td>`swift test --filter 'GoldenFrames</td>
+<td>CompositingFrameTests'`</td>
+</tr>
+<tr>
+<td>Studio workflows</td>
+<td><code>node --test Scripts/check-studio-workflows.mjs Scripts/check-studio-rig-properties.mjs</code></td>
+<td>Copy, save, reopen and test interactive boards. Check redo after rejection, locked groups, independent transform calculations, mesh weights and overflowing hierarchies.</td>
+</tr>
+<tr>
+<td>Studio browser regression</td>
+<td><code>node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs</code></td>
+<td>Install the browsers using the Studio guide. The tests drive the keyboard and pointer, compare masked PNG pixels, and verify that a temporarily invalid pose recovers on the next valid frame.</td>
+</tr>
+<tr>
+<td>Windows save handling</td>
+<td><code>pwsh -NoProfile -File Windows/tests/check-storage.ps1</code></td>
+<td>With PowerShell 7 and .NET 10, check 20 storage scenarios, then review process races separately. Repeated rounds are stress runs of the same operation. Use the Windows device guide for real network shares.</td>
 </tr>
 <tr>
 <td>Import and export</td>
