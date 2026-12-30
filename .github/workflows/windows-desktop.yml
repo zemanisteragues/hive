@@ -1,0 +1,44 @@
+name: Windows desktop dialogs
+on:
+  workflow_dispatch:
+  push:
+    branches: [checks/windows-desktop]
+    tags: ['studio-v[0-9]+.[0-9]+.[0-9]+-preview']
+permissions:
+  contents: read
+jobs:
+  dialogs:
+    runs-on: windows-2025
+    timeout-minutes: 7
+    steps:
+      - name: Keep embedded files byte-identical to Git
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Provision WebView2 if the runner lacks the runtime
+        shell: pwsh
+        run: |
+          $key = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $versions = Get-ItemPropertyValue -Path @("HKLM:\SOFTWARE\WOW6432Node\$key", "HKCU:\Software\$key") -Name pv -ErrorAction SilentlyContinue
+          if ($versions | Where-Object { $_ -and $_ -ne '0.0.0.0' }) {
+            Write-Output "Using WebView2 $versions"
+          } else {
+            $setup = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup
+            $signature = Get-AuthenticodeSignature -FilePath $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'CN=Microsoft Corporation,') {
+              throw 'Invalid Microsoft signature on WebView2 installer'
+            }
+            $result = Start-Process $setup -ArgumentList '/silent','/install' -Wait -PassThru
+            if ($result.ExitCode -ne 0) { throw "WebView2 installation failed $($result.ExitCode)" }
+          }
+      - name: Exercise Save As, cancellation, overwrite, backup and Open on the isolated desktop
+        timeout-minutes: 3
+        shell: pwsh
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          powershell.exe -NoProfile -STA -File Windows/tests/check-dialogs.ps1 -Archive web/downloads/Hive-Windows-x64-preview.zip
+          exit $LASTEXITCODE
