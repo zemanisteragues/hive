@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-xcrun swift-format lint --strict --recursive Sources Tests Examples/iOS/Sources Examples/iOS/Package.swift Scripts/AppIcon.swift Scripts/check-web.swift Scripts/check-modules.swift Scripts/RefreshWeb.swift Scripts/CheckStorage.swift Scripts/CheckProjectRollback.swift Scripts/DisplayBenchmarkMain.swift Package.swift
+xcrun swift-format lint --strict --recursive Sources Tests Examples/iOS/Sources Examples/iOS/Package.swift Scripts/AppIcon.swift Scripts/check-web.swift Scripts/check-modules.swift Scripts/RefreshWeb.swift Scripts/CheckStorage.swift Scripts/InspectorChecks.swift Scripts/StorageExhaustion.swift Scripts/CheckProjectRollback.swift Scripts/DisplayBenchmarkMain.swift Package.swift
 mkdir -p .build/results/attachments
 # Keep individual seeds available for diagnosis without flooding CI output.
 log=.build/results/native.log

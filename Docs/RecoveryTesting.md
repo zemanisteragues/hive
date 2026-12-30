@@ -14,7 +14,13 @@ Run `Scripts/check-storage.sh` from the repository root on a logged-in Mac with 
 
 Run `swift test --filter 'DocumentLifecycleTests|ReviewConcurrencyTests|ReviewTests'` for the in-process cases, including cancelling Quit during a drag, failed saves on exit and independent drafts.
 
-A file-size limit exercises partial writes and failure handling without consuming the disk. Actual volume exhaustion, sudden power loss and a disconnected server require separate infrastructure. A process interrupted during publication can leave an unreferenced archive. The manifest remains authoritative. Preserve all files during backup and recovery.
+A file-size limit exercises partial writes and failure handling without consuming the disk. Sudden power loss and disconnection from a real server still require separate testing. A process interrupted during publication can leave an unreferenced archive. The manifest remains authoritative. Preserve all files during backup and recovery.
+
+## Optional full-volume check
+
+Run `Scripts/check-exhaustion.sh` on a Mac that permits mounting disk images and has at least 256 MiB free after building Hive. The check accepts no paths. It creates and mounts a temporary 128 MiB APFS image and verifies the volume name, mount root and capacity before creating a bounded filler file. Both the synthetic project and its recovery directory live on that image. The script detaches the image and removes its files on exit. The default suite never mounts an image.
+
+The probe requires a real out-of-space error, visible save and recovery errors, unchanged bytes for the original and previous draft, and retained edits and undo. It removes the filler and checks that saving, reopening and removing the draft work again. The system volume still has space throughout this test.
 
 ## Optional mounted-volume check
 

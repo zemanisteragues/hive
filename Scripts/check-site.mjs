@@ -138,6 +138,29 @@ test("a phone visitor can tap each gallery player and see both download options"
     }
 });
 
+test("reduced motion finishes the treasure animation and allows another tap", async t => {
+    const page = await visit(t, "/", true);
+    const chest = page.getByRole("button", { name: "Open the treasure chest" });
+    await chest.scrollIntoViewIfNeeded();
+    const surface = chest.locator("canvas").last();
+    const detached = canvas => page.waitForFunction(node => !node.isConnected, canvas);
+    for (let play = 0; play < 2; play++) {
+        const idle = await surface.elementHandle();
+        await chest.tap();
+        await detached(idle);
+        const active = await surface.elementHandle();
+        await detached(active);
+        // After returning to idle, leave the same surface on a static pose.
+        await page.waitForTimeout(250);
+        const stopped = await surface.evaluate(async node => {
+            const pixels = node.toDataURL();
+            await new Promise(resolve => setTimeout(resolve, 230));
+            return node.isConnected && pixels === node.toDataURL();
+        });
+        assert.ok(stopped, "The gallery should stop after one interaction with reduced motion");
+    }
+});
+
 test("a reader can find a guide, open the result and clear the search", async t => {
     const page = await visit(t, "/docs", true);
     const search = page.getByRole("searchbox");

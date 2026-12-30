@@ -49,22 +49,36 @@ test('standalone HTML opens with all assets embedded', async t => {
   await page.getByText('Lesson 4 of 5').waitFor()
 })
 
-// Test actual pixels for canvas and the animation clock for the SVG fallback.
-async function artChanged(stage, duration = 240) {
-  return stage.evaluate(async (node, duration) => {
-    const state = () => node.localName === 'canvas' ? node.toDataURL() : node.getCurrentTime()
-    const before = state()
-    await new Promise(resolve => setTimeout(resolve, duration))
-    return before !== state()
-  }, duration)
+// A crossfade mounts the new clip last, then removes the previous surface.
+// Require a pixel/clock change on one current surface, never across two clips.
+async function checkSurface(stage, running = true) {
+  const deadline = performance.now() + 5000
+  do {
+    const surface = await stage.last().elementHandle()
+    const result = await surface.evaluate(async node => {
+      if (!node.isConnected) return 'replaced'
+      const host = node.getRootNode().host
+      const state = () => node.localName === 'canvas' ? node.toDataURL() : node.getCurrentTime()
+      const before = state()
+      // Allow at least two render opportunities even on a busy runner.
+      await Promise.all([
+        new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        new Promise(resolve => setTimeout(resolve, 240)),
+      ])
+      if (!node.isConnected || host.nextElementSibling) return 'replaced'
+      return state() === before ? 'still' : 'moving'
+    })
+    if (!running) assert.equal(result, 'still', 'Expected paused artwork in ' + stage)
+    if (!running || result === 'moving') return surface
+    await surface.dispose()
+  } while (performance.now() < deadline)
+  assert.fail('Expected motion on the current surface in ' + stage)
 }
 
 async function checkMotion(page, running) {
-  const pip = page.locator('[data-hive="Pip"] canvas').first()
-  const cafe = page.locator('[data-hive="Cafe"] svg').first()
-  await Promise.all([pip, cafe].map(async stage => {
-    assert.equal(await artChanged(stage), running, 'Unexpected motion in ' + stage)
-  }))
+  const pip = page.locator('[data-hive="Pip"] canvas')
+  const cafe = page.locator('[data-hive="Cafe"] svg')
+  await Promise.all([pip, cafe].map(stage => checkSurface(stage, running)))
 }
 
 test('an offscreen canvas stays still and resumes when scrolled back', async t => {
@@ -72,11 +86,13 @@ test('an offscreen canvas stays still and resumes when scrolled back', async t =
   const pip = page.locator('[data-hive="Pip"] canvas')
   await checkMotion(page, true)
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight))
-  await page.waitForTimeout(120)
+  // Wait for the visibility callbacks that pause playback after scrolling.
+  await page.waitForFunction(() => ['Pip', 'Cafe'].every(asset =>
+    document.querySelector(`[data-hive="${asset}"] .stage`).getBoundingClientRect().bottom <= 0))
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)))
   await checkMotion(page, false)
   await page.evaluate(() => scrollTo(0, 0))
-  await page.waitForTimeout(120)
-  assert.ok(await artChanged(pip))
+  await checkSurface(pip)
 })
 
 test('Hive playback, café lesson, rewards and saved course progress', async t => {
@@ -88,10 +104,10 @@ test('Hive playback, café lesson, rewards and saved course progress', async t =
     .flatMap(r => r.name.match(/\/(Library|Vault)-[^/]+\.js$/)?.[1] ?? []))
   assert.deepEqual(await modules(), [])
   await click('Guidebook')
-  const book = dialog.locator('[data-hive="Library"] canvas').last()
-  await book.waitFor()
+  const book = dialog.locator('[data-hive="Library"] canvas')
+  await book.last().waitFor()
   assert.deepEqual(await modules(), ['Library'])
-  assert.ok(await artChanged(book))
+  await checkSurface(book)
   await checkMotion(page, false)
   await click('Close')
   await click('Greet Pip')
@@ -113,17 +129,18 @@ test('Hive playback, café lesson, rewards and saved course progress', async t =
     assert.equal(await page.getByRole('progressbar', { name }).getAttribute('aria-valuenow'), value, name)
   }
   await click('Open treasure chest')
-  const chest = dialog.locator('[data-hive="Vault"] canvas').last()
+  const chest = dialog.locator('[data-hive="Vault"] canvas')
   const resting = await chest.elementHandle()
   assert.deepEqual(await modules(), ['Library', 'Vault'])
   await click('Collect 20 gems')
   await page.waitForFunction(canvas => !canvas.isConnected, resting)
-  const shower = await chest.elementHandle()
-  assert.ok(await artChanged(chest))
+  const shower = await checkSurface(chest)
   await button(page, 'Replay the gem shower').click()
   await page.waitForFunction(canvas => !canvas.isConnected, shower)
-  const replay = await chest.elementHandle()
-  await page.waitForFunction(canvas => !canvas.isConnected, replay)
+  // Replay resets to Idle before the next frame consumes Tap. Follow the
+  // moving shower through its full 2.6 s clip, not the temporary reset.
+  const replay = await checkSurface(chest)
+  await page.waitForFunction(canvas => !canvas.isConnected, replay, { timeout: 10000 })
   await chest.waitFor()
   await click('Done')
   await page.reload()

@@ -183,7 +183,8 @@ function makeCard(sample) {
     download('hive', hiveBytes) +
     '</div>'
   const button = card.querySelector('button')
-  let pending, timer
+  let pending, timer, entry
+  const actionRate = 60
   const item = {
     shown: false,
     active: false,
@@ -191,7 +192,8 @@ function makeCard(sample) {
       return (pending ??= import('./players/' + id + '.js').then(({ default: mount }) => {
         const player = mount(button.firstElementChild, { autoplay: false, renderer: 'canvas', label: title })
         item.player = player
-        player.setFrameRates(24, 60)
+        entry = player.state
+        player.setFrameRates(24, actionRate)
         updateCard(item)
         return player
       }))
@@ -200,14 +202,26 @@ function makeCard(sample) {
   cards.set(button, item)
   button.onclick = async () => {
     const player = await item.mount()
-    item.active = true
+    clearTimeout(timer)
+    // Scrolling away can pause an interaction before the entry state.
+    // Start a fresh tap from there instead of losing its one-shot trigger.
+    if (motion.matches && player.state !== entry) player.reset()
+    item.active = motion.matches
     updateCard(item)
     player.fire(trigger)
-    clearTimeout(timer)
-    timer = setTimeout(() => {
+    if (!item.active) return
+    // The player requests the interaction rate through the final crossfade.
+    // Bound playback even for a state that waits indefinitely for pointer exit.
+    const deadline = performance.now() + 5000
+    function finish() {
+      if (motion.matches && player.frameRate === actionRate && performance.now() < deadline) {
+        timer = setTimeout(finish, 100)
+        return
+      }
       item.active = false
       updateCard(item)
-    }, 2500)
+    }
+    timer = setTimeout(finish, 100)
   }
   if (id === 'Pip') {
     button.onpointerenter = (e) => {

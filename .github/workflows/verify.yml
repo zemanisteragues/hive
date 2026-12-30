@@ -14,31 +14,26 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hive-tests-${{ github.ref }}-${{ inputs.image || 'macos-26' }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
-  verify:
+  editor:
     runs-on: ${{ inputs.image || 'macos-26' }}
-    concurrency:
-      group: hive-tests-${{ github.ref }}-${{ inputs.image || 'macos-26' }}
-      cancel-in-progress: true
     timeout-minutes: 45
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-      HIVE_EXTRA_BROWSERS: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: Examples/Piplo/package-lock.json
       - name: Report runner
         run: |
           sw_vers
           xcodebuild -version
-          node --version
       - name: Lint, native tests and AppKit scenarios
         timeout-minutes: 12
         run: Scripts/ci-stage.sh native
@@ -54,12 +49,37 @@ jobs:
       - name: Export freshness and native WebKit
         timeout-minutes: 6
         run: Scripts/ci-stage.sh webkit
+
+  web:
+    runs-on: ${{ inputs.image || 'macos-26' }}
+    timeout-minutes: 20
+    env:
+      HIVE_EXTRA_BROWSERS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Examples/Piplo/package-lock.json
       - name: Piplo unit tests, offline build and browser flows
         timeout-minutes: 6
         run: Scripts/ci-stage.sh demo
       - name: Player, accessibility and site checks across engines
+        # Report independent site regressions even when a demo flow fails.
+        if: ${{ !cancelled() }}
         timeout-minutes: 8
         run: Scripts/ci-stage.sh browsers
+
+  ios:
+    runs-on: ${{ inputs.image || 'macos-26' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: iOS build and simulator smoke tests
         timeout-minutes: 10
         run: Scripts/ci-stage.sh ios

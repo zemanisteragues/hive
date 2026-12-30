@@ -8,10 +8,21 @@ mkdir -p .build/results
 log=".build/results/ci-$1.log"
 if ! Scripts/check-all.sh "$1" 2>&1 | tee "$log"; then
     reason=$(grep -E 'error:|recorded an issue|failed after|^✖ |^Error:|[Tt]imed out' "$log" | head -1 || true)
+    # Node prints the test name first and the actionable error in a final block.
+    # Include the error and call site in the annotation, even on a public run
+    # whose archived logs require an authenticated GitHub account.
+    if [[ $1 == demo || $1 == browsers ]]; then
+        details=$(awk '
+            /^✖ failing tests:/ { failures=1; next }
+            failures && NF { print substr($0, 1, 230); if (++n == 10) exit }
+        ' "$log")
+        if [[ -n "$details" ]]; then reason=$details; fi
+    fi
     reason=${reason:-$(tail -1 "$log")}
     reason=${reason//'%'/'%25'}
     reason=${reason//$'\r'/'%0D'}
-    echo "::error title=Hive $1 failed::${reason:0:450}"
+    reason=${reason//$'\n'/'%0A'}
+    echo "::error title=Hive $1 failed::${reason:0:1400}"
     exit 1
 fi
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
