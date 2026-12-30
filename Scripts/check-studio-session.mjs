@@ -3,6 +3,37 @@ import { test } from 'node:test'
 import { createProject, parseProject, sample, validateProject } from '../Studio/model.js'
 import { Session } from '../Studio/session.js'
 import { example } from '../Studio/example.js'
+import { previewClock } from '../Studio/media.js'
+
+test('healthy audio stays the master clock for a two-hour preview despite callback jitter', () => {
+  const clock = previewClock(1.25,500,4)
+  for (let i = 0; i <= 72000; ++i) {
+    // A coarse audio clock updates ten times a second. The callback timer
+    // runs 100 ppm fast with another 0–6 ms of scheduling jitter.
+    const ms = 500 + i * 100.01 + i % 7
+    const expected = 1.25 + i/10
+    assert.ok(Math.abs(clock.read(ms,4+i/10,true)-expected) < 1e-9)
+    assert.ok(Math.abs(clock.read(ms+40,4+i/10,true)-expected) < 1e-9)
+    assert.equal(clock.silent,false)
+  }
+})
+
+test('a stalled, suspended or reset audio clock recovers without rewinding a seek', () => {
+  const clock = previewClock(8,100,7)
+  assert.equal(clock.read(350,7.25,true),8.25)
+  assert.equal(clock.read(450,7.25,true),8.25)
+  assert.equal(clock.read(600,7.25,true),8.5)
+  assert.equal(clock.silent,true)
+  assert.equal(clock.read(850,7.25,true),8.75)
+  assert.equal(clock.read(1100,7.26,true),9)
+  assert.equal(clock.silent,false)
+  assert.equal(clock.read(1350,7.51,true),9.25)
+  assert.equal(clock.read(1600,7.51,false),9.5)
+  assert.equal(clock.read(1850,0,true),9.75)
+  assert.equal(clock.silent,true)
+  assert.equal(clock.read(2100,0.01,true),10)
+  assert.equal(clock.silent,false)
+})
 
 function edit(session, mutate) {
   const before = session.snapshot()

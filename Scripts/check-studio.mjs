@@ -810,6 +810,64 @@ test('an unfinished audio replacement blocks export and cannot attach after canc
   }
 })
 
+test('running audio with a frozen clock falls back to the timeline and resynchronizes after resuming', async t => {
+  const page = await open(t)
+  await upload(page,Buffer.from(JSON.stringify(createProject('Clock',100,100,30,120))),'Clock')
+  await page.evaluate(() => {
+    // Chrome reported "running" while currentTime stayed at 0.005333 and
+    // the playhead never left the seek frame. Use offline nodes and no device.
+    const audio = new OfflineAudioContext(1,8000,8000)
+    window.clock = { seconds:0.005333, offsets:[] }
+    Object.defineProperties(audio,{
+      state:{ value:'running' },
+      currentTime:{ get:() => window.clock.seconds },
+      resume:{ value:async () => {} },
+    })
+    const source = audio.createBufferSource.bind(audio)
+    audio.createBufferSource = () => {
+      const node = source()
+      node.start = (_,offset) => window.clock.offsets.push(offset)
+      node.stop = () => {}
+      return node
+    }
+    window.AudioContext = function() { return audio }
+  })
+  await page.locator('#export').click()
+  await page.locator('#movie').click()
+  await page.locator('#audio-input').setInputFiles({name:'clock.wav',mimeType:'audio/wav',buffer:testWav()})
+  await page.locator('#waveform').waitFor()
+  await page.locator('#movie-close').click()
+  await seek(page,6)
+  const result = await page.evaluate(() => {
+    const play = document.querySelector('#play'), frame = document.querySelector('#frame')
+    // Drive animation callbacks by hand so a slow CI runner sees the same sequence.
+    let now = 1000, next = 0
+    const pending = new Map()
+    performance.now = () => now
+    window.requestAnimationFrame = fn => { pending.set(++next,fn); return next }
+    window.cancelAnimationFrame = id => pending.delete(id)
+    function tick(audioRunning) {
+      now += 20
+      if (audioRunning) window.clock.seconds += 0.02
+      const callbacks = [...pending.values()]
+      pending.clear()
+      for (const callback of callbacks) callback(now)
+      return frame.valueAsNumber
+    }
+    play.click()
+    const frozen = Array.from({length:30},() => tick(false))
+    const resumed = Array.from({length:8},() => tick(true))
+    play.click()
+    return { frozen, resumed, offsets:window.clock.offsets, paused:play.ariaPressed, after:tick(true) }
+  })
+  const last = result.frozen.at(-1)
+  assert.equal(last,24, 'Expected frame 24 after a 600 ms stall from frame 6, got ' + last)
+  assert.ok(result.resumed.every(frame => frame >= last), 'Resumed audio rewound the playhead')
+  assert.equal(result.resumed.at(-1),28)
+  assert.ok(Math.abs(result.offsets.at(-1) - last / 30) < 0.04, 'Audio did not restart at the fallback position')
+  assert.equal(result.paused,'false')
+  assert.equal(result.after,result.resumed.at(-1))
+})
 
 test('video dialog previews a local track and downloads a GIF without mixing in audio', async t => {
   const page = await open(t)

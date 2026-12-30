@@ -18,20 +18,56 @@ export function stopAudio() {
   instance = null
 }
 
-// Schedule at most one clip cycle at a time. Web Audio time is the master
-// clock during playback. Starting each cycle from absolute time avoids drift.
-export function startAudio(state,startFrame) {
+// A missing output device can leave a "running" AudioContext on the same
+// sample forever. Allow for coarse clock precision before switching to RAF.
+// Anchor both clocks at the last good tick so recovery never rewinds a seek.
+export function previewClock(startSeconds, startMs, initialAudioTime) {
+  let stamp = startMs, audio = initialAudioTime, position = startSeconds
+  let offset = startSeconds - audio
+  let fallback = false
+  return {
+    get silent() { return fallback },
+    read(nowMs, current, running) {
+      const gap = Math.max(0,nowMs - stamp)
+      if (!running || current < audio || (current === audio && (fallback || gap >= 150))) {
+        fallback = true
+        audio = current
+        return position + gap/1000
+      }
+      if (current === audio) return position
+      if (fallback) {
+        position += gap/1000
+        offset = position - current
+        fallback = false
+      } else {
+        position = Math.max(position,current + offset)
+      }
+      stamp = nowMs
+      audio = current
+      return position
+    }
+  }
+}
+
+// Schedule at most one clip cycle at a time from absolute playback time.
+export function startAudio(state,startFrame,startMs) {
   stopAudio()
   const { clip } = state
   const item = track(state)
   if (!item || !item.volume) return
   context.resume().catch(() => {})
-  const origin = context.currentTime - startFrame/clip.fps
+  const clock = previewClock(startFrame/clip.fps,startMs,context.currentTime)
   const duration = seconds(clip)
   let cycle = -1
-  return () => {
-    if (context.state !== 'running') return null
-    const elapsed = context.currentTime-origin
+  return stamp => {
+    const elapsed = clock.read(stamp,context.currentTime,context.state === 'running')
+    if (clock.silent) {
+      // Discard the stuck source. On recovery, restart from the current pose,
+      // even if the user is still within the very same loop.
+      if (cycle !== -1) stopAudio()
+      cycle = -1
+      return elapsed
+    }
     const loop = Math.floor(elapsed/duration)
     if (cycle !== loop && (loop === 0 || clip.loop !== 'once')) {
       stopAudio()
