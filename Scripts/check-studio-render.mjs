@@ -78,7 +78,12 @@ async function fixture(t) {
       const ctx = canvas.getContext('2d')
       ctx.drawImage(bitmap, 0, 0)
       bitmap.close()
-      return (x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data)
+      // Read back once, including when a reference checks every pixel.
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height)
+      return (x, y) => {
+        const start = 4 * (y * pixels.width + x)
+        return Array.from(pixels.data.subarray(start, start + 4))
+      }
     }
   })
   return page
@@ -277,6 +282,70 @@ test('sparse million-frame animation cannot allocate an unbounded polygon sequen
     return ''
   })
   assert.match(error, /sides or duration/)
+})
+
+test('SVG preview drops only the overflowing subtree and recovers when the easing overshoot ends', async t => {
+  const page = await fixture(t)
+  const states = await page.evaluate(() => {
+    // The ancestors compose to 1e306. Both endpoint poses fit, but the
+    // interpolated scale at frame 30 exceeds the finite transform range.
+    for (let i = 0; i < 102; i++) {
+      board.layers.push(createLayer('group', { id:String(i), parentId:i ? String(i-1) : null, scaleX:1000 }))
+    }
+    board.layers.push(createLayer('group', { id:'branch', parentId:'101' }),
+      createLayer('rect', { id:'leaf', parentId:'branch' }), createLayer('ellipse', { id:'safe' }))
+    setKey(clip,'branch','scaleX',0,1,{ cubic:{ _0:0.25, _1:1000, _2:0.75, _3:1000 } })
+    setKey(clip,'branch','scaleX',60,2)
+    const doc = parseProject(JSON.stringify(project)).boards[0]
+    let sibling
+    return [0,30,60].map(frame => {
+      render(stage,doc,doc.clips[0],frame)
+      sibling ??= stage.querySelector('[data-layer=safe]')
+      return {
+        branch: !!stage.querySelector('[data-layer=branch]'),
+        leaf: !!stage.querySelector('[data-layer=leaf]'),
+        sibling: !!sibling && sibling === stage.querySelector('[data-layer=safe]'),
+        finite: !/NaN|Infinity/.test(stage.outerHTML),
+      }
+    })
+  })
+  const visible = { branch:true, leaf:true, sibling:true, finite:true }
+  assert.deepEqual(states, [visible, { ...visible, branch:false, leaf:false }, visible])
+})
+
+test('PNG matches a full pixel reference for a moving, rotated clip and nested artwork', async t => {
+  const page = await fixture(t)
+  const mismatches = await page.evaluate(async () => {
+    board.background = '#112233'
+    const root = createLayer('group',{ y:50, rotation:90 })
+    const mask = createLayer('group',{ parentId:root.id, x:6, y:-8, width:44, height:24, clip:true })
+    const base = createLayer('rect',{ parentId:mask.id, width:100, height:80, fill:'#FF6600' })
+    const stripe = createLayer('rect',{ parentId:mask.id, y:3, width:20, height:16, fill:'#00FFDD' })
+    board.layers.push(root,mask,base,stripe)
+    setKey(clip,root.id,'x',0,40,'linear')
+    setKey(clip,root.id,'x',60,160)
+    setKey(clip,stripe.id,'x',0,-20,'linear')
+    setKey(clip,stripe.id,'x',60,20)
+    // A quarter turn maps local (x,y) to (-y,x). The clip becomes 24 by
+    // 44, centered at (rootX+8,56). The stripe clips at opposite ends.
+    const background = [17,34,51,255], orange = [255,102,0,255], aqua = [0,255,221,255]
+    const errors = []
+    for (const [frame,rootX,top,bottom] of [[0,40,34,46],[30,100,46,66],[60,160,66,78]]) {
+      const pixel = await readPNG(frame)
+      for (let y = 0; y < 100; y++) for (let x = 0; x < 200; x++) {
+        const inside = x >= rootX-4 && x < rootX+20 && y >= 34 && y < 78
+        const front = x >= rootX-3 && x < rootX+13 && y >= top && y < bottom
+        const expected = front ? aqua : inside ? orange : background
+        const actual = pixel(x,y)
+        if (!expected.every((v,i) => Math.abs(v-actual[i]) <= 1)) {
+          errors.push({frame,x,y,expected,actual})
+          if (errors.length === 5) return errors
+        }
+      }
+    }
+    return errors
+  })
+  assert.deepEqual(mismatches,[])
 })
 
 test('nested transforms and bone-weighted mesh points reach PNG and animated SVG without visible bones', async t => {

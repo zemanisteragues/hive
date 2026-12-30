@@ -1,6 +1,8 @@
 // Project v1 serializes CGAffineTransform as [a,b,c,d,tx,ty] and CGPoint as
 // [x,y]. Keep these arrays in document order throughout binding and playback.
 const identity = [1,0,0,1,0,0]
+// A sentinel by reference. An ordinary authored zero scale remains valid.
+const collapsed = Object.freeze([0,0,0,0,0,0])
 
 export function compose([a,b,c,d,x,y], [e,f,g,h,u,v]) {
   return [a*e+c*f, b*e+d*f, a*g+c*h, b*g+d*h, a*u+c*v+x, b*u+d*v+y]
@@ -41,17 +43,28 @@ export class Rig {
       if (!this.children.has(parent)) this.children.set(parent, [])
       this.children.get(parent).push(layer)
     }
-    const visit = (parent, level) => {
+    this.overflowed = false
+    const visit = (parent, level, parentWorld) => {
       for (const layer of this.children.get(parent) ?? []) {
         if (level >= 128) throw Error('Studio supports up to 128 nested layers.')
-        this.ordered.push(layer)
+        let world = parentWorld === collapsed ? collapsed : compose(parentWorld, transform(layer))
+        let pose = layer
+        if (world === collapsed || !world.every(Number.isFinite)) {
+          // Valid endpoints can still overshoot during sampling. Keep all
+          // descendants hidden for this pose without editing authored layers.
+          this.overflowed = true
+          pose = { ...layer, hidden:true }
+          this.byId.set(layer.id, pose)
+          world = collapsed
+        }
+        this.matrices.set(layer.id, world)
+        this.ordered.push(pose)
         this.depth.set(layer.id, level)
         if (layer.locked || this.locked.has(parent)) this.locked.add(layer.id)
-        this.matrices.set(layer.id, compose(this.world(parent), transform(layer)))
-        visit(layer.id, level + 1)
+        visit(layer.id, level + 1, world)
       }
     }
-    visit(null, 0)
+    visit(null, 0, identity)
     if (this.ordered.length !== layers.length) throw Error('Circular parent reference.')
   }
 
@@ -76,6 +89,7 @@ export function supportsMesh(layer) {
 
 export function validateRig(layers) {
   const rig = new Rig(layers)
+  if (rig.overflowed) throw Error('Layer transforms overflow. Reduce the scales or nesting depth.')
   for (const layer of layers) {
     const mesh = layer.mesh
     if (mesh == null) continue
@@ -132,9 +146,13 @@ export function setWeight(mesh, bone, index, value) {
 export function vertices(rig, layer) {
   const mesh = layer.mesh
   const inverseWorld = inverse(rig.world(layer.id))
-  const poses = inverseWorld ? mesh.bindings.map(({bone,layerToBone,weights}) => ({
-    pose: compose(inverseWorld, compose(rig.world(bone), layerToBone)), weights,
-  })) : []
+  const poses = []
+  if (inverseWorld) for (const {bone,layerToBone,weights} of mesh.bindings) {
+    const world = rig.world(bone)
+    if (world === collapsed) continue
+    const pose = compose(inverseWorld, compose(world, layerToBone))
+    if (pose.every(Number.isFinite)) poses.push({ pose, weights })
+  }
   const stride = mesh.columns + 1
   return mesh.offsets.map(([dx,dy], i) => {
     const x = i % stride / mesh.columns, y = Math.floor(i / stride) / mesh.rows
