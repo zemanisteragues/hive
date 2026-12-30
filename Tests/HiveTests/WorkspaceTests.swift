@@ -420,6 +420,13 @@ func workspaceSnapshotGettingStarted() throws {
     #expect(prompts == 1 && editor.modified && editor.canUndo && editor.project == project)
     try guide(escape: false)
     try #require(prompts == 2 && editor.preview && !editor.modified && editor.board.name == "Pip")
+    // Sheet dismissal and attaching the new NSView are separate AppKit events.
+    let deadline = ContinuousClock.now + .seconds(4)
+    while (session.window.firstResponder as? StageCanvas)?.boardId != editor.boardId
+        && ContinuousClock.now < deadline
+    {
+        session.flush()
+    }
     let canvas = try #require(session.window.firstResponder as? StageCanvas)
     try #require(canvas.scene["pip"] != nil)
     try session.press("\r", 36)
@@ -427,4 +434,34 @@ func workspaceSnapshotGettingStarted() throws {
     #expect(editor.board.machine.states.first { $0.id == editor.player?.stateId }?.name == "Hop")
     try session.press("\u{1B}", 53)
     #expect(!editor.preview && !editor.modified)
+}
+
+@MainActor
+@Test("Preview focus waits for the target canvas and works when the same board is reused")
+func workspaceSnapshotDelayedCanvasAttachment() throws {
+    guard ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil else { return }
+    _ = NSApplication.shared
+    let editor = Editor()
+    editor.recoveryEnabled = false
+    let focus = CanvasFocus()
+    let window = TestWindow(contentRect: .zero, styleMask: .borderless, backing: .buffered, defer: false)
+    defer { window.contentView = nil }
+    let previous = StageCanvas(editor, focus: focus)
+    window.contentView = previous
+    editor.replace(Pip.project())
+    editor.previewScene()
+    focus.requestPreviewFocus(on: editor.boardId)
+    // Keep the outgoing board attached for a full turn, then delay the replacement.
+    func drain() { RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02)) }
+    drain()
+    #expect(window.firstResponder !== previous)
+    let next = StageCanvas(editor, focus: focus)
+    drain()
+    window.contentView = next
+    drain()
+    try #require(window.firstResponder === next)
+    try #require(window.makeFirstResponder(nil))
+    focus.requestPreviewFocus(on: editor.boardId)
+    drain()
+    #expect(window.firstResponder === next)
 }

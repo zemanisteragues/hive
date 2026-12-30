@@ -302,8 +302,7 @@ private struct Viewport: View {
         guard editor.canReplace() else { return }
         editor.replace(Pip.project())
         editor.previewScene()
-        // Changing boards replaces the StageCanvas. Let AppKit attach the new responder.
-        RunLoop.main.perform { MainActor.assumeIsolated { _ = canvasFocus.focus() } }
+        canvasFocus.requestPreviewFocus(on: editor.boardId)
     }
 
     private var tools: some View {

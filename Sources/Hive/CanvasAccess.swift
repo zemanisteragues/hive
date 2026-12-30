@@ -6,6 +6,29 @@ import SwiftUI
 @MainActor
 final class CanvasFocus {
     weak var view: StageCanvas?
+    private var previewBoard: ID?
+
+    func requestPreviewFocus(on board: ID) {
+        previewBoard = board
+        focusPreviewIfReady()
+    }
+
+    // A sheet can finish dismissing before SwiftUI replaces the old artboard.
+    // A reused canvas is already attached. A new one completes the request
+    // from viewDidMoveToWindow, even if it arrives several run loops later.
+    func focusPreviewIfReady() {
+        guard let board = previewBoard, let view, view.boardId == board, view.window != nil else { return }
+        previewBoard = nil
+        RunLoop.main.perform { [weak self, weak view] in
+            MainActor.assumeIsolated {
+                guard let view, self?.view === view, view.editor.preview, view.editor.boardId == board else {
+                    return
+                }
+                _ = self?.focus()
+            }
+        }
+    }
+
     @discardableResult
     func focus() -> Bool {
         guard let view, let window = view.window, window.attachedSheet == nil else { return false }

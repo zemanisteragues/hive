@@ -29,9 +29,7 @@ struct Stage: NSViewRepresentable {
             preview: editor.preview, board: editor.board)
     }
     func makeNSView(context: Context) -> StageCanvas {
-        let view = StageCanvas(editor)
-        focus.view = view
-        return view
+        StageCanvas(editor, focus: focus)
     }
     func updateNSView(_ view: StageCanvas, context: Context) {
         if !editor.machineActive { view.previewIndex = nil }
@@ -44,6 +42,8 @@ struct Stage: NSViewRepresentable {
 @MainActor
 final class StageCanvas: NSView {
     let editor: Editor
+    let boardId: ID
+    private let focus: CanvasFocus
     let renderer = Renderer()
     var scene: Scene {
         didSet { if let id = editID, scene[id]?.mesh != nil { editID = nil } }
@@ -72,14 +72,21 @@ final class StageCanvas: NSView {
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
     override var isOpaque: Bool { true }
-    init(_ editor: Editor) {
+    init(_ editor: Editor, focus: CanvasFocus) {
         self.editor = editor
+        self.boardId = editor.boardId
+        self.focus = focus
         self.scene = editor.scene
         super.init(frame: .zero)
         focusRingType = .exterior
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityIdentifier("Hive.canvas")
+        focus.view = self
+    }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        focus.focusPreviewIfReady()
     }
     required init?(coder: NSCoder) { nil }
     override var focusRingMaskBounds: NSRect { bounds.insetBy(dx: 4, dy: 4) }
