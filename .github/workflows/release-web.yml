@@ -1,0 +1,118 @@
+name: Release Hive web and source
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+concurrency:
+  group: web-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event.created && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      commit: ${{ steps.revision.outputs.commit }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the tag, main history and release notes
+        id: revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(git rev-parse HEAD)
+          test "$commit" = "$(git rev-parse "$GITHUB_SHA^{commit}")"
+          test "$commit" = "$(git rev-parse "$GITHUB_REF^{commit}")"
+          git merge-base --is-ancestor "$commit" refs/remotes/origin/main
+          version=$(python3 -c 'import plistlib; print(plistlib.load(open("Resources/Info.plist", "rb"))["CFBundleShortVersionString"])')
+          test "$GITHUB_REF_NAME" = "v$version"
+          test -s "Docs/Releases/$version.md"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Require a successful Verify Hive push for this exact commit
+        timeout-minutes: 26
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.revision.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/verify.yml/runs?event=push&head_sha=$COMMIT&per_page=100"
+          while (( SECONDS < 1500 )); do
+            runs=$(gh api "$endpoint" | jq --arg sha "$COMMIT" --arg repo "$GITHUB_REPOSITORY" '
+              [.workflow_runs[] | select(
+                .name == "Verify Hive" and .event == "push" and .head_sha == $sha and
+                .head_repository.full_name == $repo and
+                (.head_branch == "main" or (.head_branch | startswith("verify/"))))]')
+            if jq -e 'any(.[]; .status == "completed" and .conclusion == "success")' <<< "$runs"; then
+              exit 0
+            fi
+            # Allow a newly pushed main branch time to register its first run.
+            if (( SECONDS >= 60 )) && jq -e 'all(.[]; .status == "completed")' <<< "$runs"; then
+              break
+            fi
+            sleep 30
+          done
+          echo "::error::No successful Verify Hive push run on main or verify/** for $COMMIT"
+          exit 1
+
+      - name: Build the browser starter and archive published benchmark data
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/web-release"
+          python3 Scripts/build-web-demo.py --output-dir "$out"
+          cp "Docs/Releases/${GITHUB_REF_NAME#v}.md" "$out/notes.md"
+          git archive --format=zip --output="$out/Hive-Benchmarks.zip" HEAD:web/benchmarks/data -- '*.json' '*.csv'
+          cd "$out"
+          unzip -tq Hive-Web.zip
+          unzip -tq Hive-Benchmarks.zip
+          sha256sum Hive-Web.zip Playground.html Hive-Benchmarks.zip > SHA256SUMS
+
+      - name: Hand off the release files
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-release-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/web-release/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # No checkout or project scripts run in the job with write access.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/web-release/
+      - name: Publish the verified tag and web assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/web-release"
+          sha256sum --check --strict SHA256SUMS
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)" = "$COMMIT"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Hive ${GITHUB_REF_NAME#v} — Web and source" --notes-file notes.md \
+            Hive-Web.zip Playground.html Hive-Benchmarks.zip SHA256SUMS

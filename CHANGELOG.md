@@ -1,8 +1,8 @@
 # Hive release notes
 
-## 0.4.0 · Build 4 · Release candidate
+## 0.4.0 · Build 4 · Web and source · 30 December 2026
 
-This candidate targets Apple silicon Macs running macOS 14 or later. The SwiftUI player also supports iOS 17 or later. The local candidate uses an ad hoc signature. Public distribution still requires Developer ID signing, notarization and verification of the final archive.
+The [web and source release](Docs/Releases/0.4.0.md) includes the web starter and benchmark data. The editor targets Apple silicon Macs running macOS 14 or later. The SwiftUI player also supports iOS 17 or later. The public Mac preview remains at 0.3.0. The 0.4.0 Mac application still needs Developer ID signing, notarization and final archive verification.
 
 ### Editor
 
@@ -26,6 +26,8 @@ This candidate targets Apple silicon Macs running macOS 14 or later. The SwiftUI
 
 ### Website
 
+- Try [the new benchmarks](https://hive.vimanyusharma.com/benchmarks) and the [earlier multi-engine comparison](https://hive.vimanyusharma.com/benchmarks/expanded). Both include downloadable measurements and a description of the methods.
+- Repeated interactive characters can now switch to Canvas together. The [synchronized grid](Docs/Web.md#draw-a-synchronized-grid) repeats one timeline across one surface. Pip Patrol uses lower idle updates while keeping its active target at 60 Hz.
 - Each animation guide and blog article has its own page and social preview. Existing bookmarks still open the corresponding guide or article. The homepage includes sample downloads and file comparisons without JavaScript. See [website maintenance and verification](Docs/Website.md).
 
 ### Local verification

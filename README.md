@@ -4,6 +4,8 @@ Hive is a native macOS editor for interactive vector animation. It includes a Sw
 
 ## Start here
 
+[Hive 0.4.0 web and source release](https://github.com/zemanisteragues/hive/releases/tag/v0.4.0) · [Browser benchmarks and live crowd](https://hive.vimanyusharma.com/benchmarks) · [Release notes](Docs/Releases/0.4.0.md)
+
 Choose one path from a checkout. You can try the [interactive Pip example](Examples/Pip/Pip.html) by opening the local file in a browser with no build step.
 
 | I want to… | First action | What to expect |
