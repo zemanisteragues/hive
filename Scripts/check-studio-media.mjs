@@ -16,7 +16,7 @@ const probe = spawnSync('ffprobe', ['-version']).status === 0
 const decode = spawnSync('ffmpeg', ['-version']).status === 0
 let browser, server, page
 
-before(async () => {
+async function serve() {
   server = createServer(async (req, res) => {
     if (req.url === '/') return res.writeHead(200, { 'Content-Type':'text/html' }).end('<title>Media checks</title>')
     if (!/^\/[\w-]+\.js$/.test(req.url)) return res.writeHead(404).end()
@@ -27,12 +27,21 @@ before(async () => {
   })
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
+  return 'http://127.0.0.1:' + server.address().port
+}
+
+before(async () => {
+  const hosted = process.env.HIVE_STUDIO_URL
+  const url = hosted || await serve()
   browser = await driver.launch(engine === 'chrome' ? {channel:'chrome'} : {})
   page = await browser.newPage()
-  await page.goto('http://127.0.0.1:' + server.address().port)
+  const response = await page.goto(url)
+  assert.equal(response.status(),200)
+  if (hosted) await page.locator('#scene [data-layer]').first().waitFor()
   await page.evaluate(async () => {
-    const { createProject, createLayer, setKey } = await import('./model.js')
-    const { exportMedia, supportsMedia } = await import('./video.js')
+    const base = document.querySelector('script[type=module]')?.src || location.href
+    const { createProject, createLayer, setKey } = await import(new URL('model.js',base))
+    const { exportMedia, supportsMedia } = await import(new URL('video.js',base))
     const board = createProject('Media test',128,96,24,24).boards[0]
     const clip = board.clips[0]
     const layer = createLayer('rect',{ width:32, height:32, y:48, x:20, fill:'#f00000' })
