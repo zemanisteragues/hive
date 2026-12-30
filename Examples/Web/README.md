@@ -20,6 +20,8 @@ You should see **Midnight Sprint**, **Pip the red panda** and **Breezy the kite*
 
 The `Web`, `Chase`, `Pip` and `Kite` folders are siblings. Serve their parent directory so the imports in `Web/main.js` can reach all three modules. If you see the setup instructions instead of artwork, check that each file in the browser's Network panel returns JavaScript with a successful status. Opening the source `Web/index.html` via `file:` can block imports.
 
+For a synchronized crowd, open [Pip parade](http://127.0.0.1:8000/Pip/Grid.html) on the same server. Choose 100, 500 or 1,000 copies. The [source](../Pip/Grid.html) uses `mount.grid` to repeat one animated drawing across one canvas. Use separate `mount` calls when each character needs independent controls.
+
 ## Put one animation in your page
 
 Copy [Chase.js](../Chase/Chase.js) next to a new `index.html`. Paste this into the page and serve that folder over HTTP. Open [the root of the server](http://127.0.0.1:8000/) for this two-file example.

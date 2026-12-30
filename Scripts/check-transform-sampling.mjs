@@ -28,17 +28,10 @@ try {
                 const svg = document.body.appendChild(document.importNode(
                     new DOMParser().parseFromString(clip.svg, "image/svg+xml").documentElement, true));
                 svg.pauseAnimations();
-                const players = Array.from({length:2}, () => {
-                    const host = document.body.appendChild(document.createElement("div"));
-                    host.style.cssText = "width:100px;height:100px";
-                    const root = host.attachShadow({mode:"open"});
-                    return {host, root, view:crowd(clip,root,host)};
-                });
-                // The first player can cache time zero. Remove that source so
-                // every sample records a real vector paint on the surviving view.
-                players[0].view.close();
-                players[0].host.remove();
-                const {view,root,host} = players[1];
+                const host = document.body.appendChild(document.createElement("div"));
+                host.style.cssText = "width:100px;height:100px";
+                const root = host.attachShadow({mode:"open"});
+                const view = crowd(clip, root, host, true);
                 const ctx = root.querySelector("canvas").getContext("2d");
                 const fill = ctx.fill;
                 let sampled;

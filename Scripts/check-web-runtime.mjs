@@ -6,13 +6,19 @@ import { createRequire } from "node:module";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const { chromium } = createRequire(new URL("../Examples/Piplo/package.json", import.meta.url))("playwright-core");
+const { chromium, firefox, webkit } = createRequire(new URL("../Examples/Piplo/package.json", import.meta.url))("playwright-core");
+const engine = process.env.HIVE_BROWSER ?? "chrome";
+const driver = new Map([["chrome", chromium], ["firefox", firefox], ["webkit", webkit]]).get(engine);
+assert.ok(driver, "Use chrome, firefox or webkit for HIVE_BROWSER");
 let browser;
-before(async () => { browser = await chromium.launch({ channel: "chrome", headless: true }); });
+before(async () => {
+    browser = await driver.launch(engine === "chrome" ? { channel: "chrome" } : {});
+    console.log(engine, browser.version());
+});
 after(async () => { await browser?.close(); });
 
-async function openPage(t) {
-    const page = await browser.newPage({ viewport: { width: 400, height: 400 }, hasTouch: true });
+async function openPage(t, options = {}) {
+    const page = await browser.newPage({ viewport: { width: 400, height: 400 }, hasTouch: true, ...options });
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
@@ -67,12 +73,16 @@ async function button(t, renderer, overlay = "", click = false) {
                 ? [{ inputId: "opacity", layerId: "cover", prop: "opacity", multiplier: 1, offset: 0 }]
                 : []
         };
-        window.player = createHivePlayer(document.querySelector("main"), {
+        const data = {
             layers, machine, timelines: states.map(({ id }) => ({ id, name: id, svg, seconds: 1 }))
-        }, false, renderer === "canvas" ? createHiveCrowd() : undefined, renderer === "canvas");
+        };
+        const stage = document.querySelector("main");
+        const crowd = renderer === "svg" ? undefined : createHiveCrowd();
+        window.player = createHivePlayer(stage, data, false, crowd, renderer === "canvas");
+        window.mountPeer = () => createHivePlayer(document.body.appendChild(stage.cloneNode(false)), data, false, crowd);
         return player.renderer;
     }, { renderer, overlay, click });
-    assert.equal(backend, renderer);
+    assert.equal(backend, renderer === "auto" ? "svg" : renderer);
     return page;
 }
 
@@ -176,6 +186,263 @@ for (const renderer of ["svg", "canvas"]) {
     });
 }
 
+function installFrameClock() {
+    let next = 1;
+    const queue = new Map();
+    window.requestAnimationFrame = fn => { queue.set(next, fn); return next++; };
+    window.cancelAnimationFrame = id => queue.delete(id);
+    window.pendingFrames = () => queue.size;
+    window.frame = time => {
+        for (const [key, fn] of [...queue]) {
+            queue.delete(key);
+            fn(time);
+        }
+    };
+}
+
+describe("automatic renderer selection", () => {
+    test("promotion preserves a playing clock, frame cap and independent paused peer", async t => {
+        const page = await button(t, "auto");
+        await page.evaluate(installFrameClock);
+        const samples = await page.evaluate(() => {
+            player.setFrameRates(8);
+            player.play();
+            frame(0);
+            frame(125);
+            const peer = mountPeer();
+            const sample = () => [player.renderer, player.frameRate, player.time, player.updates,
+                peer.renderer, peer.paused, peer.time, peer.updates];
+            const promoted = sample();
+            frame(200);
+            const capped = sample();
+            frame(250);
+            const advanced = sample();
+            peer.destroy();
+            player.destroy();
+            return [promoted, capped, advanced];
+        });
+        assert.deepEqual(samples, [
+            ["canvas", 8, 0.125, 1, "canvas", true, 0, 0],
+            ["canvas", 8, 0.125, 1, "canvas", true, 0, 0],
+            ["canvas", 8, 0.250, 2, "canvas", true, 0, 0]
+        ]);
+    });
+
+    test("players on different clips only share after the held button is released", async t => {
+        const page = await button(t, "auto");
+        await page.mouse.move(100, 100);
+        await page.mouse.down();
+        assert.equal(await state(page), "Pressed");
+        assert.deepEqual(await page.evaluate(() => {
+            window.peer = mountPeer();
+            return [player.renderer, peer.renderer];
+        }), ["svg", "svg"]);
+        await page.mouse.up();
+        assert.equal(await state(page), "Idle");
+        assert.deepEqual(await page.evaluate(() => [player.renderer, peer.renderer]), ["canvas", "canvas"]);
+    });
+
+    for (const failure of ["unsupported group opacity", "unavailable 2D context"]) {
+        test(failure + " keeps both auto players interactive in SVG", async t => {
+            const noContext = failure === "unavailable 2D context";
+            const page = await button(t, "auto", noContext ? "" : "group");
+            const renderers = await page.evaluate(noContext => {
+                const proto = HTMLCanvasElement.prototype;
+                const original = proto.getContext;
+                if (noContext) proto.getContext = () => null;
+                try {
+                    window.peer = mountPeer();
+                    return [player.renderer, peer.renderer];
+                } finally {
+                    proto.getContext = original;
+                }
+            }, noContext);
+            assert.deepEqual(renderers, ["svg", "svg"]);
+            for (const [y, expected] of [[100, ["Pressed", "Idle"]], [300, ["Idle", "Pressed"]]]) {
+                await page.mouse.move(100, y);
+                await page.mouse.down();
+                assert.deepEqual(await page.evaluate(() => [player, peer].map(view => {
+                    view.advance(0);
+                    return view.state;
+                })), expected);
+                await page.mouse.up();
+            }
+        });
+    }
+});
+
+// Exercise the public ESM exports, including the relative runtime import,
+// without starting a server or using any network assets.
+async function gridPage(t, directory, options) {
+    const page = await openPage(t, options);
+    await page.route("https://hive.test/**", route => {
+        const file = new URL(route.request().url()).pathname.slice(1);
+        if (!file) return route.fulfill({
+            contentType: "text/html",
+            body: '<link rel="icon" href="data:,"><main style="width:288px"></main><aside style="width:96px;height:96px"></aside>'
+        });
+        if (!["Pip.js", "runtime.js"].includes(file)) return route.abort();
+        return route.fulfill({
+            contentType: "text/javascript",
+            path: fileURLToPath(new URL("../" + directory + "/" + file, import.meta.url))
+        });
+    });
+    await page.goto("https://hive.test/");
+    await page.evaluate(async () => {
+        window.mount = (await import("./Pip.js")).default;
+        window.host = document.querySelector("main");
+    });
+    return page;
+}
+
+test("Pip parade supports reduced motion and keyboard controls on a narrow screen", async t => {
+    const page = await openPage(t, { viewport: { width: 320, height: 640 }, reducedMotion: "reduce" });
+    await page.route("https://hive.test/**", route => {
+        const file = new URL(route.request().url()).pathname.slice(1);
+        if (!["Grid.html", "Pip.js"].includes(file)) return route.abort();
+        return route.fulfill({ path: fileURLToPath(new URL("../Examples/Pip/" + file, import.meta.url)) });
+    });
+    await page.goto("https://hive.test/Grid.html");
+    const button = page.getByRole("button");
+    const copies = page.getByRole("combobox");
+    await page.getByRole("img", { name: /1000 copies/ }).waitFor();
+    assert.equal(await button.innerText(), "Play");
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await copies.selectOption("500");
+    assert.match(await page.locator("#status").innerText(), /^Paused/);
+    await button.press("Enter");
+    await copies.selectOption("100");
+    assert.equal(await page.locator("#grid canvas").count(), 1);
+    assert.match(await page.locator("#status").innerText(), /^Playing/);
+    await button.press("Space");
+    assert.equal(await button.innerText(), "Play");
+    assert.equal(await page.locator("#error").isVisible(), false);
+});
+
+test("grid sizes use integral cells at fractional pixel ratios and bound large backing stores", async t => {
+    const page = await gridPage(t, "Examples/Pip", { deviceScaleFactor: 1.5 });
+    const sizes = await page.evaluate(() => {
+        return [241, 10000].map(width => {
+            host.style.width = width + "px";
+            const grid = mount.grid(host, { count: 3, columns: 3, autoplay: false });
+            const canvas = host.firstElementChild;
+            const dimensions = [canvas.width, canvas.height];
+            grid.destroy();
+            return dimensions;
+        });
+    });
+    assert.deepEqual(sizes, [[363, 120], [4095, 1365]]);
+});
+
+test("grids and interactive players share one callback until the final teardown", async t => {
+    const page = await gridPage(t, "web/players");
+    await page.evaluate(installFrameClock);
+    const result = await page.evaluate(() => {
+        const player = mount(document.querySelector("aside"));
+        const grid = mount.grid(host, { count: 1000 });
+        const second = mount.grid(host, { count: 5 });
+        frame(0);
+        frame(100);
+        const together = [pendingFrames(), player.renderer, player.time, grid.time, second.time];
+        grid.pause();
+        second.destroy();
+        frame(225);
+        const surviving = [pendingFrames(), player.time, grid.time, second.time];
+        player.destroy();
+        const idle = pendingFrames();
+        grid.play();
+        const resumed = pendingFrames();
+        grid.destroy();
+        return [together, surviving, idle, resumed, pendingFrames(), host.childElementCount];
+    });
+    assert.deepEqual(result, [[1, "svg", 0.1, 0.1, 0.1], [1, 0.225, 0.1, 0.1], 0, 1, 0, 0]);
+});
+
+for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web/players"]]) {
+    describe(kind + " grid", () => {
+        test("all five cells match an independent canvas after a hidden resize and the sixth stays clear", async t => {
+            const page = await gridPage(t, directory);
+            await page.evaluate(() => {
+                window.grid = mount.grid(host, { count: 5, columns: 3, autoplay: false, label: "Five Pips" });
+                window.canvas = host.querySelector("canvas");
+                const target = document.querySelector("aside");
+                window.reference = mount(target, { renderer: "canvas", autoplay: false });
+                window.original = target.firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
+                window.compareCells = () => {
+                    const { width, height } = original;
+                    const expected = original.getContext("2d").getImageData(0, 0, width, height).data;
+                    if (!expected.some(Boolean)) throw new Error("Empty reference image");
+                    const ctx = canvas.getContext("2d");
+                    return Array.from({ length: 6 }, (_, i) => {
+                        const pixels = ctx.getImageData(i % 3 * width, Math.floor(i / 3) * height, width, height).data;
+                        return i === 5 ? !pixels.some(Boolean) : pixels.every((value, j) => value === expected[j]);
+                    });
+                };
+                grid.advance(0.375);
+                reference.advance(0.375);
+            });
+            assert.equal(await page.getByRole("img", { name: "Five Pips" }).count(), 1);
+            assert.deepEqual(await page.evaluate(() => compareCells()), Array(6).fill(true));
+            await page.evaluate(() => { host.hidden = true; });
+            await page.waitForFunction(() => canvas.width === 0 && canvas.height === 0);
+            await page.evaluate(() => {
+                grid.advance(0.125);
+                reference.advance(0.125);
+                host.style.width = "240px";
+                host.hidden = false;
+                document.querySelector("aside").style.cssText = "width:80px;height:80px";
+            });
+            await page.waitForFunction(() => canvas.width === 240 && canvas.height === 160 && original.width === 80);
+            assert.deepEqual(await page.evaluate(() => compareCells()), Array(6).fill(true));
+            await page.evaluate(() => { grid.destroy(); reference.destroy(); });
+        });
+
+        test("pause, resume and destruction leave no elapsed time from suspended callbacks", async t => {
+            const page = await gridPage(t, directory);
+            await page.evaluate(installFrameClock);
+            const samples = await page.evaluate(() => {
+                const grid = mount.grid(host, { count: 4, clip: "Hop" });
+                const canvas = host.firstElementChild;
+                const sample = () => [grid.time, grid.paused, host.childElementCount];
+                const setup = [canvas.width, canvas.height, canvas.getAttribute("aria-label")];
+                frame(0);
+                frame(125);
+                const running = sample();
+                grid.pause();
+                frame(4000);
+                const stopped = sample();
+                grid.play();
+                frame(8000);
+                frame(8125);
+                const resumed = sample();
+                grid.destroy();
+                grid.destroy();
+                grid.play();
+                grid.advance(1);
+                frame(8250);
+                return [setup, running, stopped, resumed, sample()];
+            });
+            assert.deepEqual(samples, [
+                [288, 288, "Hop"], [0.125, false, 1], [0.125, true, 1], [0.25, false, 1], [0.25, true, 0]
+            ]);
+        });
+
+        test("invalid dimensions and unavailable clips fail before touching the host", async t => {
+            const page = await gridPage(t, directory);
+            const failures = await page.evaluate(() => {
+                const configs = [{}, { count: 0 }, { count: 1.5 }, { count: 2, columns: 0 },
+                    { count: 4097, columns: 1 }, { count: 4097, columns: 4097 },
+                    { count: 2, columns: 3 }, { count: 2, clip: "Unknown" }, { count: 2, clip: "Listen" }];
+                return configs.map(config => {
+                    try { mount.grid(host, config); }
+                    catch (error) { return [error.name, host.childElementCount]; }
+                });
+            });
+            assert.deepEqual(failures, [...Array(8).fill(["RangeError", 0]), ["Error", 0]]);
+        });
+    });
+}
+
 test("Canvas inversion stays accurate near a flat Bézier time tangent", async t => {
     const page = await openPage(t);
     await page.setContent('<body style="margin:0"><main style="width:200px;height:200px"></main>');
@@ -200,18 +467,7 @@ test("Canvas inversion stays accurate near a flat Bézier time tangent", async t
 describe("Pip offline export", () => {
     async function playback(t) {
         const page = await openPage(t);
-        await page.addInitScript(() => {
-            let next = 1;
-            const queue = new Map();
-            window.requestAnimationFrame = fn => { queue.set(next, fn); return next++; };
-            window.cancelAnimationFrame = id => queue.delete(id);
-            window.frame = time => {
-                for (const [key, fn] of [...queue]) {
-                    queue.delete(key);
-                    fn(time);
-                }
-            };
-        });
+        await page.addInitScript(installFrameClock);
         await page.goto(new URL("../Examples/Pip/Pip.html", import.meta.url).href);
         return page;
     }

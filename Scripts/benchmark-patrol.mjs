@@ -7,6 +7,10 @@ import { chromium, output, origin, pipEngines, server, processes, environment, s
 import { record } from "./pip-lab.mjs";
 
 const { createCanvas, loadImage } = createRequire(output+"/package.json")("@napi-rs/canvas");
+// Keep cross-engine runs uncapped. In a paired product comparison, opt in
+// to the new game's 30/60 policy against the previous uncapped game.
+const adaptive = process.argv.includes("--adaptive");
+if (adaptive && !process.argv.includes("--paired")) throw Error("Use --adaptive with --paired");
 const source = file => readFileSync("Examples/PipPatrol/"+file,"utf8");
 const game = source("game.js").replace('import mountPip from "../Pip/Pip.js";', `
 const mountPip = window.mountPip;
@@ -16,7 +20,7 @@ const html = source("index.html").split("<body>")[1].split("<script")[0];
 
 // Workload starts in Hello on every fresh mount. Initialize once per page,
 // without rewinding or replacing already initialized players on Start.
-async function prepare(engine) {
+async function prepare({engine, adaptive}) {
     const players = window.players = [];
     const loads = [];
     window.ready = async () => Promise.all(loads);
@@ -24,10 +28,11 @@ async function prepare(engine) {
         const mount = (await import(engine==="baseline"?"/previous.js":"/Pip.js")).default;
         window.mountPip = (host, options) => {
             const player = mount(host,options);
-            players.push({clock:()=>player.time,state:()=>player.state});
+            players.push({clock:()=>player.time,state:()=>player.state,rate:()=>player.frameRate});
             return {
                 get state() { return player.state; },
                 play:player.play, pause:player.pause, set:player.set, fire:player.fire,
+                setFrameRates:adaptive ? player.setFrameRates : undefined,
                 advance:player.advance, reset() {},
             };
         };
@@ -160,11 +165,13 @@ async function run(engine,round) {
         await page.evaluate(markup=>{document.body.innerHTML=markup},html);
         await page.addStyleTag({content:source("style.css")});
         if (engine!=="hive" && engine!=="baseline") await page.addScriptTag({url:"/"+engine+".js"});
-        await page.evaluate(prepare,engine);
+        const capped = adaptive && engine === "hive";
+        await page.evaluate(prepare,{engine,adaptive:capped});
         await page.addScriptTag({type:"module",content:game});
         await page.waitForFunction(()=>window.players.length===9,null,{timeout:4500});
         await page.evaluate(()=>window.ready());
         await page.waitForFunction(()=>players.every(p=>p.clock()>0 && p.state()==="Hello"),null,{timeout:4500});
+        if (capped) assert(await page.evaluate(()=>players.every(p=>p.rate()===30)));
         const visible=await verifyMotion(page);
         assert.deepEqual(errors,[]);
         const before=await processes(session);
@@ -177,7 +184,7 @@ async function run(engine,round) {
         assert.equal(result.confirmations.length,12,JSON.stringify(result));
         assert(result.slowestClock > 5);
         const cpu = Object.keys(after.cpu).reduce((s,k)=>s+after.cpu[k]-(before.cpu[k]??0),0);
-        return {engine,round,...visible,...result,rssDelta:after.rssMiB-blank.rssMiB,
+        return {engine,round,ratePolicy:capped?"30 idle / 60 active":"native",...visible,...result,rssDelta:after.rssMiB-blank.rssMiB,
             gpuProcessCpuMsPerSec:(after.cpu[after.gpu]-before.cpu[before.gpu])*1e6/(after.stamp-before.stamp),
             cpuMsPerSec:cpu*1e6/(after.stamp-before.stamp)};
     } finally { await browser.close(); }
@@ -189,6 +196,6 @@ try {
         if (runs.length) assert.deepEqual(row.answers,runs[0].answers);
         console.log(JSON.stringify(row));
         runs.push(row);
-        record("patrol",{runs});
+        record(adaptive ? "patrol-adaptive" : "patrol",{runs});
     }
 } finally {server.close();}

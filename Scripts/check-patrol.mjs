@@ -24,6 +24,16 @@ try {
         };
         window.cancelAnimationFrame=id=>{ pending.delete(id); cancel(id); };
         window.pendingFrames=()=>pending.size;
+
+        // A shared callback can run without repainting a particular idle tile.
+        // Count actual canvas clears for copies as well as vector draws.
+        const paints = new WeakMap();
+        const clear = CanvasRenderingContext2D.prototype.clearRect;
+        CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+            paints.set(this.canvas, (paints.get(this.canvas) ?? 0) + 1);
+            return clear.apply(this, args);
+        };
+        window.paintCount = canvas => paints.get(canvas) ?? 0;
     });
     await page.clock.pauseAt(new Date("2026-01-01T00:00:01Z"));
     const advance = ms => page.clock.fastForward(ms);
@@ -35,6 +45,21 @@ try {
             b.getAttribute("aria-label") === (i + 1) + ". " + target ? [i] : []);
     });
     const tiles = page.locator(".tile");
+    const checkPaintRate = async (canvases, count, hz) => {
+        const before = await canvases.evaluateAll(nodes => nodes.map(window.paintCount));
+        assert.equal(before.length, count);
+        const ms = 400;
+        await page.clock.runFor(ms);
+        const after = await canvases.evaluateAll(nodes => nodes.map(window.paintCount));
+        assert.equal(after.length, count);
+        const expected = hz * ms / 1000;
+        // Allow one update at the clock boundaries.
+        for (const [index, value] of after.entries()) {
+            const paints = value - before[index];
+            assert(Math.abs(paints - expected) <= 1,
+                `Canvas ${index} drew ${paints} times in ${ms} ms at a target of ${hz} Hz`);
+        }
+    };
     const click = async locator => {
         const rect = await locator.boundingBox();
         await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
@@ -42,7 +67,7 @@ try {
     await state("ready");
     assert.equal(await page.evaluate(()=>pendingFrames()),1,"One shared character loop at rest");
     assert.equal(await tiles.count(), 9);
-    assert((await page.locator(".panda canvas").count()) >= 8);
+    await checkPaintRate(page.locator(".panda canvas"), 9, 30);
     await page.screenshot({ path: ".build/patrol-desktop.png" });
     await click(page.locator("#start"));
     await state("playing");
@@ -61,6 +86,10 @@ try {
         else await page.keyboard.press(String(i + 1));
         await state("feedback");
         assert.equal(await tiles.nth(i).locator(".panda > div > div").count(), 2, "Live hop transition round " + round);
+        if (round === 0) {
+            await checkPaintRate(tiles.nth(i).locator(".panda > div > div:last-child canvas"), 1, 60);
+            await state("feedback");
+        }
         await page.keyboard.press(String(i + 1));
         await advance(600);
     }

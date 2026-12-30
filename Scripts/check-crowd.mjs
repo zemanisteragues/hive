@@ -41,11 +41,29 @@ async function check(ratio) {
             box.style.cssText = "width:320px;height:320px";
             return box;
         });
-        window.p = boxes.map(box => mount(box, { autoplay: false }));
         window.surface = index => boxes[index].firstElementChild.lastElementChild.shadowRoot.querySelector("canvas");
+        window.p = [
+            mount(boxes[0], { autoplay: false, renderer: "svg" }),
+            null,
+            mount(boxes[2], { autoplay: false })
+        ];
+        p[2].advance(0.35);
+        p[0].advance(p[2].time);
     });
+    assert.equal(await page.evaluate(() => p[2].renderer), "svg", "Explicit SVG stays outside the crowd");
+    assert.deepEqual(await page.evaluate(async () => {
+        const { default: mount } = await import("/Pip.js");
+        p[1] = mount(boxes[1], { autoplay: false });
+        const promoted = p[2];
+        const result = [promoted.renderer, promoted.state, promoted.time, promoted.paused, promoted.updates,
+            surface(2)?.getRootNode().querySelector("svg") === null, p[1].time];
+        p[1].advance(promoted.time);
+        return result;
+    }), ["canvas", "Hello", 0.35, true, 1, true, 0]);
     assert.deepEqual(await page.evaluate(() => boxes.map((_, i) => !!surface(i))), [false, true, true]);
-    for (const elapsed of [0, 0.35, 0.85, 2.7, 0.51]) {
+    // No manual repaint of the first auto player before checking the promoted pose.
+    await compare(page, ratio, "promoted");
+    for (const elapsed of [0.85, 2.7, 0.51]) {
         await page.evaluate(delta => p.forEach(view => view.advance(delta)), elapsed);
         await compare(page, ratio, "synchronized");
     }
@@ -59,6 +77,7 @@ async function check(ratio) {
         p[1].destroy();
         p[2].advance(0.33);
     });
+    assert.equal(await page.evaluate(() => p[2].renderer), "canvas", "A survivor keeps its surface");
     await page.waitForFunction(h => surface(2).height === h, 500 * ratio);
     await page.mouse.move(795, 43);
     assert.equal(await page.evaluate(() => { p[2].advance(0); return p[2].state; }), "Hello");
@@ -70,9 +89,16 @@ async function check(ratio) {
         p[2].advance(0);
         return [p[0].state, p[2].state];
     }), ["Hello", "Hop"]);
-    // Test a click before a hover transition has had a chance to run.
+    // A clip change ends the promotion. A forced canvas can promote the
+    // surviving auto player again, even before its next manual advance.
     await page.evaluate(() => p[2].reset());
-    assert.equal(await page.evaluate(() => !!surface(2)), true);
+    assert.equal(await page.evaluate(() => p[2].renderer), "svg");
+    assert.deepEqual(await page.evaluate(async () => {
+        const { default: mount } = await import("/Pip.js");
+        p[1] = mount(boxes[1], { autoplay: false, renderer: "canvas" });
+        return p.map(view => view.renderer);
+    }), ["svg", "canvas", "canvas"]);
+    // Test a click before a hover transition has had a chance to run.
     await page.mouse.click(795, 235);
     assert.equal(await page.evaluate(() => { p[2].advance(0); return p[2].state; }), "Hop");
     await page.evaluate(() => { p[2].reset(); p[2].play(); });
@@ -82,6 +108,7 @@ async function check(ratio) {
     assert.equal(await page.evaluate(() => p[2].time), fixed);
     assert(await page.evaluate(async () => {
         const { default: mount } = await import("/Pip.js");
+        p[1].destroy();
         const another = mount(boxes[1], { renderer: "svg" });
         const svg = !surface(1);
         another.destroy();
@@ -108,12 +135,13 @@ async function staggeredGrid() {
         window.p = Array.from({ length: 100 }, (_, i) => {
             const host = document.body.appendChild(document.createElement("div"));
             host.style.height = "96px";
-            const view = mount(host, { autoplay: false });
+            const view = mount(host, { autoplay: false, renderer: i === 0 ? "svg" : "canvas" });
             view.advance(i * 0.04);
             return view;
         });
     });
     assert.equal(await page.evaluate(() => new Set(p.map(view => view.time)).size), 100);
+    assert(await page.evaluate(() => p[0].renderer === "svg" && p.slice(1).every(view => view.renderer === "canvas")));
     const ctx = createCanvas(960, 960).getContext("2d");
     let maxError = 0;
     for (const index of [1, 17, 35, 53, 78, 99]) {
@@ -137,13 +165,11 @@ async function mixedClocks() {
     await page.goto(origin);
     const observations = await page.evaluate(async () => {
         const {default:mount} = await import("/Pip.js");
-        const players = Array.from({length:101}, () => {
+        const copies = Array.from({length:100}, () => {
             const host = document.body.appendChild(document.createElement("div"));
             host.style.cssText = "width:96px;height:96px";
             return mount(host,{autoplay:false});
         });
-        // Keep the first SVG instance as a control outside the counted sample.
-        const copies = players.slice(1);
         const proto = CanvasRenderingContext2D.prototype;
         const fill = proto.fill, copy = proto.drawImage;
         let fills = 0, blits = 0;
@@ -163,7 +189,7 @@ async function mixedClocks() {
         } finally {
             proto.fill = fill;
             proto.drawImage = copy;
-            players.forEach(p=>p.destroy());
+            copies.forEach(p=>p.destroy());
         }
     });
     const {single,mixed,unchanged,unique} = observations;

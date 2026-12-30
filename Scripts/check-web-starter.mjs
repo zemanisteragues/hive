@@ -31,7 +31,7 @@ before(async () => {
     execFileSync("python3", [join(root, "Scripts/build-web-demo.py"), "--output-dir", out], { cwd: work });
     execFileSync("python3", ["-m", "zipfile", "-e", join(out, "Hive-Web.zip"), extracted]);
     for (const path of ["Playground.html", "Web/README.md", "Web/index.html", "Web/main.js",
-        "Chase/Chase.js", "Pip/Pip.js", "Kite/Kite.js"]) {
+        "Chase/Chase.js", "Pip/Pip.js", "Pip/Grid.html", "Kite/Kite.js"]) {
         const bytes = await readFile(join(extracted, path));
         const source = path === "Playground.html" ? out : join(root, "Examples");
         assert.deepEqual(bytes, await readFile(join(source, path)), "Stale ZIP file " + path);
@@ -39,6 +39,7 @@ before(async () => {
     }
     guide = await readFile(join(root, "Docs/Web.md"), "utf8");
     files.set("/pet.html", snippet(guide, "html"));
+    files.set("/crowd.html", snippet(guide.split("### Draw a synchronized grid")[1], "html"));
     files.set("/Pip.js", files.get("/Pip/Pip.js"));
     files.set("/scene.html", snippet(files.get("/Web/README.md").toString(), "html"));
     files.set("/Chase.js", files.get("/Chase/Chase.js"));
@@ -151,6 +152,15 @@ test("the two-file HTML examples trigger Pip and seek to a repeatable Chase pose
     const frozen = await svg.elementHandle();
     await page.getByRole("button", { name: "Replay" }).click();
     await page.waitForFunction(node => !node.isConnected, frozen);
+});
+
+test("the documented synchronized grid runs beside the exported module", async t => {
+    const page = await open(t);
+    await page.goto(origin + "/crowd.html");
+    await page.getByRole("img", { name: "Waving red pandas" }).waitFor();
+    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Pause" }).click();
+    assert.equal(await page.locator("canvas").count(), 1);
 });
 
 test("the documented standalone console sequence enters Listen then Hop", async t => {

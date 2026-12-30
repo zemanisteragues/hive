@@ -6,7 +6,9 @@ Open **Try the 100-character player** in the report for a live example. The grid
 
 ## Results on the M4 Mac
 
-Each cell shows median browser CPU time in ms/s followed by extra renderer memory in MiB. These are the measurements for this build on Chrome 159, with 16 GiB RAM and macOS 26.5.1. Lower values are better.
+These archived trials predate automatic Canvas promotion, synchronized grids and the new Pip Patrol idle cap. See [the current renderer options](Web.md#control-playback-cost) and [the paired test commands](#compare-playback-and-cpu-locally).
+
+Each cell shows median browser CPU time in ms/s followed by extra renderer memory in MiB. The comparison ran in Chrome 159, with 16 GiB RAM and macOS 26.5.1. Lower values are better.
 
 | Workload | Earlier Hive | Current default | Current canvas option |
 | --- | ---: | ---: | ---: |
@@ -24,7 +26,7 @@ The [lifetime test](../Scripts/check-crowd-lifetime.mjs) mounted and destroyed 1
 
 ## Choosing a renderer
 
-The default `mount(host)` uses SVG for the first copy of a clip. Other copies can reuse compiled vector geometry and rendered poses. A game can ask Hive to try canvas for the first copy as well.
+The default `mount(host)` starts on SVG. When a second player uses the same compatible clip, both switch to Canvas and can reuse compiled vector geometry and rendered poses. A game can ask Hive to try Canvas immediately.
 
 ```js
 import mountPip from "./Pip.js"
@@ -77,3 +79,32 @@ Scripts/benchmark-web-speed.sh compare
 ```
 
 The [scheduler test](../Scripts/check-web-scheduler.mjs) checks 100 independently controlled instances, the [transform test](../Scripts/check-transform-sampling.mjs) exercises loop boundaries, and the [small canvas test](../Scripts/check-small-canvases.mjs) compares tiles with an SVG control before and after de-synchronizing. The [playback checks](../Scripts/check-playback.mjs) compare 178 pose pairs against earlier exports and 178 more against SVG, including fractional advances and transition frames.
+
+## Compare playback and CPU locally
+
+Install the [benchmark dependencies](Benchmarks.md#repeat-the-measurements). The commands below compare the current export with the last build before automatic Canvas promotion. They write local JSON reports under `.build/comparison` and leave published results untouched.
+
+```sh
+mkdir -p .build/comparison
+export HIVE_PIP_BASELINE="$PWD/.build/comparison/previous.js"
+git show e41d63a:Examples/Pip/Pip.js > "$HIVE_PIP_BASELINE"
+node Scripts/benchmark-crowd-updates.mjs
+node Scripts/benchmark-crowd-updates.mjs --matched
+node Scripts/benchmark-patrol.mjs --paired --adaptive
+```
+
+The [crowd benchmark](../Scripts/benchmark-crowd-updates.mjs) checks that the asset payloads match. It runs three rotated rounds with 1,000 visible 30 × 30 tiles and a partial final row. The first two variants mount 1,000 individual players at the same time. The third repeats a single timeline on [one canvas](Web.md#draw-a-synchronized-grid). Only use the third variant when one shared pose and no per-character interaction are acceptable. Screenshots outside the timed interval verify that each occupied tile changes.
+
+The first command measures unrestricted playback. The second requests 30 manual steps over three seconds for each variant. Compare achieved rates alongside browser CPU time in ms per wall-clock second. Values above 1,000 are possible across multiple cores. Playback clock changes do not verify displayed frames, and CPU time alone cannot establish battery savings.
+
+For Firefox and WebKit, keep the baseline variable above and install the matching Playwright browser builds. Run each test alone on macOS.
+
+```sh
+.build/web-bench/node_modules/.bin/playwright-core install firefox webkit
+HIVE_BROWSER=firefox node Scripts/benchmark-crowd-updates.mjs
+HIVE_BROWSER=webkit node Scripts/benchmark-crowd-updates.mjs
+```
+
+Chrome reports CPU through the DevTools Protocol. Firefox and WebKit use macOS `ps` counters for the browser processes, including the separate WebKit content, GPU and network services. The benchmark rejects samples if the measured process set changes. Close any other Playwright WebKit sessions first. Compare builds within each browser. The Playwright WebKit build cannot establish results for Safari on an iPhone.
+
+The [Patrol comparison](../Scripts/benchmark-patrol.mjs) runs the same seeded game uncapped on the previous player and at 30 idle and 60 active updates per second on the current player. It checks all twelve jumps and the final score. Omit `--adaptive` to compare both runtimes with uncapped playback. Cross-engine comparisons always use each engine’s native callback rate.

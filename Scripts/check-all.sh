@@ -52,12 +52,12 @@ check_hive_browsers() {
     node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     if [[ "${HIVE_EXTRA_BROWSERS:-0}" == 1 ]]; then
         node Examples/Piplo/node_modules/playwright-core/cli.js install firefox webkit
-        HIVE_BROWSER=firefox node --test Scripts/check-site.mjs
-        HIVE_BROWSER=webkit node --test Scripts/check-site.mjs
+        HIVE_BROWSER=firefox node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
+        HIVE_BROWSER=webkit node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     fi
     # The standalone benchmark checks normally use .build/web-bench. On a fresh
     # checkout, resolve Playwright from the demo's locked dependencies.
-    for check in web-scheduler transform-sampling web-bindings game; do
+    for check in web-scheduler transform-sampling web-bindings game patrol; do
         NODE_PATH="$PWD/Examples/Piplo/node_modules" node "Scripts/check-$check.mjs"
     done
 }

@@ -8,13 +8,15 @@ For 100 synchronized copies of Pip, the median increase in Chrome renderer memor
 
 ## What is shared
 
-By default the first player of a clip uses browser SVG. When another player enters a compatible clip, Hive prepares a shared set of vector paths, fills and strokes. The canvas renderer reads the exporter’s key times and easing curves once and evaluates each transform at the player's exact time. Each canvas matches the container and device pixel ratio.
+By default the first player of a clip uses browser SVG. When a second player enters the same compatible clip, Hive switches the first player to Canvas at its existing time. Both use a shared set of vector paths, fills and strokes. A player explicitly mounted with `renderer: "svg"` stays on SVG and does not count toward the switch. The canvas renderer reads the exporter’s key times and easing curves once and evaluates each transform at the player's exact time. Each canvas matches the container and device pixel ratio.
 
 Hive indexes the canvases it has already drawn for this clip. An exact match on elapsed time and both backing dimensions lets a peer copy a visible canvas. Otherwise Hive draws directly into the requesting canvas. It removes a source from the index before resizing, repainting or destroying that source. The index holds references to live canvases. It does not retain a sequence of previous bitmaps. This helps when many different phases repeat across a crowd. See [the current measurements](WebSpeed.html).
 
 Each player keeps its own inputs, clock, state transitions, accessible label and pointer listeners. A pointer hit uses the transforms at that player's time, including after another player has advanced.
 
 Use `player.destroy()` on unmount. Destroying the last player releases the shared clip. Pass `{ renderer: "svg" }` when mounting to keep a separate SVG tree, for example when enlarging a player with a CSS transform. Pass `{ renderer: "canvas" }` to try canvas even on the first copy.
+
+For a synchronized crowd with no separate hit targets, [`mount.grid`](Web.md#draw-a-synchronized-grid) repeats one tile over a single canvas. It has one timeline and one accessible label for the whole group.
 
 ## When to expect a benefit
 

@@ -59,11 +59,46 @@ For a predictable pose in a single timeline, pause, call `clip("Hop")` and advan
 
 ## Control playback cost
 
-Each mounted copy has independent timing, inputs and pointer targets. Copies from one module share one display callback. By default the first copy of a clip uses SVG. Other copies may [share paths and frames](WebChanges.md). Set `renderer: "canvas"` to try Canvas for the first copy or `renderer: "svg"` to keep a separate SVG tree per copy. Unsupported Canvas effects fall back to SVG. Read `player.renderer` to confirm the active backend. See [measured CPU and memory use](WebSpeed.html).
+Each mounted copy has independent timing, inputs and pointer targets. Copies from one module share one display callback. A single automatic player starts on SVG. When a second player mounts the same compatible clip, both [share Canvas paths and frames](WebChanges.md). The first player keeps its clock, inputs and current pose, even when paused. It stays on Canvas when its peer leaves. Set `renderer: "canvas"` to try Canvas immediately or `renderer: "svg"` to keep a separate SVG tree. Unsupported effects fall back to SVG. Check `player.renderer` again after a peer mounts or a state changes.
 
 Current web exports accept `player.setFrameRates(30, 120)`. This targets 30 updates per second in the entry state and up to 120 for other states and transitions. Use `player.setFrameRates(30, 60)` for a lower interaction limit. Both settings preserve clip duration during normal playback. [Piplo’s measurements](RefreshRates.md) distinguish browser callback frequency from actual player advances. Input changes wake the player on the next display callback. Each character keeps its own elapsed time. After a stall the scheduler limits a single display callback gap to 250 ms, so playback can lag wall time. Use a host clock for synchronization with external media. Direct `advance(seconds)` calls bypass the caps. Omit the call or pass zero to follow the display rate.
 
 Read `player.updates` for the cumulative count of animation advances, `player.frameRate` for the current cap and `player.renderer` for the active backend. The update count does not measure presented frames. Older self-contained exports must be regenerated to use these controls.
+
+### Draw a synchronized grid
+
+Use `mount.grid` for a repeating background or a crowd that moves in unison. Hive draws one tile per update and repeats it across a single visible canvas. The group has one clock and one accessible image label. Use separate `mount` calls for individual pointer targets, inputs, transitions or timing.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Waving red pandas</title>
+<button id="toggle">Play</button>
+<div id="crowd" style="width:100%"></div>
+<script type="module">
+    import mount from "./Pip.js"
+    const crowd = mount.grid(document.querySelector("#crowd"), {
+        count: 1000, columns: 40, clip: "Hello", label: "Waving red pandas",
+        autoplay: !matchMedia("(prefers-reduced-motion: reduce)").matches
+    })
+    const toggle = document.querySelector("#toggle")
+    function refresh() { toggle.textContent = crowd.paused ? "Play" : "Pause" }
+    toggle.onclick = () => {
+        if (crowd.paused) crowd.play()
+        else crowd.pause()
+        refresh()
+    }
+    refresh()
+</script>
+</html>
+```
+
+Give the host a width. The canvas follows that width and calculates height from the artboard and number of rows. A partial last row leaves its unused cells transparent. `count` must be a positive integer. Omit `columns` for the square root of `count` rounded up, or supply an integer from 1 through `count`. Each axis supports up to 4,096 cells. The backing bitmap is limited to 4,096 pixels per axis, so very large displays can look softer.
+
+The grid plays the selected export timeline by default. `clip` selects a timeline by name and bypasses the state machine. `autoplay` defaults to true. Read `time` in seconds or step a paused grid with `advance(seconds)`. `destroy()` stops playback, removes the canvas and disconnects its resize observer.
+
+Check `typeof mount.grid === "function"` for older exports and SVG-only modules. An unsupported clip (for example Pip’s **Listen**) or missing Canvas support throws before mounting. Use individual players for the SVG fallback. Try the [Pip parade demo](../Examples/Pip/README.md#try-a-synchronized-crowd) locally.
 
 ## Host controls
 
