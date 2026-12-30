@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1c1d23">
+  <meta name="robots" content="noindex">
+  <title>Hive Studio · Animation editor</title>
+  <link rel="icon" href="./assets/hive.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <h1 class="sr">Hive animation editor</h1>
+  <header>
+    <div class="project">
+      <button id="file" aria-label="File menu" aria-expanded="false" aria-controls="file-menu">
+        <img src="./assets/hive.svg" alt="" width="28" height="28"><b>Hive</b><i data-icon="down"></i>
+      </button>
+      <div class="menu" id="file-menu" hidden>
+        <button id="new"><i data-icon="plus"></i>New project</button>
+        <button id="open"><i data-icon="folder"></i>Open project…<kbd>Ctrl O</kbd></button>
+        <button id="save-as"><i data-icon="save"></i>Save .hive copy<kbd>Ctrl S</kbd></button>
+        <hr>
+        <button id="sample"><i data-icon="landscape"></i>Open example</button>
+        <button data-settings><i data-icon="settings"></i>Project settings</button>
+        <button data-help><i data-icon="help"></i>Quick guide</button>
+      </div>
+      <input type="file" accept=".hive,.hivepack" id="upload" hidden>
+      <span class="divider"></span>
+      <input id="project-name" aria-label="Project name" maxlength="128" spellcheck="false">
+      <span id="draft-status" role="status"></span>
+    </div>
+    <div class="tools" role="group" aria-label="Drawing tools">
+      <button id="select" data-tool="select" data-icon="select" aria-label="Select and move (V)" aria-pressed="true"></button>
+      <button id="pan" data-tool="pan" data-icon="hand" aria-label="Pan (H)" aria-pressed="false"></button>
+      <span class="divider"></span>
+      <button id="add-rect" data-add="rect" data-icon="rect" aria-label="Add rectangle (R)"></button>
+      <button data-add="ellipse" data-icon="ellipse" aria-label="Add ellipse (O)"></button>
+      <button data-add="polygon" data-icon="polygon" aria-label="Add polygon"></button>
+      <button data-add="star" data-icon="star" aria-label="Add star"></button>
+      <button data-tool="pen" data-icon="pen" aria-label="Draw freehand (P)" aria-pressed="false"></button>
+      <button data-add="text" data-icon="text" aria-label="Add text (T)"></button>
+    </div>
+    <div class="actions">
+      <button data-help data-icon="help" aria-label="Quick guide (?)"></button>
+      <button id="undo" data-icon="undo" aria-label="Undo (Ctrl Z)" disabled></button>
+      <button id="redo" data-icon="redo" aria-label="Redo (Ctrl Shift Z)" disabled></button>
+      <span class="divider"></span>
+      <button id="save" aria-label="Save project"><i data-icon="save"></i><span>Save</span></button>
+      <button class="accent" id="export" aria-expanded="false" aria-controls="export-menu">Export <i data-icon="down"></i></button>
+      <div class="menu" id="export-menu" hidden>
+        <button id="svg"><i data-icon="motion"></i>Animated SVG</button>
+        <button id="png"><i data-icon="landscape"></i>Current frame · PNG</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <aside id="layers-panel" aria-label="Layers">
+      <div class="pane-title"><h2>Layers</h2><button data-icon="plus" id="add-layer" aria-label="Add a layer" aria-expanded="false" aria-controls="shape-menu"></button></div>
+      <div id="shape-menu" class="menu" hidden></div>
+      <button id="board" data-icon="board" aria-label="Select artboard"></button>
+      <div id="layers"></div>
+      <div id="layer-actions">
+        <button data-act="up" data-icon="up" aria-label="Raise layer"></button>
+        <button data-act="down" data-icon="down" aria-label="Lower layer"></button>
+        <button data-act="duplicate" data-icon="duplicate" aria-label="Duplicate layer (Ctrl D)"></button>
+        <button data-act="remove" data-icon="trash" aria-label="Delete layer"></button>
+      </div>
+    </aside>
+    <section id="stage" aria-label="Canvas">
+      <button id="show-layers" class="drawer" data-icon="layers" aria-label="Show layers" aria-controls="layers-panel" aria-expanded="false"></button>
+      <button id="show-properties" class="drawer" data-icon="settings" aria-label="Show properties" aria-controls="inspector" aria-expanded="false"></button>
+      <div id="paper">
+        <div id="caption"><span id="art-name"></span><span id="resolution"></span></div>
+        <svg id="scene" role="img" aria-label="Animation preview" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="overlay" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="zoom">
+        <button id="less" data-icon="minus" aria-label="Zoom out"></button>
+        <button id="fit" aria-label="Fit artboard" title="Fit artboard (0)">100%</button>
+        <button id="more" data-icon="plus" aria-label="Zoom in"></button>
+      </div>
+    </section>
+    <aside id="inspector" aria-label="Inspector">
+      <div class="pane-title"><h2>Properties</h2><button data-settings data-icon="settings" aria-label="Project settings"></button></div>
+      <div id="properties"></div>
+    </aside>
+  </main>
+  <section id="timeline" aria-label="Timeline">
+    <div id="transport">
+      <div class="track-label"><i data-icon="timeline"></i><h2>Timeline</h2><button data-settings id="rate" aria-label="Frame rate and duration"></button></div>
+      <div class="playback">
+        <button id="prev" data-icon="prev" aria-label="Previous frame"></button>
+        <button id="play" data-icon="play" aria-label="Play" aria-pressed="false"></button>
+        <button id="next" data-icon="next" aria-label="Next frame"></button>
+        <button id="loop" aria-label="Change repeat mode" data-icon="loop"></button>
+        <input id="frame" type="number" min="0" aria-label="Current frame">
+        <span id="total"></span>
+      </div>
+      <div class="key-actions">
+        <button id="add-key" aria-label="Add position keyframe (K)"><i data-icon="keyplus"></i><span>Keyframe</span></button>
+        <button id="auto" aria-pressed="true" title="Automatically key edits at the playhead"><i data-icon="record"></i>Auto-key</button>
+      </div>
+    </div>
+    <div id="tracks">
+      <div id="ruler">
+        <div class="track-label">Layers</div>
+        <div id="scale"><div id="ticks"></div><input type="range" id="scrub" aria-label="Seek animation" min="0" step="1"></div>
+      </div>
+      <div id="rows"></div>
+      <div id="head-track"><div id="playhead"></div></div>
+    </div>
+  </section>
+  <div id="message" role="status"></div>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form>
+      <h2 id="settings-title">Project settings</h2>
+      <label>Project name<input name="name" required maxlength="128"></label>
+      <div class="pair">
+        <label>Width · px<input name="width" type="number" required min="1" max="4096" step="any"></label>
+        <label>Height · px<input name="height" type="number" required min="1" max="4096" step="any"></label>
+      </div>
+      <div class="pair">
+        <label>Frame rate · fps<input name="fps" type="number" required min="1" max="240"></label>
+        <label>Duration · frames<input name="duration" type="number" required min="1" max="1000000"></label>
+      </div>
+      <p id="timing"></p>
+      <footer><button type="button" data-close>Cancel</button><button class="accent" type="submit">Apply</button></footer>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Make your first animation</h2>
+    <ol>
+      <li>Choose <strong>Hive → New project</strong>. Add a shape using the toolbar, then drag it to its starting point.</li>
+      <li>With <strong>Auto-key</strong> on, move the playhead to frame 45 and drag again. Hive records both positions. Use the diamonds to key individual properties.</li>
+      <li>Press <strong>Play</strong>. Drag diamonds along a track to retime them. Select a diamond and press Delete to remove that pose.</li>
+      <li><strong>Save</strong> downloads an editable .hive project. Export an animated SVG or a PNG of the current frame.</li>
+    </ol>
+    <p>One local draft is kept when storage is available. Save a copy before switching projects or devices. This preview supports one artboard and timeline with basic vector layers.</p>
+    <p><kbd>Space</kbd> Play or pause · <kbd>← →</kbd> Nudge a layer · <kbd>Shift</kbd> ×10 · <kbd>K</kbd> Key position · <kbd>0</kbd> Fit · <kbd>Esc</kbd> Deselect</p>
+    <footer><button class="accent" data-close>Got it</button></footer>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="replace-title">
+    <h2 id="replace-title">Replace the current draft?</h2>
+    <p>Save a project copy first if you want to keep your edits. Replacing the draft clears its undo history.</p>
+    <footer><button data-close>Cancel</button><button id="replace" class="accent">Replace draft</button></footer>
+  </dialog>
+  <noscript>Enable JavaScript to use the Hive editor.</noscript>
+</body>
+</html>
