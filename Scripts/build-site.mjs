@@ -89,7 +89,8 @@ function schema(path, headline, image) {
     const editor = {
       '@type': 'WebApplication', '@id': url + '#studio', name: 'Hive Studio', url: origin + '/studio',
       applicationCategory: 'DesignApplication', browserRequirements: 'Requires JavaScript', softwareVersion: studioVersion,
-      featureList: ['Vector drawing', 'Keyframe animation', 'Animated SVG export', 'PNG export'],
+      featureList: ['Vector drawing', 'Keyframe animation', 'Multiple timelines', 'Interactive states',
+        'Animated SVG export', 'PNG export', 'GIF export', 'MP4 and WebM export with supported codecs'],
     }
     const desktop = {
       '@type': 'SoftwareApplication', '@id': url + '#windows', name: 'Hive Studio for Windows',

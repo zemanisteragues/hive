@@ -25,6 +25,7 @@
         <button id="versions"><i data-icon="undo"></i>Recover versions…</button>
         <hr>
         <button id="sample"><i data-icon="landscape"></i>Open example</button>
+        <button id="state-editor"><i data-icon="motion"></i>Interactions…</button>
         <button id="project-items"><i data-icon="board"></i>Artboards &amp; timelines</button>
         <button data-settings><i data-icon="settings"></i>Project settings</button>
         <button id="theme">Appearance · dark</button>
@@ -55,6 +56,7 @@
       <button id="save" aria-label="Save project"><i data-icon="save"></i><span>Save</span></button>
       <button class="accent" id="export" aria-expanded="false" aria-controls="export-menu">Export <i data-icon="down"></i></button>
       <div class="menu" id="export-menu" hidden>
+        <button id="movie"><i data-icon="play"></i>Video, audio &amp; GIF…</button>
         <button id="svg"><i data-icon="motion"></i>Animated SVG</button>
         <button id="png"><i data-icon="landscape"></i>Current frame · PNG</button>
       </div>
@@ -188,6 +190,52 @@
       <footer><button type="button" data-close>Cancel</button><button class="accent" type="submit">Apply</button></footer>
     </form>
   </dialog>
+  <dialog id="interactions" aria-labelledby="interaction-title">
+    <h2 id="interaction-title">Interactions</h2>
+    <div class="interaction-layout">
+      <div>
+        <h3>States</h3>
+        <p>Assign a timeline to each state. Add more timelines in Artboards &amp; timelines.</p>
+        <form id="state-form">
+          <div class="pair">
+            <label>State name<input id="state-name" maxlength="128" placeholder="Use timeline name"></label>
+            <label>Timeline<select id="state-clip"></select></label>
+          </div>
+          <button id="add-state" type="submit">+ Add state</button>
+        </form>
+        <div id="state-list"></div>
+        <label id="entry-control">Starting state<select id="state-entry"></select></label>
+        <h3>Transitions</h3>
+        <form id="edge-form">
+          <div class="pair">
+            <label>From<select id="edge-from"></select></label>
+            <label>To<select id="edge-to"></select></label>
+          </div>
+          <div class="pair">
+            <label>Event<select id="edge-event"></select></label>
+            <label id="target-control">Target<select id="edge-target"></select></label>
+          </div>
+          <label id="trigger-control">Trigger name<input id="edge-trigger" maxlength="128" placeholder="Use default name"></label>
+          <button id="add-edge" type="submit">+ Connect states</button>
+        </form>
+        <p id="interaction-message" role="alert"></p>
+        <div id="edge-list"></div>
+      </div>
+      <div>
+        <h3>Interactive preview</h3>
+        <svg id="machine-scene" role="img" aria-label="Interactive artboard"></svg>
+        <div class="preview-controls">
+          <button class="accent" id="machine-play">Play preview</button>
+          <button id="machine-reset">Reset</button>
+          <strong role="status" id="current-state"></strong>
+        </div>
+        <p id="machine-hint"></p>
+        <div id="trigger-list"></div>
+        <p>Transitions run in list order. The project keeps interactions. Exports use the selected timeline.</p>
+      </div>
+    </div>
+    <footer><button data-close class="accent">Done</button></footer>
+  </dialog>
   <dialog id="guide" aria-labelledby="guide-title">
     <h2 id="guide-title">Make your first animation</h2>
     <ol>
@@ -199,6 +247,30 @@
     <p>Use Hive → Recover versions for earlier local edits when storage is available. Save a copy before switching projects or devices. Choose <strong>Hive → Artboards &amp; timelines</strong> to switch scenes or create a second animation.</p>
     <p><kbd>Space</kbd> Play or pause · <kbd>← →</kbd> Nudge a layer · <kbd>Shift</kbd> ×10 · <kbd>K</kbd> Key position · <kbd>0</kbd> Fit · <kbd>Esc</kbd> Deselect</p>
     <footer><button class="accent" data-close>Got it</button></footer>
+  </dialog>
+  <dialog id="media" aria-labelledby="movie-title">
+    <form id="media-form">
+      <h2 id="movie-title">Video &amp; GIF</h2>
+      <p id="movie-time"></p>
+      <fieldset id="media-options">
+        <label>Format<select id="movie-format">
+          <option value="mp4">MP4 · H.264</option><option value="webm">WebM · VP8</option>
+          <option value="gif">Animated GIF</option>
+        </select></label>
+        <label>Audio for this timeline<input id="audio-input" type="file" accept="audio/*"></label>
+        <strong id="audio-name">No soundtrack</strong>
+        <div id="audio-settings" hidden>
+          <canvas width="680" height="90" id="waveform" aria-label="Audio waveform"></canvas>
+          <label>Start in audio · <span id="trim-label"></span><input id="audio-trim" type="range" min="0" max="1" step="0.01"></label>
+          <label>Volume · <span id="volume-label"></span><input id="audio-volume" type="range" min="0" max="100"></label>
+          <button id="audio-remove" type="button">Remove audio</button>
+          <p>Audio stays in this session. Keep the original file to attach it again after reopening.</p>
+        </div>
+      </fieldset>
+      <progress id="media-progress" max="1" aria-label="Export progress" hidden></progress>
+      <p id="media-status" role="status"></p>
+      <footer><button id="movie-close" type="button">Done</button><button class="accent" id="movie-submit" type="submit">Export</button></footer>
+    </form>
   </dialog>
   <dialog id="recovery" aria-labelledby="recovery-title">
     <h2 id="recovery-title">Recover versions</h2>
