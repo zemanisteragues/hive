@@ -9,8 +9,11 @@ enum SmokeTest {
         init(_ message: String) { errorDescription = message }
     }
 
-    static func run(_ data: Data) throws {
-        let player = try HivePlayer(data: data)
+    static func run() throws {
+        let player = try HivePlayer(resource: "Pip")
+        guard player.animationNames.contains("Hop"),
+            player.inputDescriptors.contains(where: { $0.name == "Jump" && $0.type == .trigger })
+        else { throw Failure("Expected a Hop timeline and a Jump trigger.") }
         func expect(_ state: String) throws {
             guard player.stateName == state else {
                 throw Failure("Expected \(state), received \(player.stateName ?? "no state")")
@@ -37,6 +40,15 @@ enum SmokeTest {
         player.set("Hover", to: 0)
         player.advance(seconds: 0.03)
         try expect("Hello")
+
+        let timeline = try HivePlayer(resource: "Pip", animation: "Hop")
+        guard timeline.seek(to: 0.25), timeline.setPlaybackRate(0.5) else {
+            throw Failure("Unable to position the Hop timeline.")
+        }
+        timeline.advance(seconds: 0.5)
+        guard let time = timeline.currentTime, abs(time - 0.5) < 0.0001 else {
+            throw Failure("Half-speed playback advanced to the wrong time.")
+        }
     }
 
     static func report(_ result: String, name: String = "smoke.txt") throws {

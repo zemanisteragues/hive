@@ -9,12 +9,14 @@ private struct ClockHost: View {
     let reference: HivePlayer
     let subject: HivePlayer?
     var phase: ScenePhase = .active
+    var clock: HiveView.Clock = .automatic
 
     var body: some View {
         HStack(spacing: 0) {
             HiveView(player: reference).environment(\.scenePhase, .active)
             if let subject {
-                HiveView(player: subject, preferredFramesPerSecond: 60).environment(\.scenePhase, phase)
+                HiveView(player: subject, clock: clock, preferredFramesPerSecond: 60)
+                    .environment(\.scenePhase, phase)
             }
         }
     }
@@ -71,6 +73,16 @@ private struct ClockHost: View {
         #expect(position(subject) == held)
     }
 
+    try #require(
+        advances(subject),
+        "No automatic playback. Keep a display awake in a logged-in macOS session for display-link tests.")
+    host.rootView = ClockHost(reference: reference, subject: subject, clock: .manual)
+    try verifyStopped()
+    let before = position(subject)
+    subject.advance(seconds: 0.25)
+    #expect(abs(position(subject) - before - 0.25) < 1e-9)
+    try verifyStopped()
+    host.rootView = ClockHost(reference: reference, subject: subject)
     try #require(advances(subject))
     subject.paused = true
     try verifyStopped()

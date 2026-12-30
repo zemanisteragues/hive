@@ -36,18 +36,19 @@ private struct DemoScreen: View {
         }
         .task {
             do {
-                guard let url = Bundle.main.url(forResource: "Pip", withExtension: "hivepack") else {
-                    throw CocoaError(.fileNoSuchFile)
-                }
-                let data = try Data(contentsOf: url)
+                guard player == nil else { return }
+                let pip = try HivePlayer(resource: "Pip")
                 if ProcessInfo.processInfo.arguments.contains("--measure-display") {
-                    try await SmokeTest.measureDisplay(data)
+                    guard let url = Bundle.main.url(forResource: "Pip", withExtension: "hivepack") else {
+                        throw CocoaError(.fileNoSuchFile)
+                    }
+                    try await SmokeTest.measureDisplay(Data(contentsOf: url))
                 }
                 if ProcessInfo.processInfo.arguments.contains("--smoke") {
-                    try SmokeTest.run(data)
+                    try SmokeTest.run()
                     try SmokeTest.report("PASS")
                 }
-                player = try HivePlayer(data: data)
+                player = pip
             } catch {
                 message = error.localizedDescription
                 if ProcessInfo.processInfo.arguments.contains("--smoke") {
