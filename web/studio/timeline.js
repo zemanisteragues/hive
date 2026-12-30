@@ -134,13 +134,13 @@ export function timeline(app) {
     mark(null)
     const state = app.state, { fps, duration, loop } = state.clip
     const start = state.frame === duration ? 0 : state.frame
-    const clock = startAudio(state,start)
     const now = performance.now()
+    const clock = startAudio(state,start,now)
     $('play').ariaPressed = 'true'
     $('play').title = $('play').ariaLabel = 'Pause'
     $('play').innerHTML = icon('pause')
     function advance(stamp) {
-      const timestamp = clock?.()
+      const timestamp = clock?.(stamp)
       const elapsed = timestamp == null ? start + Math.floor(Math.max(0, stamp - now)*fps/1000) : Math.floor(timestamp*fps)
       let frame = elapsed % duration
       if (loop === 'once') frame = Math.min(duration,elapsed)

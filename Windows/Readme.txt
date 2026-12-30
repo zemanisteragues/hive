@@ -1,4 +1,4 @@
-Hive Studio 1.0.0 | Windows test preview
+Hive Studio 1.0.1 | Windows test preview
 
 This preview is unsigned. Windows may warn you before launch. Download only from
 the Hive project, check its published SHA-256 digest and keep your system

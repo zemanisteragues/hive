@@ -4,8 +4,8 @@
 param([string]$Archive = (Join-Path $PSScriptRoot '../../web/downloads/Hive-Windows-x64-preview.zip'))
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3
-$baseline = 'studio-v0.8.0-preview'
-$digest = 'f348ce1517746db4b640eb769bab9e117bca8d115f91003c3be425b4df874f32'
+$baseline = 'studio-v1.0.0-preview'
+$digest = 'f01f818bb786a2b9bf78741166c4d0ebe6fd68aee48d3cd599fc1cb36b9509c4'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '../..')).ProviderPath
 $folder = Join-Path ([IO.Path]::GetTempPath()) ('Hive rollback ' + [guid]::NewGuid().ToString('N'))
 $check = Join-Path $root 'Windows/check-installation.ps1'
@@ -25,7 +25,7 @@ try {
     foreach ($path in $old, $Archive, $old) {
         & $check -Archive $path
     }
-    Write-Output 'PASS verified portable 0.8.0 to candidate to 0.8.0 with disposable profiles.'
+    Write-Output 'PASS verified portable 1.0.0 to candidate to 1.0.0 with disposable profiles.'
 } finally {
     Remove-Item -LiteralPath $folder -Recurse -Force
 }
