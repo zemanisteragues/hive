@@ -8,13 +8,14 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: verify-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   verify:
-    runs-on: macos-26
+    # Check release candidates on the older hosted image as well as the
+    # current macOS version used on pull requests and main.
+    runs-on: ${{ startsWith(github.ref, 'refs/heads/verify/') && 'macos-15' || 'macos-26' }}
+    concurrency:
+      group: hive-checks-${{ github.ref }}
+      cancel-in-progress: true
     timeout-minutes: 40
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
@@ -30,7 +31,17 @@ jobs:
           cache: npm
           cache-dependency-path: Examples/Piplo/package-lock.json
       - name: Test editor, release build, browser exports and iOS hosts
-        run: Scripts/check-all.sh
+        shell: bash
+        run: |
+          sw_vers
+          xcodebuild -version
+          if ! Scripts/check-all.sh 2>&1 | tee "$RUNNER_TEMP/hive-tests.log"; then
+            reason=$(grep -E 'error:|recorded an issue|failed after|^✖ |^Error:' "$RUNNER_TEMP/hive-tests.log" | head -1 || true)
+            reason=${reason:-$(tail -1 "$RUNNER_TEMP/hive-tests.log")}
+            echo "::error title=Hive verification failed::${reason:0:450}"
+            exit 1
+          fi
+          grep -E 'parameterized cases passed|Test run with|^PASS |^mean |^ℹ pass ' "$RUNNER_TEMP/hive-tests.log" >> "$GITHUB_STEP_SUMMARY"
       - name: Report failing test cases
         if: failure()
         run: |
