@@ -20,7 +20,7 @@ const datasets = {
 }
 const index = {}
 const home = readFileSync(new URL('index.html', site), 'utf8')
-const download = home.match(/data-zip href="\/(downloads\/Hive-([\d.]+)-macOS-arm64.zip)"/)
+const download = home.match(/data-zip href="\/(downloads\/Hive-(\d+\.\d+\.\d+)(?:-preview)?-macOS-arm64\.zip)"/)
 assert.ok(download && existsSync(new URL(download[1], site)), 'Missing current Mac download')
 
 function output(path, content) {

@@ -1,6 +1,7 @@
 // npm ci --prefix Examples/Piplo && node --test Scripts/check-seo.mjs
 // Set HIVE_SITE_URL to check the same paths on a deployed origin.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { relative } from 'node:path'
@@ -65,6 +66,33 @@ test('robots allows crawling and the XML sitemap covers every public HTML file o
       for (const path of pages.keys()) assert.ok(!path.startsWith(prefix), 'Blocked by robots.txt ' + path)
     }
   }
+})
+
+test('both Mac download buttons serve the advertised ZIP and its matching checksum', async () => {
+  await page.goto(origin + '/')
+  const buttons = await page.locator('a[data-zip][download]').evaluateAll(links => links.map(link => link.href))
+  assert.equal(buttons.length, 2)
+  assert.equal(buttons[0], buttons[1])
+  const url = new URL(buttons[0])
+  assert.equal(url.origin, origin)
+  assert.match(url.pathname, /^\/downloads\/Hive-\d+\.\d+\.\d+(-preview)?-macOS-arm64\.zip$/)
+  const checksum = await page.locator('#download a[download][href$=".sha256"]').evaluate(link => link.href)
+  assert.equal(checksum, url.href + '.sha256')
+  if (url.pathname.includes('-preview-')) {
+    assert.match(await page.locator('#download').innerText(), /preview/i)
+    assert.match(await page.locator('#download').innerText(), /unnotarized|hasn[’']t been notarized/i)
+  }
+  async function bytes(path) {
+    if (!deployed) return readFile(new URL('.' + path, web))
+    const response = await fetch(origin + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
+    assert.equal(response.status, 200, path)
+    return Buffer.from(await response.arrayBuffer())
+  }
+  const archive = await bytes(url.pathname)
+  const digest = createHash('sha256').update(archive).digest('hex')
+  const manifest = (await bytes(url.pathname + '.sha256')).toString().trim().split(/\s+/)
+  assert.deepEqual(manifest, [digest, url.pathname.split('/').pop()])
+  assert.equal(await page.locator('#zipSize').innerText(), (archive.length / 1e6).toFixed(2) + ' MB')
 })
 
 test('a missing page stays out of search', async () => {
