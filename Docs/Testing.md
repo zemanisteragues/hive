@@ -2,7 +2,7 @@
 
 From a logged-in Mac with Xcode 26.3, an iOS runtime, Node 24 and Google Chrome, run `Scripts/check-all.sh`. It runs debug and release tests, offscreen AppKit scenarios, a release performance gate, local packaging, web export comparisons, WebKit, the Piplo demo, Chrome and a temporary simulator. It installs Piplo’s locked packages with npm ci. It never deploys or submits an app. [GitHub Actions](../.github/workflows/verify.yml) runs that command with `HIVE_EXTRA_BROWSERS=1` on main, pull requests and branches under `verify/`. This installs the Firefox and WebKit builds matching the locked Playwright version. The rollback rehearsal needs Git history including the previous release.
 
-Hosted verification branches use macOS 15 with Xcode 26.3. Main and pull requests use macOS 26 with the same toolchain. Both configurations run the same test script. Neither qualifies the macOS 14 minimum.
+Push and pull request checks use macOS 26 with Xcode 26.3. The manual workflow also offers macOS 15 with the same toolchain. Neither configuration qualifies the macOS 14 minimum. Each GitHub step runs one stage of the local script in order on the same runner. To repeat a failed stage locally, run `Scripts/check-all.sh` with its stage name. The browsers stage uses the packages installed in the demo stage.
 
 For quick local feedback run `Scripts/check.sh`. Swift Testing reports parameterized cases by argument. The script totals completed parameterized cases separately from the function count in the xUnit report. Repeated debug and release runs exercise the same cases. See `.build/results/` for logs, xUnit output and images on failure. Search the log for the reported seed to replay a generated scenario. Generated cases use deterministic inputs.
 

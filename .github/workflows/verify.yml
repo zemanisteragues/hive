@@ -4,45 +4,62 @@ on:
   push:
     branches: [main, 'verify/**']
   workflow_dispatch:
+    inputs:
+      image:
+        description: Hosted macOS image
+        type: choice
+        options: [macos-26, macos-15]
+        default: macos-26
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    # Check release candidates on the older hosted image as well as the
-    # current macOS version used on pull requests and main.
-    runs-on: ${{ startsWith(github.ref, 'refs/heads/verify/') && 'macos-15' || 'macos-26' }}
+    runs-on: ${{ inputs.image || 'macos-26' }}
     concurrency:
-      group: hive-checks-${{ github.ref }}
+      group: hive-tests-${{ github.ref }}-${{ inputs.image || 'macos-26' }}
       cancel-in-progress: true
-    timeout-minutes: 40
+    timeout-minutes: 45
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
       HIVE_EXTRA_BROWSERS: "1"
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
           cache-dependency-path: Examples/Piplo/package-lock.json
-      - name: Test editor, release build, browser exports and iOS hosts
-        shell: bash
+      - name: Report runner
         run: |
           sw_vers
           xcodebuild -version
-          if ! Scripts/check-all.sh 2>&1 | tee "$RUNNER_TEMP/hive-tests.log"; then
-            reason=$(grep -E 'error:|recorded an issue|failed after|^✖ |^Error:' "$RUNNER_TEMP/hive-tests.log" | head -1 || true)
-            reason=${reason:-$(tail -1 "$RUNNER_TEMP/hive-tests.log")}
-            echo "::error title=Hive verification failed::${reason:0:450}"
-            exit 1
-          fi
-          grep -E 'parameterized cases passed|Test run with|^PASS |^mean |^ℹ pass ' "$RUNNER_TEMP/hive-tests.log" >> "$GITHUB_STEP_SUMMARY"
-      - name: Report failing test cases
-        if: failure()
-        run: |
-          grep -hE 'error:|recorded an issue|failed after' .build/results/*.log | head -100 || true
+          node --version
+      - name: Lint, native tests and AppKit scenarios
+        timeout-minutes: 12
+        run: Scripts/ci-stage.sh native
+      - name: Interrupted saves, review locks and project rollback
+        timeout-minutes: 8
+        run: Scripts/ci-stage.sh storage
+      - name: Optimized tests and heavy preview
+        timeout-minutes: 15
+        run: Scripts/ci-stage.sh release
+      - name: Package, first launch and site rollback
+        timeout-minutes: 10
+        run: Scripts/ci-stage.sh packaging
+      - name: Export freshness and native WebKit
+        timeout-minutes: 6
+        run: Scripts/ci-stage.sh webkit
+      - name: Piplo unit tests, offline build and browser flows
+        timeout-minutes: 6
+        run: Scripts/ci-stage.sh demo
+      - name: Player, accessibility and site checks across engines
+        timeout-minutes: 8
+        run: Scripts/ci-stage.sh browsers
+      - name: iOS build and simulator smoke tests
+        timeout-minutes: 10
+        run: Scripts/ci-stage.sh ios
