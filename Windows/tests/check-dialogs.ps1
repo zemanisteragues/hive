@@ -121,6 +121,34 @@ public static class HiveDialogDriver
         throw new Exception("No focused editor on this runner desktop. Refusing to send shortcuts.");
     }
 
+    public static void DrawRectangle(Process app, IntPtr frame)
+    {
+        if (!Owned(app, frame) || IsDialog(frame)) throw new Exception("Missing editor frame.");
+        var root = AutomationElement.FromHandle(frame);
+        var draw = new PropertyCondition(AutomationElement.NameProperty, "Add rectangle (R)");
+        var undo = new PropertyCondition(AutomationElement.NameProperty, "Undo (Ctrl Z)");
+        bool requested = false;
+        for (int i = 0; i < 40; i++)
+        {
+            if (!requested)
+            {
+                var button = root.FindFirst(TreeScope.Descendants, draw);
+                if (button != null && button.Current.IsEnabled)
+                {
+                    ((InvokePattern)button.GetCurrentPattern(InvokePattern.Pattern)).Invoke();
+                    requested = true;
+                }
+            }
+            else
+            {
+                var button = root.FindFirst(TreeScope.Descendants, undo);
+                if (button != null && button.Current.IsEnabled) return;
+            }
+            Thread.Sleep(200);
+        }
+        throw new Exception(requested ? "The edit did not enable Undo." : "No accessible rectangle tool found.");
+    }
+
     public static void EnterPath(Process app, IntPtr dialog, string path)
     {
         if (!Owned(app, dialog) || !IsDialog(dialog)) throw new Exception("Not a Hive file dialog.");
@@ -203,7 +231,7 @@ try {
     if (!(Test-Path -LiteralPath (Join-Path $local 'WebView2'))) { throw 'The new profile was not created.' }
 
     $stage = 'editing and cancelling Save As'
-    [HiveDialogDriver]::Keys($app,$frame,'r')
+    [HiveDialogDriver]::DrawRectangle($app,$frame)
     [HiveDialogDriver]::Keys($app,$frame,'^+s')
     $save = [HiveDialogDriver]::Wait($app,'Save Hive project',$true,10000)
     [HiveDialogDriver]::Press($app,$save,2)
