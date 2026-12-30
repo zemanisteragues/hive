@@ -1,4 +1,4 @@
-import { createLayer, id, limits, sample, setKey, removeKey, validateProject } from './model.js'
+import { createLayer, createProject, id, limits, sample, setKey, removeKey, validateProject } from './model.js'
 
 const historyBytes = 16 * 1024 * 1024
 
@@ -9,22 +9,29 @@ export class Session {
     this.project = project
     this.json = JSON.stringify(project)
     this.baseline = this.json
+    this.boardIndex = 0
+    this.clipIndex = 0
     this.frame = 0
     this.selected = this.board.layers.at(-1)?.id ?? null
     this.auto = true
     this.past = []
     this.future = []
   }
-  get board() { return this.project.boards[0] }
-  get clip() { return this.board.clips[0] }
+  get board() { return this.project.boards[this.boardIndex] }
+  get clip() { return this.board.clips[this.clipIndex] }
   get layer() { return this.board.layers.find(layer => layer.id === this.selected) }
   get pose() { return this.layer && sample(this.layer, this.clip, this.frame) }
   get dirty() { return this.json !== this.baseline }
   get tracks() { return this.clip.tracks.filter(t => t.layerId === this.selected) }
   get keys() { return this.tracks.flatMap(t => t.keys.filter(k => k.frame === this.frame)) }
-  snapshot() { return { json: this.json, frame: this.frame, selected: this.selected } }
+  snapshot() {
+    const { json, boardIndex, clipIndex, frame, selected } = this
+    return { json, boardId: this.board.id, boardIndex, clipIndex, frame, selected }
+  }
 
-  restore({ json, frame, selected }) {
+  restore({ json, boardIndex, clipIndex, frame, selected }) {
+    this.boardIndex = boardIndex
+    this.clipIndex = clipIndex
     this.project = JSON.parse(json)
     this.json = json
     this.frame = frame
@@ -50,6 +57,67 @@ export class Session {
       size -= this.past.shift().json.length * 2
     }
     return true
+  }
+
+  // Navigation does not change the document or enter the undo stack. An edit
+  // snapshot records the active board and clip as well as its frame and layer.
+  activate(boardIndex, clipIndex = 0) {
+    const board = this.project.boards[boardIndex]
+    if (!Number.isInteger(boardIndex) || !Number.isInteger(clipIndex) || !board?.clips[clipIndex]) {
+      throw Error('Choose a valid artboard and timeline.')
+    }
+    if (boardIndex !== this.boardIndex || !this.layer) this.selected = board.layers.at(-1)?.id ?? null
+    this.boardIndex = boardIndex
+    this.clipIndex = clipIndex
+    this.frame = 0
+  }
+
+  manage(kind, action, name) {
+    if (!['board','clip'].includes(kind)) throw Error('Unknown project item.')
+    const isBoard = kind === 'board'
+    const list = isBoard ? this.project.boards : this.board.clips
+    const current = isBoard ? this.boardIndex : this.clipIndex
+    const item = list[current]
+    if (action === 'remove') {
+      if (list.length === 1) throw Error('Keep at least one artboard and timeline.')
+      list.splice(current, 1)
+    } else {
+      const title = name?.trim()
+      if (!title || title.length > limits.name) throw Error('Enter a name up to 256 characters.')
+      if (action === 'rename') {
+        item.name = title
+        return
+      }
+      if (list.length >= (isBoard ? limits.boards : limits.clips)) throw Error('Project item limit reached.')
+      const { width, height } = this.board, { fps, duration } = this.clip
+      let next
+      if (action === 'new') {
+        const blank = createProject('', width, height, fps, duration).boards[0]
+        next = isBoard ? blank : blank.clips[0]
+      } else if (action === 'duplicate') {
+        next = structuredClone(item)
+        next.id = id()
+        if (isBoard) {
+          const ids = new Map()
+          for (const layer of next.layers) {
+            ids.set(layer.id, id())
+            layer.id = ids.get(layer.id)
+          }
+          for (const clip of next.clips) {
+            clip.id = id()
+            for (const track of clip.tracks) track.layerId = ids.get(track.layerId)
+            renewKeys(clip.tracks)
+          }
+        } else renewKeys(next.tracks)
+      } else throw Error('Unknown project action.')
+      next.name = title
+      list.splice(current + 1, 0, next)
+    }
+    const index = action === 'remove' ? Math.min(current, list.length - 1) : current + 1
+    if (isBoard) {
+      this.selected = null
+      this.activate(index)
+    } else this.activate(this.boardIndex, index)
   }
 
   // Auto-key seeds a starting pose the first time a property is animated.
@@ -101,29 +169,38 @@ export class Session {
     const layers = this.board.layers, index = layers.indexOf(layer)
     if (action === 'remove') {
       layers.splice(index, 1)
-      this.clip.tracks = this.clip.tracks.filter(track => track.layerId !== this.selected)
+      for (const clip of this.board.clips) {
+        clip.tracks = clip.tracks.filter(track => track.layerId !== this.selected)
+      }
       this.selected = layers[Math.min(index, layers.length - 1)]?.id ?? null
     } else if (action === 'duplicate') {
       const copy = structuredClone(layer)
       copy.id = id()
-      copy.name = layer.name.slice(0, 240) + ' copy'
+      copy.name = Array.from(layer.name).slice(0, 125).join('') + ' copy'
       const offset = Math.min(this.board.width, this.board.height) / 32
       copy.x += offset
       copy.y += offset
       layers.splice(index + 1, 0, copy)
-      for (const track of structuredClone(this.tracks)) {
-        track.id = id()
-        track.layerId = copy.id
-        for (const key of track.keys) {
-          key.id = id()
-          if (['x','y'].includes(track.prop)) key.value += offset
+      for (const clip of this.board.clips) {
+        const tracks = structuredClone(clip.tracks.filter(track => track.layerId === layer.id))
+        renewKeys(tracks)
+        for (const track of tracks) {
+          track.layerId = copy.id
+          if (['x','y'].includes(track.prop)) for (const key of track.keys) key.value += offset
+          clip.tracks.push(track)
         }
-        this.clip.tracks.push(track)
       }
       this.selected = copy.id
     } else {
       const target = index + (action === 'up' ? 1 : -1)
       if (layers[target]) [layers[index], layers[target]] = [layers[target], layer]
     }
+  }
+}
+
+function renewKeys(tracks) {
+  for (const track of tracks) {
+    track.id = id()
+    for (const key of track.keys) key.id = id()
   }
 }

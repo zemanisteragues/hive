@@ -91,3 +91,134 @@ test('undo stays bounded and saved-state comparison follows undo and redo', () =
   s.undo(true)
   assert.equal(s.dirty,false)
 })
+
+test('each timeline has independent keys on the same layers, and layer actions affect all timelines', () => {
+  const s = new Session(createProject())
+  edit(s, () => s.add('rect'))
+  const original = s.selected
+  s.frame = 20
+  edit(s, () => s.adjust('rotation', 70))
+  const first = structuredClone(s.clip)
+  edit(s, () => s.manage('clip', 'duplicate', 'Return'))
+  assert.equal(s.clipIndex, 1)
+  assert.equal(s.selected, original)
+  assert.notEqual(s.clip.id, first.id)
+  assert.notEqual(s.tracks[0].id, first.tracks[0].id)
+  assert.notEqual(s.keys[0].id, first.tracks[0].keys[0].id)
+  s.frame = 20
+  edit(s, () => s.adjust('rotation', 10))
+  edit(s, () => s.arrange('duplicate'))
+  const copy = s.selected
+  assert.notEqual(copy, original)
+  for (const clip of s.board.clips) assert.ok(clip.tracks.some(t => t.layerId === copy))
+  edit(s, () => s.arrange('remove'))
+  for (const clip of s.board.clips) assert.ok(clip.tracks.every(t => t.layerId !== copy))
+  assert.equal(s.pose.rotation, 10)
+  assert.deepEqual(s.board.clips[0], first)
+  edit(s, () => s.manage('clip', 'new', 'Idle'))
+  assert.equal(s.pose.rotation, 0)
+  assert.equal(s.tracks.length, 0)
+  assert.equal(s.board.layers.length, 1)
+})
+
+test('artboard copies remap every layer and track, navigation stays outside project history', () => {
+  const s = new Session(example())
+  edit(s, () => s.manage('clip', 'duplicate', 'Alternate'))
+  const source = structuredClone(s.board)
+  edit(s, () => s.manage('board', 'duplicate', 'Night'))
+  assert.equal(s.boardIndex, 1)
+  assert.notEqual(source.id, s.board.id)
+  assert.equal(s.board.clips.length, 2)
+  for (const clip of s.board.clips) {
+    assert.ok(clip.tracks.length)
+    for (const track of clip.tracks) {
+      assert.ok(s.board.layers.some(l => l.id === track.layerId))
+      assert.ok(!source.layers.some(l => l.id === track.layerId))
+    }
+  }
+  edit(s, () => s.manage('clip','rename','Morning'))
+  assert.equal(s.clip.name, 'Morning')
+  s.baseline = s.json
+  s.activate(0, 1)
+  assert.deepEqual(s.board, source)
+  assert.equal(s.clip.name, 'Alternate')
+  assert.equal(s.dirty, false)
+  assert.equal(s.past.length, 3)
+  s.frame = 44
+  edit(s, () => s.manage('board','remove'))
+  assert.equal(s.board.name, 'Night')
+  assert.equal(s.frame, 0)
+  s.undo()
+  assert.deepEqual(s.board, source)
+  assert.deepEqual([s.boardIndex, s.clipIndex, s.frame], [0, 1, 44])
+  s.undo(true)
+  assert.equal(s.board.name, 'Night')
+  assert.throws(() => s.manage('board','remove'))
+  assert.throws(() => s.activate(0, 100))
+  s.manage('clip','remove')
+  assert.throws(() => s.manage('clip','remove'))
+})
+
+test('import preserves board order, sorts all timelines and rejects invalid inactive boards', () => {
+  const s = new Session(createProject())
+  s.manage('board', 'new', 'Second')
+  s.manage('clip', 'new', 'Motion')
+  s.add('rect')
+  s.frame = 18
+  s.adjust('x', 255)
+  const expected = structuredClone(s.project)
+  s.clip.tracks[0].keys.reverse()
+  assert.deepEqual(parseProject(JSON.stringify(s.project)), expected)
+  for (const invalidate of [
+    p => { p.boards[1].id = p.boards[0].id },
+    p => { p.boards[1].clips[1].id = p.boards[1].clips[0].id },
+    p => { p.boards[1].clips[1].tracks[0].layerId = 'gone' },
+    p => { p.boards[1].clips[1].tracks[0].keys[0].easing = { spring: {} } },
+    p => { p.boards[1].machine.states.push({}) },
+  ]) {
+    const invalid = structuredClone(expected)
+    invalidate(invalid)
+    assert.throws(() => parseProject(JSON.stringify(invalid)))
+  }
+})
+
+test('spring follows underdamped, critical and overdamped unit responses at physical times', async () => {
+  const { spring, springSamples } = await import('../Studio/motion.js')
+  assert.equal(spring(0, 2, 0.2), 0)
+  assert.equal(spring(0.25, 2, 0), 2)
+  assert.ok(Math.abs(spring(1 / (2 * Math.PI), 1, 1) - (1 - 2 / Math.E)) < 1e-13)
+  assert.ok(spring(0.25, 2, 0.25) > 1)
+  assert.ok(spring(0.25, 2, 1) > spring(0.25, 2, 1.5))
+  for (const damping of [0, 0.001, 0.998, 1, 1.001, 4.5]) {
+    const slow = springSamples(75, 30, 2.1, damping)
+    const fast = springSamples(150, 60, 2.1, damping)
+    for (let i = 0; i < slow.length; i++) {
+      assert.ok(Number.isFinite(slow[i]))
+      assert.equal(slow[i], fast[i*2+1])
+    }
+  }
+  assert.throws(() => springSamples(1_000_000, 60, 3, 0.5))
+  assert.throws(() => springSamples(40, 60, 0, 0.5))
+})
+
+test('spring keys preserve all authored endpoints, later intervals and undo as one edit', async () => {
+  const { applySpring } = await import('../Studio/motion.js')
+  const s = new Session(createProject())
+  edit(s, () => s.add('ellipse'))
+  s.frame = 19
+  edit(s, () => s.adjust('x', 600))
+  s.frame = 40
+  edit(s, () => { s.adjust('x', 800); s.adjust('y', 350) })
+  const original = structuredClone(s.tracks)
+  s.frame = 0
+  edit(s, () => applySpring(s, 3, 0.3))
+  assert.equal(s.tracks[0].keys.length, 21)
+  assert.equal(s.tracks[1].keys.length, 41)
+  assert.deepEqual(s.tracks[0].keys.slice(-2), original[0].keys.slice(-2))
+  assert.ok(s.tracks[0].keys.slice(0, 19).some(k => k.value > 600))
+  assert.deepEqual(parseProject(s.json), s.project)
+  s.undo()
+  assert.deepEqual(s.tracks, original)
+  s.layer.locked = true
+  assert.throws(() => applySpring(s, 3, 0.3))
+})

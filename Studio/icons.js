@@ -11,6 +11,7 @@ const paths = {
   undo: 'm9 5-6 6 6 6M3 11h11q7 0 7 8', redo: 'm15 5 6 6-6 6M21 11H10q-7 0-7 8',
   save: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5', folder: 'M3 19V5h7l2 3h9v11ZM3 19l3-8h15',
   check: 'm5 12 4.5 4.5L19 7', help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3M12 17h.01',
+  image: 'M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   landscape: 'M3 4h18v16H3ZM3 17l6-6 4 4 3-3 5 5M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
   settings: 'M4 6h8m4 0h4M4 12h3m4 0h9M4 18h10m4 0h2M14 4v4M9 10v4M16 16v4',
   board: 'M7 3v18M17 3v18M3 7h18M3 17h18', layers: 'm12 3 10 5-10 5L2 8ZM2 12l10 5 10-5M2 16l10 5 10-5',

@@ -28,6 +28,24 @@
 | Small screens | The buttons above the canvas open Layers and Properties. Tap the canvas to dismiss a panel. The playback and keyframe controls stay below the canvas. |
 | Help | Press **?** for the quick guide. Escape closes a menu or clears the selection. |
 
+## Artboards and timelines
+
+Use **Hive → Artboards & timelines**. On larger screens, the arrow beside the artboard name in Layers and the timeline name beside the playback controls also open this dialog.
+
+- Choose an artboard and timeline, then choose **Done**. Switching resets the playhead without changing the project. Opening a file starts on its first artboard and timeline.
+- **New** creates a blank artboard with the current dimensions and timing, or an empty timeline on the current artboard. Timelines share the same layers and their base values. Use keyframes to animate those layers independently.
+- **Duplicate** makes an independent copy of an artboard and all its animations, or a copy of a timeline with its own keys. **Rename** and **Delete** affect the selected item. Deleting an artboard removes its timelines. At least one artboard and one timeline per board must remain.
+- Duplicating or deleting a layer updates every timeline on that artboard. Undo restores the affected tracks together. Project settings apply the size to the active artboard and timing to the active timeline.
+- Save preserves every artboard and timeline. SVG and PNG export the active selection. When multiple artboards or timelines are present, export filenames include the artboard and timeline numbers.
+
+## Curves and springs
+
+Select a layer’s timeline diamond, then choose the curve icon beside **Easing** under Animation. A cubic Bézier curve controls how the motion leaves this key. Drag the handles or enter X1, Y1, X2 and Y2. X ranges from 0 to 1. Y can rise past 1 for overshoot. **Apply** sets the curve on all keys for this layer at the selected frame.
+
+To create a spring, give a property two different values at least two frames apart. Select the first diamond and choose **Spring** in the motion dialog. Try 3 Hz with 0.42 damping. Smaller damping ratios increase the bounce. The preview displays the first changing property. **Bake spring** inserts a linear key at each intermediate frame for every changing property, up to its own next key. A smooth correction ends exactly at the authored pose. Undo once to restore the original keys and try different settings.
+
+A spring needs up to 1,200 frames per interval. If the interval exceeds that length or crosses the timeline or project limits, shorten the interval. The baked keys are editable in older Hive versions that can open the project. They contain sampled values, so frequency and damping cannot be recovered from the saved keys.
+
 ## Projects and local storage
 
 The editor reads projects on the device. It keeps a quick-start draft in the current profile when local storage is available. With IndexedDB available, **Hive → Recover versions** also keeps the last edit per document per 30-second interval, up to 12 snapshots or 32 MiB across documents. Opening a recovery copy does not overwrite a project file. Delete removes a snapshot after confirmation. Clearing browser data also removes those versions. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
@@ -42,13 +60,13 @@ Studio reads and writes Hive version 1 JSON. It also opens compatible `.hivepack
 
 | Supported in this preview | Limits |
 | --- | --- |
-| One artboard and one timeline | Up to 4,096 pixels per dimension, 1–240 fps, up to 1,000,000 frames |
-| Flat vector layers and text | Up to 500 layers and 20,000 keys. Text metrics depend on installed fonts. |
+| Up to 64 artboards and 128 timelines per artboard | Up to 4,096 pixels per dimension, 1–240 fps, up to 1,000,000 frames |
+| Flat vector layers and text | Up to 500 layers per artboard and 20,000 keys per timeline. Text metrics depend on installed fonts. |
 | Editable project data | Up to 8 MiB uncompressed. Browser draft storage may fill earlier. |
-| Motion | Linear, hold, ease, ease-in, ease-out and ease-in-out. Supported custom cubic curves can play, or you can replace them with presets. |
+| Motion | Linear, hold, ease, ease-in, ease-out and ease-in-out. Custom cubic curves and springs baked to keyframes are supported. |
 | Output | Animated SVG or a PNG still. Test animated SVG in a browser. Some image viewers only display the first pose. |
 
-Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for multi-board files, groups, state machines, embedded images, scripts, rigs, deformation, advanced effects and video or audio export. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
+Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for groups, state machines, embedded images, scripts, rigs, deformation, advanced effects and video or audio export. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
 
 ## Development and verification
 

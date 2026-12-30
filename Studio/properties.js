@@ -1,4 +1,6 @@
 import { icon } from './icons.js'
+import { editMotion } from './motion-editor.js'
+import { easePoints } from './model.js'
 
 const presets = { linear:'Linear', ease:'Ease', easeIn:'Ease in', easeOut:'Ease out', easeInOut:'Ease in-out', hold:'Hold' }
 const labels = { x:'Position X', y:'Position Y', width:'Width', height:'Height', rotation:'Rotation',
@@ -11,7 +13,7 @@ const rounded = n => Math.round(n * 1000) / 1000
 
 // Only fixed labels, model-validated numeric values and enum names enter templates.
 // Imported content is assigned using textContent and input.value.
-export function properties(root, state, edit, settings, keyPose) {
+export function properties(root, state, edit, settings, keyPose, stop) {
   const { board, layer, clip, pose } = state
   const locked = layer?.locked ? 'disabled' : ''
   function field(prop, short, min = -1e9, max = 1e9) {
@@ -79,12 +81,13 @@ export function properties(root, state, edit, settings, keyPose) {
     section('Appearance',fills + colorRow('Stroke','stroke') + '<hr>' +
       pairs(field('opacity','α%',0,100),field('strokeWidth','S',0))) +
     `<div class="block"><div class="section-title"><h3>Animation</h3><span id="at-key"></span></div>
-      <select aria-label="Easing from this keyframe" id="ease" ${locked}>
+      <div class="ease-controls"><select aria-label="Easing from this keyframe" id="ease" ${locked}>
         ${Object.entries(presets).map(([value,label]) => `<option value="${value}">${label}</option>`).join('')}
         <option value="cubic" disabled>Custom curve</option>
         <option value="mixed" disabled>Mixed curves</option>
         <option value="none" disabled>Select a keyframe</option>
-      </select><button id="key-pose" class="wide" ${locked}></button></div>`
+      </select><button id="curve" title="Edit Bézier or spring easing" aria-label="Edit Bézier or spring easing">${icon('motion')}</button></div>
+      <button id="key-pose" class="wide" ${locked}></button></div>`
   const name = root.querySelector('#layer-name')
   name.value = layer.name
   name.onchange = () => edit(() => { layer.name = name.value.trim() || layer.name })
@@ -110,6 +113,7 @@ export function properties(root, state, edit, settings, keyPose) {
   root.querySelector('#ease').onchange = e => edit(() => {
     for (const key of state.keys) key.easing = { [e.target.value]: {} }
   })
+  root.querySelector('#curve').onclick = () => { stop(); editMotion(state, edit) }
   root.querySelector('#key-pose').onclick = keyPose
   updateValues(root,state)
 }
@@ -124,10 +128,10 @@ export function updateValues(root, state) {
     if (button) button.ariaPressed = String(tracks.some(t => t.prop === prop && t.keys.some(k => k.frame === state.frame)))
   }
   const keys = state.keys
-  const easing = new Set(keys.map(k => Object.keys(k.easing)[0]))
+  const easing = new Set(keys.map(k => [Object.keys(k.easing)[0], easePoints(k.easing)].join('/')))
   const select = root.querySelector('#ease')
-  select.value = easing.size > 1 ? 'mixed' : [...easing][0] || 'none'
-  select.disabled = !keys.length || state.layer.locked
+  select.value = easing.size > 1 ? 'mixed' : [...easing][0]?.split('/')[0] || 'none'
+  select.disabled = root.querySelector('#curve').disabled = !keys.length || state.layer.locked
   root.querySelector('#at-key').textContent = keys.length ? 'Frame ' + state.frame : ''
   root.querySelector('#key-pose').textContent = keys.length ? 'Remove keys at frame' : 'Add position keyframe'
 }
