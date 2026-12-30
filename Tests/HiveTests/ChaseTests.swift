@@ -52,9 +52,11 @@ struct ChaseTests {
         }
     }
 
-    @Test func exportChase() async throws {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_CHASE_DIR"] != nil)) func exportChase()
+        async throws
+    {
         let env = ProcessInfo.processInfo.environment
-        guard let location = env["HIVE_CHASE_DIR"] else { return }
+        let location = try #require(env["HIVE_CHASE_DIR"])
         let directory = URL(fileURLWithPath: location)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let pack = try ProjectArchive.encode(Chase.project())

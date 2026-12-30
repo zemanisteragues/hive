@@ -48,8 +48,8 @@ struct KiteTests {
         #expect(wide["east"]?.x == 791)
     }
 
-    @Test func exportKite() throws {
-        guard let output = ProcessInfo.processInfo.environment["HIVE_KITE_DIR"] else { return }
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_KITE_DIR"] != nil)) func exportKite() throws {
+        let output = try #require(ProcessInfo.processInfo.environment["HIVE_KITE_DIR"])
         let folder = URL(fileURLWithPath: output)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let pack = try ProjectArchive.encode(Kite.project())

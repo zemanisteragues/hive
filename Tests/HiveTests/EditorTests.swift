@@ -100,8 +100,8 @@ import Testing
     #expect(!editor.machineActive)
 }
 
-@Test func benchmarkAnimation() throws {
-    guard ProcessInfo.processInfo.environment["HIVE_BENCHMARK"] != nil else { return }
+@Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_BENCHMARK"] != nil)) func benchmarkAnimation() throws
+{
     let board = Demo.project().boards[0]
     let context = try #require(
         CGContext(

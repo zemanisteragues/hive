@@ -98,9 +98,11 @@ private final class WorkspaceSession {
 }
 
 @MainActor
-@Test("Starting from an empty project, drag a shape, animate it, play and export its pose")
+@Test(
+    "Starting from an empty project, drag a shape, animate it, play and export its pose",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotNewAnimation() async throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor
@@ -164,8 +166,8 @@ func workspaceSnapshotNewAnimation() async throws {
 }
 
 @MainActor
-@Test func workspaceSnapshot() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+@Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil)) func workspaceSnapshot() throws {
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor, window = session.window
@@ -271,9 +273,11 @@ extension WorkspaceSession {
 }
 
 @MainActor
-@Test("Keyboard focus, insertion, layer selection, autokey, playback and stop work without a mouse")
+@Test(
+    "Keyboard focus, insertion, layer selection, autokey, playback and stop work without a mouse",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotCanvasKeyboard() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor
@@ -307,9 +311,11 @@ func workspaceSnapshotCanvasKeyboard() throws {
 }
 
 @MainActor
-@Test("The artboard exposes AppKit accessibility metadata, named actions and preview activation")
+@Test(
+    "The artboard exposes AppKit accessibility metadata, named actions and preview activation",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotCanvasAccessibility() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor
@@ -353,9 +359,11 @@ func workspaceSnapshotCanvasAccessibility() throws {
 }
 
 @MainActor
-@Test("Hidden preview controls cannot fire and keyboard focus follows the artboard after switching boards")
+@Test(
+    "Hidden preview controls cannot fire and keyboard focus follows the artboard after switching boards",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotCanvasControlVisibility() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor
@@ -378,9 +386,11 @@ func workspaceSnapshotCanvasControlVisibility() throws {
 }
 
 @MainActor
-@Test("Getting Started respects pending work and moves keyboard focus to Pip after confirmation")
+@Test(
+    "Getting Started respects pending work and moves keyboard focus to Pip after confirmation",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotGettingStarted() throws {
-    guard let folder = ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] else { return }
+    let folder = try #require(ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"])
     let session = WorkspaceSession(folder: folder)
     defer { session.close() }
     let editor = session.editor
@@ -437,9 +447,10 @@ func workspaceSnapshotGettingStarted() throws {
 }
 
 @MainActor
-@Test("Preview focus waits for the target canvas and works when the same board is reused")
+@Test(
+    "Preview focus waits for the target canvas and works when the same board is reused",
+    .enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
 func workspaceSnapshotDelayedCanvasAttachment() throws {
-    guard ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil else { return }
     _ = NSApplication.shared
     let editor = Editor()
     editor.recoveryEnabled = false

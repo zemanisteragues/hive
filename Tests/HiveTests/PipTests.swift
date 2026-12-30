@@ -35,8 +35,10 @@ struct PipTests {
         }
     }
 
-    @Test func exportPipDeliverables() throws {
-        guard let output = ProcessInfo.processInfo.environment["HIVE_PIP_DIR"] else { return }
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_PIP_DIR"] != nil)) func exportPipDeliverables()
+        throws
+    {
+        let output = try #require(ProcessInfo.processInfo.environment["HIVE_PIP_DIR"])
         let folder = URL(fileURLWithPath: output)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let project = Pip.project()
@@ -50,8 +52,10 @@ struct PipTests {
             to: folder.appending(path: "Pip.html"), options: .atomic)
     }
 
-    @Test func exportCharacter() async throws {
-        guard let output = ProcessInfo.processInfo.environment["HIVE_PIP_DIR"] else { return }
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_PIP_DIR"] != nil)) func exportCharacter()
+        async throws
+    {
+        let output = try #require(ProcessInfo.processInfo.environment["HIVE_PIP_DIR"])
         let folder = URL(fileURLWithPath: output)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let project = Pip.project()

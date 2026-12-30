@@ -23,8 +23,8 @@ private struct ClockHost: View {
 }
 
 @MainActor
-@Test func workspaceSnapshotClockLifecycle() throws {
-    guard ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil else { return }
+@Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_SNAPSHOTS"] != nil))
+func workspaceSnapshotClockLifecycle() throws {
     _ = NSApplication.shared
     NSApp.setActivationPolicy(.prohibited)
     let screen = try #require(NSScreen.main)

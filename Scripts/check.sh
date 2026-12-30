@@ -11,13 +11,7 @@ if ! swift test -Xswiftc -warnings-as-errors --attachments-path .build/results/a
     tail -40 "$log" >&2
     exit 1
 fi
-# Swift Testing's xUnit report counts functions. Its console summaries also
-# expose the number of invocations for each successfully parameterized test.
-awk '/ test cases passed after / {
-    for (i=2; i<=NF; i++) if ($i == "test" && $(i+1) == "cases") cases += $(i-1)
-}
- /skipped\.$/ || /Test run with/ {print}
- END {if (cases) printf "%d parameterized cases passed (excluding single-case tests)\n",cases}' "$log"
+awk -f Scripts/summarize-swift.awk "$log"
 if [[ "${HIVE_UI:-0}" == 1 ]]; then
     mkdir -p .build/snapshots
     HIVE_SNAPSHOTS="$PWD/.build/snapshots" swift test --skip-build --filter workspaceSnapshot

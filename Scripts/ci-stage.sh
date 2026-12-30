@@ -28,6 +28,6 @@ fi
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     {
         echo "### $1"
-        grep -E 'parameterized cases passed|Test run with|^PASS |^mean |^ℹ pass |^Verified |Local storage checks passed|Pip passed on iOS' "$log" || true
+        grep -E 'native cases passed|Test run with|^PASS |^mean |^ℹ pass |^Verified |Local storage checks passed|Pip passed on iOS' "$log" || true
     } >> "$GITHUB_STEP_SUMMARY"
 fi

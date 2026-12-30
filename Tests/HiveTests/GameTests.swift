@@ -120,8 +120,8 @@ struct GameTests {
         }
     }
 
-    @MainActor @Test func webKitPreview() async throws {
-        guard ProcessInfo.processInfo.environment["HIVE_DASH_DIR"] != nil else { return }
+    @MainActor @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_DASH_DIR"] != nil))
+    func webKitPreview() async throws {
         var board = GraveyardDash.project().boards[0]
         board.game?.levels = [.init(name: "Test <b>me</b>", speed: 440, beats: [.jump, .slide])]
         let data = try WebExport.data(board, clip: board.clips[0])
@@ -162,8 +162,8 @@ struct GameTests {
         #expect(result as? String == "won-2-3")
     }
 
-    @Test func exportGame() throws {
-        guard let root = ProcessInfo.processInfo.environment["HIVE_DASH_DIR"] else { return }
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_DASH_DIR"] != nil)) func exportGame() throws {
+        let root = try #require(ProcessInfo.processInfo.environment["HIVE_DASH_DIR"])
         let directory = URL(fileURLWithPath: root)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let pack = try ProjectArchive.encode(GraveyardDash.project())

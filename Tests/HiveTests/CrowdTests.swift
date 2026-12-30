@@ -65,8 +65,10 @@ struct CrowdTests {
         #expect(try !source().contains("createHiveCrowd"))
     }
 
-    @Test func refreshWebPlayers() throws {
-        guard let root = ProcessInfo.processInfo.environment["HIVE_WEB_EXAMPLES"] else { return }
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["HIVE_WEB_EXAMPLES"] != nil)) func refreshWebPlayers()
+        throws
+    {
+        let root = try #require(ProcessInfo.processInfo.environment["HIVE_WEB_EXAMPLES"])
         for name in ["Pip", "Kite", "Chase"] {
             let path = URL(fileURLWithPath: root).appending(path: name).appending(path: name)
             let pack = try Data(contentsOf: path.appendingPathExtension("hivepack"))
