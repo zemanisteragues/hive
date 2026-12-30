@@ -4,6 +4,7 @@
 
 ## Start with one task
 
+- [Hive Studio](Studio.md) covers browser animation, keyboard controls, export and compatibility. See [Windows setup](../Windows/README.md) to run it offline.
 - [First project](GettingStarted.md) gets you from a fresh checkout to a moving shape, an app or a web page.
 - [Native starter](../Examples/Starter/README.md) runs a standalone SwiftUI client with no third-party dependencies.
 - [Embedding in Xcode](iOS.md) covers bundles, input discovery, UIKit and AppKit hosting.

@@ -48,7 +48,7 @@ def typecheck_docs(folder, binary, flags=()):
 def check(folder):
     if (STARTER / "Sources/HiveStarter/Pip.hivepack").read_bytes() != PIP.read_bytes():
         raise RuntimeError("Refresh the starter asset from Examples/Pip/Pip.hivepack")
-    expect(run(folder, CLI, "help"), "./hive check", "./hive inspect", "./hive web")
+    expect(run(folder, CLI, "help"), "./hive check", "./hive inspect", "./hive web", "./hive studio")
     expect(run(folder, CLI, "doctor"), "Ready for native")
     expect(run(folder, CLI, "doctor", "web"), "Ready to serve")
     expect(run(folder, CLI, "doctor", "wat", failure=True), "./hive doctor")
@@ -58,6 +58,7 @@ def check(folder):
         sock.listen()
         port = str(sock.getsockname()[1])
         expect(run(folder, CLI, "web", port, failure=True), f"Port {port} is in use.", "./hive web")
+        expect(run(folder, CLI, "studio", port, failure=True), f"Port {port} is in use.", "./hive studio")
     expect(run(folder, CLI, "inspect", failure=True), "FILE")
     expect(run(folder, CLI, "inspect", "missing.hive", failure=True), "readable")
     output = run(folder, CLI, "check")

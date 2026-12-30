@@ -1,8 +1,10 @@
 # Hive
 
-Hive is a native macOS editor for interactive vector animation. It includes a SwiftUI editor, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player. Projects are versioned JSON files with the `.hive` extension. Files stay local unless you choose a shared folder or distribute an export.
+Hive is a vector animation editor. [Start drawing in your browser](https://hive.vimanyusharma.com/studio) or use the [Windows test preview](https://hive.vimanyusharma.com/#windows). Both run Hive Studio and work with local files. The full Mac editor includes interactive state machines, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player.
 
 ## Start here
+
+[Studio guide](Docs/Studio.md) · [Windows setup](Windows/README.md) · [Supported projects](Docs/Studio.md#project-compatibility)
 
 [Hive 0.4.0 Mac preview, web and source](https://github.com/zemanisteragues/hive/releases/tag/v0.4.0) · [Browser benchmarks and live crowd](https://hive.vimanyusharma.com/benchmarks) · [Release notes](Docs/Releases/0.4.0.md)
 
@@ -12,6 +14,7 @@ Choose one path from a checkout. You can try the [interactive Pip example](Examp
 
 | I want to… | First action | What to expect |
 | --- | --- | --- |
+| Edit in a browser locally | `./hive studio` | Open [the editor](http://127.0.0.1:8100/) to animate a scene. Requires Python 3.7+ only. |
 | Animate something | `./hive edit`, then **Help → Getting Started** | Preview Pip or [keyframe your first shape](Docs/GettingStarted.md#animate-a-shape). |
 | Try the SwiftUI player | `./hive demo` | A [native window](Examples/Starter/README.md) with Jump, Pause and Speed controls. |
 | Check my setup | `./hive doctor`, then `./hive check` | A client package loads Pip, triggers a jump and compares two poses. |

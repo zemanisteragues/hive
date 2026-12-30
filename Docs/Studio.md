@@ -1,0 +1,71 @@
+# Hive Studio
+
+[Open Studio in your browser](https://hive.vimanyusharma.com/studio) or [download the Windows test preview](https://hive.vimanyusharma.com/#windows). Both run the same editor. The Windows ZIP includes its own copy of the web files for offline use. See [Windows setup](../Windows/README.md) for prerequisites and signing status.
+
+## First animation
+
+1. Press **Play** under the canvas. The swifts, clouds, cabin light and sun in Alpine Drift have independent keyframes. Pause and drag the time ruler. Select a layer to see its animated properties.
+2. Choose **Hive → New project**. Name it, then create the default 960 × 600 canvas with 90 frames at 30 fps. A three-second animation has frame 0 at the start and frame 90 at the end.
+3. At frame 0, add a rectangle with **R**. Drag it left. In **Properties**, set its fill and corner radius. You can also add ellipses, polygons, stars, freehand paths and text.
+4. Leave **Auto-key** on. Enter **45** in the frame field and press Enter. Drag the rectangle right. Hive inserts a key for each changed axis at frame 45 and retains its original value at frame 0.
+5. Set the rotation to 45° at frame 45. Return to frame 0 and select an easing curve. Easing controls the interval **after** each key. A hold keeps the starting value until the next key.
+6. Select **Play**. The repeat button next to the playback controls cycles through loop, ping-pong and play once. To return smoothly to the start, add the original position and rotation at frame 90 or use ping-pong.
+7. Choose **Save** and keep the resulting `.hive` file. Choose **Export → Animated SVG** for browser playback, or **Current frame · PNG** to capture a single pose at the canvas resolution.
+
+## Controls
+
+| Action | Method |
+| --- | --- |
+| New, open or return to the example | Open the Hive menu at the top left. You can also drop a project file onto the editor. |
+| Select, move or pan | **V** selects, arrow keys nudge, Shift + arrow moves ten units. **H** pans. Use the zoom controls or wheel. **0** fits the canvas. |
+| Draw | **R** adds a rectangle, **O** an ellipse, **T** text and **P** selects the freehand pen. Use the toolbar for polygons and stars. |
+| Resize or rotate | Drag a corner to scale around the center. Hold Shift for uniform scaling. Use the degree field for rotation. |
+| Reorder or duplicate | Select the layer, then use the buttons below Layers. The top row paints last. The eye hides a layer and the padlock prevents edits. |
+| Key a property | Choose its diamond. A filled diamond indicates a key at the current frame. The **Keyframe** button or **K** keys position. With Auto-key off, changing an existing animated property still sets a key. |
+| Retime or delete | Drag a timeline diamond to move the layer’s keys at that frame together. Existing keys on the same property block a collision. Click a diamond and press Delete to remove its keys. Without a selected diamond, Delete removes the layer. |
+| Change timing | Open **Hive → Project settings**. Changing the frame rate keeps frame numbers fixed. Changing the duration rescales keys. Where two keys round to one frame, the later key wins. Use Undo to revert the entire change. |
+| Undo, redo, duplicate, open or save | Ctrl + Z, Ctrl + Shift + Z, Ctrl + D, Ctrl + O or Ctrl + S. Use Command on Mac. |
+| Small screens | The buttons above the canvas open Layers and Properties. Tap the canvas to dismiss a panel. The playback and keyframe controls stay below the canvas. |
+| Help | Press **?** for the quick guide. Escape closes a menu or clears the selection. |
+
+## Projects and local storage
+
+The editor reads projects on the device. It keeps one draft in the current browser profile when local storage is available. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
+
+- **Local draft** means the current browser has a copy. Use **Save** and check the destination folder to keep a separate file. On Windows choose a destination in the native Save As dialog.
+- **Save a copy** means the draft could not be updated. Local storage may be disabled or full, or another tab may have changed the draft. Save under a distinct name before refreshing. Changes in different tabs do not merge.
+- Undo and redo apply to the open session. Replacing a project or reloading the editor clears the undo stack. Check a saved file by reopening it before deleting earlier versions.
+
+## Project compatibility
+
+Studio reads and writes Hive version 1 JSON. It also opens compatible `.hivepack` files when the browser supports deflate decompression. Saving produces a new `.hive` file. The Mac editor can open these projects. Exported SVG and PNG files are for playback and sharing. Keep the project file to edit the timeline later.
+
+| Supported in this preview | Limits |
+| --- | --- |
+| One artboard and one timeline | Up to 4,096 pixels per dimension, 1–240 fps, up to 1,000,000 frames |
+| Flat vector layers and text | Up to 500 layers and 20,000 keys. Text metrics depend on installed fonts. |
+| Editable project data | Up to 8 MiB uncompressed. Browser draft storage may fill earlier. |
+| Motion | Linear, hold, ease, ease-in, ease-out and ease-in-out. Supported custom cubic curves can play, or you can replace them with presets. |
+| Output | Animated SVG or a PNG still. Test animated SVG in a browser. Some image viewers only display the first pose. |
+
+Use the [Mac editor](https://hive.vimanyusharma.com/#mac) for multi-board files, groups, state machines, embedded images, scripts, rigs, deformation, advanced effects and video or audio export. Studio checks a file before replacing the current scene and declines unsupported projects. Keep the original files and backups when moving between versions.
+
+## Development and verification
+
+From a checkout, run `./hive studio` and visit [the local editor](http://127.0.0.1:8100/). To change ports use `./hive studio 8200`. On Windows you can use `python -m http.server 8100 --bind 127.0.0.1 --directory Studio`. Serve the files over HTTP because browsers restrict JavaScript modules opened from disk. The separate `./hive web` command serves the embedding examples.
+
+The [editor source](../Studio/) contains the shared project model, session history, rendering, stage, timeline and properties. Edit these files directly. The [site builder](../Scripts/build-site.mjs) writes the hosted files. Rebuild and verify the [Windows archive](../Windows/README.md) after changing embedded files. Stage the ZIP and adjacent checksum together. A new Windows release needs its own test on Windows.
+
+```sh
+npm ci --prefix Examples/Piplo
+node Examples/Piplo/node_modules/playwright-core/cli.js install firefox webkit
+node --test Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs
+node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
+HIVE_BROWSER=firefox node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
+HIVE_BROWSER=webkit node --test Scripts/check-studio-render.mjs Scripts/check-studio.mjs
+node Scripts/build-site.mjs
+node Scripts/build-site.mjs --check
+python3 Windows/package.py --verify web/downloads/Hive-Windows-x64-preview.zip
+```
+
+Use Node 24 and an installed Chrome for these browser checks. On a Mac, `swift test --filter StudioProjectTests` checks decoding and sampling of a browser-authored fixture. For a deployed editor pass its full URL with `HIVE_STUDIO_URL=https://hive.vimanyusharma.com/studio node --test Scripts/check-studio.mjs`.
