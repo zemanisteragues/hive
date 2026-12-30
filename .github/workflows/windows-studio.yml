@@ -7,12 +7,14 @@ on:
     paths:
       - 'Windows/**'
       - 'Studio/**'
+      - '.github/workflows/windows-desktop.yml'
       - 'web/downloads/Hive-Windows-*'
       - '.github/workflows/windows-studio.yml'
   pull_request:
     paths:
       - 'Windows/**'
       - 'Studio/**'
+      - '.github/workflows/windows-desktop.yml'
       - 'web/downloads/Hive-Windows-*'
       - '.github/workflows/windows-studio.yml'
   workflow_dispatch:
@@ -25,6 +27,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  dialogs:
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/studio/windows-preview' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/windows-desktop.yml
   portable:
     runs-on: windows-2025
     timeout-minutes: 12
@@ -65,6 +70,16 @@ jobs:
             }
           } catch {
             Write-Output "::error title=Windows installer validation failed::$($_.Exception.Message)"
+            throw
+          }
+      - name: Exercise concurrent file writers and measurement guards
+        shell: pwsh
+        run: |
+          try {
+            ./Windows/tests/check-storage.ps1
+            ./Windows/tests/check-thresholds.ps1
+          } catch {
+            Write-Output "::error title=Windows file or threshold check failed::$($_.Exception.Message)"
             throw
           }
       - name: Provision WebView2 if the runner lacks the runtime
@@ -115,6 +130,16 @@ jobs:
             dist/Hive-Windows-arm64-preview.zip.sha256
           if-no-files-found: error
           retention-days: 7
+      - name: Rehearse portable rollback to the last tested preview
+        if: github.ref_type == 'tag' || github.ref == 'refs/heads/studio/windows-preview' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          try {
+            ./Windows/tests/check-rollback.ps1
+          } catch {
+            Write-Output "::error title=Windows rollback check failed::$($_.Exception.Message)"
+            throw
+          }
       - name: Measure preview changes on the hosted Windows desktop
         if: github.ref == 'refs/heads/studio/windows-preview' || github.event_name == 'workflow_dispatch'
         shell: pwsh
@@ -160,7 +185,7 @@ jobs:
 
   publish:
     if: github.ref_type == 'tag' && github.event.created && !github.event.deleted
-    needs: portable
+    needs: [portable, dialogs]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:

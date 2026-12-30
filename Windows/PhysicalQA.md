@@ -50,3 +50,20 @@ node --test Windows/tests/check-performance.mjs
 ```
 
 The browser test uses real SVG scenes served on an intercepted test origin. The PowerShell test uses synthetic measurements for boundary cases. Neither substitutes for a run of the extracted executable on Windows.
+## Concurrent saves
+
+Use PowerShell 7 and .NET 10. This check compiles the current `ProjectFile.cs` unchanged in a temporary console project. The default run uses a fresh temporary folder and needs no open editor or network share.
+
+```powershell
+pwsh -NoProfile -File Windows/tests/check-storage.ps1
+```
+
+Each round launches two independent writers. Both snapshot the same project and finish staging before the coordinator releases them. Exactly one must commit. The saved contents must match the winner byte for byte and the backup must match the predecessor. The test also checks that a held lock blocks the write, a deleted project stays deleted and no staging files remain.
+
+To test the behavior of an existing **disposable** local OneDrive folder or an authorized SMB share, pass that test directory explicitly. The script creates a unique child folder under it. Build files stay local. A failed check may leave the child folder for inspection.
+
+```powershell
+pwsh -NoProfile -File Windows/tests/check-storage.ps1 -TestDirectory '\\server\qa\Hive' -Rounds 10
+```
+
+Both processes run on one client. Verify remote sync, stale copies, two independent clients and connection loss separately. The console harness uses .NET 10, so also exercise native saves from the shipped .NET Framework desktop application.

@@ -1,9 +1,9 @@
 name: Windows desktop dialogs
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [checks/windows-desktop]
-    tags: ['studio-v[0-9]+.[0-9]+.[0-9]+-preview']
 permissions:
   contents: read
 jobs:
