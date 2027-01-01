@@ -5,11 +5,17 @@ public struct HiveApp: App {
     public init() {}
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var editor = Editor()
+    @State private var restored = false
     public var body: some SwiftUI.Scene {
         Window("Hive", id: "editor") {
             Workspace(editor: editor)
                 .onAppear {
                     delegate.editor = editor; NSApp.activate(ignoringOtherApps: true)
+                    // Once per launch, bring back the recent list and the project that was open.
+                    guard !restored else { return }
+                    restored = true
+                    editor.recentStore = RecentDocuments()
+                    editor.reopenLastDocument()
                 }
                 .onOpenURL { editor.importFile($0) }
         }

@@ -72,6 +72,35 @@ extension Editor {
         guard panel.runModal() == .OK, let path = panel.url else { return }
         openDocument(path)
     }
+    func noteRecent(_ url: URL) {
+        recentStore?.note(url)
+        recentDocuments = recentStore?.urls ?? []
+    }
+    func clearRecentDocuments() {
+        recentStore?.clear()
+        recentDocuments = []
+    }
+    /// Open a project from the recent list, or drop it from the list if its file has gone.
+    func openRecent(_ url: URL) {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            recentStore?.forget(url)
+            recentDocuments = recentStore?.urls ?? []
+            problem = "“\(url.lastPathComponent)” is no longer at \(url.deletingLastPathComponent().path)."
+            return
+        }
+        openDocument(url)
+    }
+    /// At launch, return to the project file that was open when Hive last quit.
+    /// A new or example project leaves nothing to reopen.
+    func reopenLastDocument() {
+        guard let store = recentStore, fileURL == nil, !modified, let url = store.last else { return }
+        guard FileManager.default.isReadableFile(atPath: url.path) else {
+            store.forget(url)
+            recentDocuments = store.urls
+            return
+        }
+        openDocument(url)
+    }
     func newDocument() {
         guard canReplace() else { return }
         var b = Artboard()
@@ -115,7 +144,7 @@ extension Editor {
             if hadEdits, !modified, let fileURL, DocumentStore.sameFile(fileURL, path) { return }
             replace(doc, url: opensAsCopy ? nil : path)
             if !opensAsCopy { fileRevision = DocumentStore.Revision(data) }
-            if draft { modified = true }
+            if draft { modified = true } else { noteRecent(path) }
         } catch { problem = error.localizedDescription }
     }
     @discardableResult
@@ -131,6 +160,7 @@ extension Editor {
             fileRevision = revision
             clearRecovery()
             modified = false
+            noteRecent(url)
             notify("Saved \(url.lastPathComponent)")
             return true
         } catch { problem = error.localizedDescription; return false }
@@ -257,11 +287,28 @@ extension Editor {
     }
 }
 
+enum RecentTitles {
+    /// The project's file name, with its folder when two recent projects share a name.
+    static func title(_ url: URL, among all: [URL]) -> String {
+        let name = url.deletingPathExtension().lastPathComponent
+        let shared = all.filter { $0.deletingPathExtension().lastPathComponent == name }.count > 1
+        return shared ? "\(name) — \(url.deletingLastPathComponent().lastPathComponent)" : name
+    }
+}
+
 struct FileActions: View {
     let editor: Editor
     var body: some View {
         Button("New project") { editor.newDocument() }.keyboardShortcut("n")
         Button("Open…") { editor.openDocument() }.keyboardShortcut("o")
+        Menu("Open Recent") {
+            ForEach(editor.recentDocuments, id: \.self) { url in
+                Button(RecentTitles.title(url, among: editor.recentDocuments)) { editor.openRecent(url) }
+            }
+            Divider()
+            Button("Clear Menu") { editor.clearRecentDocuments() }
+        }
+        .disabled(editor.recentDocuments.isEmpty)
         Button("Open recovery draft…") { editor.openRecovery() }
         Button("Open Orbit Buddy example") { if editor.canReplace() { editor.replace(Demo.project()) } }
         Button("Open Graveyard Dash game") { if editor.canReplace() { editor.replace(GraveyardDash.project()) } }

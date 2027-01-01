@@ -57,8 +57,21 @@ final class Editor {
     var notice: String?
     var problem: String?
     var fileURL: URL? {
-        didSet { fileRevision = nil }
+        didSet {
+            fileRevision = nil
+            #if os(macOS)
+            recentStore?.last = fileURL
+            #endif
+        }
     }
+    #if os(macOS)
+    /// Set by the app. Without a store the editor keeps no recent list.
+    @ObservationIgnored var recentStore: RecentDocuments? {
+        didSet { recentDocuments = recentStore?.urls ?? [] }
+    }
+    /// Shown in File → Open Recent, newest first.
+    var recentDocuments: [URL] = []
+    #endif
     @ObservationIgnored var fileRevision: DocumentStore.Revision?
     @ObservationIgnored var documentPrompts = DocumentPrompts()
     var exporting = false
