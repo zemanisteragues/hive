@@ -1,5 +1,37 @@
 # Hive release notes
 
+## 1.0.0 · Build 5 · Mac preview, web and source · 1 January 2027
+
+The [1.0.0 release](Docs/Releases/1.0.0.md) includes the Mac editor preview, command-line tools for scripted projects and a faster web player. The [Mac download](https://hive.vimanyusharma.com/#download) is a locally signed, unnotarized test build for Apple silicon Macs running macOS 14 or later. macOS may block it. The project format is unchanged, so 0.4.0 projects open as they are.
+
+### Editor
+
+- Hive for Mac returns to the project file that was open when you last quit. Choose **File → Open Recent** for the ten projects last opened or saved. A new or example project leaves nothing to reopen.
+- Hive Studio lists up to eight **recent projects** in the Hive menu and keeps the latest state of each on the device. Its error messages name the layer, timeline and track that failed.
+- Studio's timeline moves its playhead without restyling every row. At 240 layers the editor page spent about 63% less main-thread time per playback update in paired runs on an Apple M1.
+
+### For developers
+
+- Run `./hive lint My.hive` to check a project. Errors name the artboard, timeline, layer and frame. Warnings cover tracks that never change and layers that can never be seen. `--strict` fails on warnings.
+- Run `./hive render My.hive` to write a contact sheet, a single frame or a folder of frames as PNG. It uses the Mac renderer and opens no window.
+- Build a project from a short Node script with [`lib/scene.mjs`](lib/scene.mjs). `./hive spec` prints the format on one page. See [scripted animations](Docs/Agents.md), [`llms.txt`](llms.txt) and the [agent skill](skills/hive/SKILL.md).
+
+### Web player
+
+- The Canvas player composes each shape's transform itself and no longer saves and restores canvas state for every group. Automatic playback stops drawing while a player or grid is outside the viewport and keeps its clock running.
+- In paired runs against 0.4.0 in headless Chrome on an Apple M1, 100 independently timed players used about 28% less CPU time and players scrolled off screen about 73% less. One visible player, 100 synchronized players and a 1,000-player crowd were level or within a few percent. See the [results and raw data](https://hive.vimanyusharma.com/benchmarks#update).
+- Re-export existing modules, or deploy the new shared `runtime.js` with its matching asset modules, to pick up these changes.
+
+### Website
+
+- The homepage adds a summary of features, three steps, code examples for the web, SwiftUI and scripts, and answers to common questions. Its headline numbers are generated from the published files.
+- The benchmarks page adds the update results, a comparison with Rive in Chrome and a table of paired changes across repeated runs.
+
+### Compatibility and verification
+
+- Hive Studio for Windows remains version 1.0.1. Its download predates the Studio changes above, which are live in the browser editor.
+- The Mac preview was packaged with `Scripts/package-app.sh --candidate` from a clean checkout. That step launches the extracted app twice in a temporary home and checks save, reopen and export.
+
 ## 0.4.0 · Build 4 · Mac preview, web and source · 30 December 2026
 
 The [0.4.0 release](Docs/Releases/0.4.0.md) includes the Mac editor preview, web starter and benchmark data. The [Mac download](https://hive.vimanyusharma.com/#download) is a locally signed, unnotarized test build for Apple silicon Macs running macOS 14 or later. macOS may block it. The SwiftUI player also supports iOS 17 or later.
