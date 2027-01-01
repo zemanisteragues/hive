@@ -135,7 +135,7 @@
       </aside>
       <div class="guides">
 <article id="web" tabindex="-1">
-  <p class="eyebrow"><i></i> Hive 0.4.0 · Guide 06</p>
+  <p class="eyebrow"><i></i> Hive 1.0.0 · Guide 06</p>
   <h1>Put Pip on a web page</h1>
   <p class="standfirst">Use a standalone HTML export for a file you can double-click. Use a JavaScript module when your own page needs to control the character.</p>
   <h2>Connect a button to Jump</h2>
@@ -159,7 +159,7 @@
   <aside><strong>Two different exports.</strong> The Mac editor’s module includes its player. The gallery on this site uses a shared runtime for multiple scenes. Export your own module from the project for the single-file example above.</aside>
   <p>For a still character, inspect <code>pip.paused</code>, <code>pip.state</code> and <code>pip.inputs</code> inside the module. Input names are case-sensitive. See <a href="/blog/pip">how Pip’s graph works</a>.</p>
   <h2>Repeat a character</h2>
-  <p>Use a fresh module from the 0.4.0 Mac preview or the <a href="https://github.com/zemanisteragues/hive/releases/tag/v0.4.0">0.4.0 web starter</a>. Each standalone export includes the player available when you exported it.</p>
+  <p>Use a fresh module from the 1.0.0 Mac preview or the <a href="https://github.com/zemanisteragues/hive/releases/tag/v0.4.0">0.4.0 web starter</a>. Each standalone export includes the player available when you exported it.</p>
   <p>For independent characters, call <code>mountPip</code> once per host. A single player starts on SVG. When a second copy enters the same compatible clip, both share Canvas drawing work. Add <code>pip.setFrameRates(30, 60)</code> after mounting to target 30 updates per second at rest and 60 during interactions.</p>
   <p>For a synchronized crowd, try this separate page beside <code>Pip.js</code>. The grid repeats one drawing on a single canvas. All cells share one clock and one label, with no separate pointer targets.</p>
   <pre tabindex="0" aria-label="HTML and JavaScript for a synchronized grid"><code>&lt;button id="toggle"&gt;Play&lt;/button&gt;

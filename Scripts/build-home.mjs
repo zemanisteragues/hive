@@ -89,7 +89,7 @@ ${rows.join('\n')}
 function facts() {
   const player = gzipSync(readFileSync(file('players/runtime.js')), { level: 9 }).length
   const saved = samples.map(({ hiveBytes, packBytes }) => 100 * (1 - packBytes / hiveBytes))
-  const zip = statSync(file('downloads/Hive-0.4.0-preview-macOS-arm64.zip')).size
+  const zip = statSync(file('downloads/Hive-1.0.0-preview-macOS-arm64.zip')).size
   return [
     [(player / 1000).toFixed(1) + ' kB', 'for the shared web player, gzipped'],
     [Math.round(Math.min(...saved)) + '–' + Math.round(Math.max(...saved)) + '% smaller', 'as a HivePack than as project JSON'],

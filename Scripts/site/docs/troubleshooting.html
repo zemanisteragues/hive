@@ -1,11 +1,11 @@
 <article id="troubleshooting" tabindex="-1">
-  <p class="eyebrow"><i></i> Hive 0.4.0 · Guide 07</p>
+  <p class="eyebrow"><i></i> Hive 1.0.0 · Guide 07</p>
   <h1>Troubleshooting</h1>
   <p class="standfirst">Start with a fresh sample so you can tell whether the problem follows the project, the exporter or the player.</p>
   <h2>macOS blocks the app</h2>
-  <p>Hive 0.4.0 is a locally signed test build for Apple silicon on macOS 14 or later. It hasn’t been notarized by Apple. Read <a href="https://support.apple.com/en-us/102445">Apple’s guidance on opening apps</a> and keep system protections enabled. If you can’t run this build, the <a href="/#examples">interactive gallery</a> works in a browser.</p>
-  <p>If you suspect an incomplete download, get the <a href="/downloads/Hive-0.4.0-preview-macOS-arm64.zip.sha256" download>checksum file</a> beside the original ZIP. In Terminal, from that folder, run the command below. An <strong>OK</strong> result checks that the ZIP matches the supplied digest. Apple’s notarization check is separate.</p>
-  <pre tabindex="0" aria-label="Verify the ZIP"><code>shasum -a 256 -c Hive-0.4.0-preview-macOS-arm64.zip.sha256</code></pre>
+  <p>Hive 1.0.0 is a locally signed test build for Apple silicon on macOS 14 or later. It hasn’t been notarized by Apple. Read <a href="https://support.apple.com/en-us/102445">Apple’s guidance on opening apps</a> and keep system protections enabled. If you can’t run this build, the <a href="/#examples">interactive gallery</a> works in a browser.</p>
+  <p>If you suspect an incomplete download, get the <a href="/downloads/Hive-1.0.0-preview-macOS-arm64.zip.sha256" download>checksum file</a> beside the original ZIP. In Terminal, from that folder, run the command below. An <strong>OK</strong> result checks that the ZIP matches the supplied digest. Apple’s notarization check is separate.</p>
+  <pre tabindex="0" aria-label="Verify the ZIP"><code>shasum -a 256 -c Hive-1.0.0-preview-macOS-arm64.zip.sha256</code></pre>
   <h2>The canvas looks empty</h2>
   <p>Press <kbd>⇧ 1</kbd> to fit the artboard. Check the layer’s visibility and opacity. For imported SVG artwork, try a simplified copy with embedded paint and text converted to paths. Complex CSS, filters and external resources can be lost. Imported GIF artwork uses a single frame.</p>
   <h2>The timeline plays but taps do nothing</h2>
