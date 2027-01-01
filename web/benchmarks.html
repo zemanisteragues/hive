@@ -80,6 +80,7 @@
           "description": "Compare Hive’s browser CPU use and playback clocks across three engines, explore the Rive comparison and try 1,000 synchronized characters on one canvas.",
           "image": "https://hive.vimanyusharma.com/assets/Pip.png",
           "datePublished": "2026-12-30",
+          "dateModified": "2027-01-01",
           "creator": {
             "@type": "Organization",
             "name": "Hive",
@@ -119,6 +120,60 @@
               "name": "patrol-adaptive.json",
               "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/patrol-adaptive.json",
               "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-crowd.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-crowd.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-crowd-matched.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-crowd-matched.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-patrol.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-patrol.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-player-workloads.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-player-workloads.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-studio-playback.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-studio-playback.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-repeat.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-repeat.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-rive-patrol.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-rive-patrol.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-rive-grid.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-rive-grid.json",
+              "encodingFormat": "application/json"
+            },
+            {
+              "@type": "DataDownload",
+              "name": "update-rive-stagger.json",
+              "contentUrl": "https://hive.vimanyusharma.com/benchmarks/data/update-rive-stagger.json",
+              "encodingFormat": "application/json"
             }
           ]
         }
@@ -137,7 +192,7 @@
     <header class="frame">
       <a class="brand" href="/"><img src="/hive.svg" alt="" width="39" height="39" />Hive</a>
       <nav aria-label="Primary">
-        <a href="/#examples">Examples</a><a href="/#sizes">File sizes</a><a href="/studio">Editor</a>
+        <a href="/#features">Features</a><a href="/#examples">Examples</a><a href="/studio">Editor</a>
         <a href="/benchmarks" aria-current="page">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a>
       </nav>
       <a class="nav-get" href="/#download">Download Hive
@@ -151,6 +206,7 @@
           <h1>Web player <span>benchmarks</span></h1>
           <p class="standfirst">What does it cost to animate 1,000 red pandas? Compare browser CPU time and playback clocks, then try the same character on one shared canvas.</p>
           <div class="bench-links">
+            <a href="#update">Latest update ↓</a>
             <a href="#players">Player results ↓</a>
             <a href="#comparison">Hive and Rive ↓</a>
             <a href="#measurements">Raw data ↓</a>
@@ -176,8 +232,139 @@
           <p class="crowd-status sr-only" role="status">A grid of 100 copies of Pip, the red panda.</p>
         </figure>
       </div>
+      <section id="update" class="bench-section">
+        <p class="eyebrow">01 / Unreleased update · 1 January 2027</p>
+        <h2>Less work per frame</h2>
+        <p class="bench-intro">These changes follow Hive 0.4.0 and Studio 1.0.1. They are in the source tree and not yet in a download. The Canvas player now composes each shape’s transform itself instead of saving and restoring canvas state for every group. Automatic playback stops drawing while a player or grid is outside the viewport and keeps its clock running. The browser editor moves its playhead without restyling every timeline row.</p>
+        <p class="bench-key"><strong>CPU</strong> measures processor time in milliseconds per second across the browser’s processes. <strong>Main thread</strong> is the editor page’s own task time per playback update. Lower is better for both. Each value is a median of paired runs in headless Chrome 159 on an Apple M1 Mac with 8 GiB RAM. The 0.4.0 baselines were run again on that Mac, so compare within this section only. These tests measure neither displayed FPS nor power use.</p>
+        <div class="bench-charts">
+          <div>
+            <table>
+              <caption>1,000 copies of Pip</caption>
+              <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">0.4.0 release</th><td>1,452.2<meter aria-hidden="true" max="1600" value="1452.2"></meter></td><td>13.62</td></tr>
+                <tr><th scope="row">Update</th><td>1,513.0<meter aria-hidden="true" max="1600" value="1513.0"></meter></td><td>13.85</td></tr>
+                <tr><th scope="row">Shared grid</th><td>219.6<meter aria-hidden="true" max="1600" value="219.6"></meter></td><td>60.00</td></tr>
+              </tbody>
+            </table>
+            <p>Nine runs per player, from the first three repetitions. Across five repetitions the update measured 3.2% higher than 0.4.0. Run order accounts for most of that, as the repeated runs below explain, so treat 1,000 visible players as <strong>unchanged</strong>.</p>
+          </div>
+          <div>
+            <table>
+              <caption>Other pages · CPU ms/s</caption>
+              <thead><tr><th scope="col">Page</th><th scope="col">0.4.0</th><th scope="col">Update</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">100 independent clocks</th><td>2,274.8</td><td>1,593.2</td></tr>
+                <tr><th scope="row">100 in sync</th><td>714.2</td><td>706.5</td></tr>
+                <tr><th scope="row">One visible player</th><td>250.6</td><td>253.8</td></tr>
+                <tr><th scope="row">Five players off screen</th><td>224.8</td><td>60.6</td></tr>
+                <tr><th scope="row">1,000-tile grid off screen</th><td>167.4</td><td>58.9</td></tr>
+              </tbody>
+            </table>
+            <p>Independent clocks used <strong>30.0%</strong> less CPU time. Players below the viewport used <strong>73.1%</strong> less and the hidden grid <strong>64.8%</strong> less.</p>
+          </div>
+          <div>
+            <table>
+              <caption>Browser editor · 240 layers</caption>
+              <thead><tr><th scope="col">Editor</th><th scope="col">Main thread ms</th><th scope="col">Hz at 4× slowdown</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Studio 1.0.1</th><td>10.0</td><td>25.7</td></tr>
+                <tr><th scope="row">Update</th><td>4.0</td><td>57.6</td></tr>
+              </tbody>
+            </table>
+            <p>Style recalculation fell from 6.02 to 0.19 ms per update. With the processor slowed four times, 500 layers went from 13.5 to 30.1 updates per second.</p>
+          </div>
+        </div>
+        <div class="bench-repeat">
+          <table>
+            <caption>Repeated runs · change from 0.4.0 to the update</caption>
+            <thead><tr><th scope="col">Test</th><th scope="col">Median change</th><th scope="col">Rounds lower</th><th scope="col">By repetition, %</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">100 independent clocks</th><td>−28.5%</td><td>9 of 9</td><td>−29.4 to −24.8</td></tr>
+              <tr><th scope="row">Five players off screen</th><td>−73.2%</td><td>9 of 9</td><td>−73.5 to −73.1</td></tr>
+              <tr><th scope="row">1,000-tile grid off screen</th><td>−73.2%</td><td>9 of 9</td><td>−76.5 to −70.2</td></tr>
+              <tr><th scope="row">Browser editor · 240 layers</th><td>−62.6%</td><td>9 of 9</td><td>−69.2 to −60.9</td></tr>
+              <tr><th scope="row">Browser editor · 500 layers</th><td>−68.0%</td><td>9 of 9</td><td>−76.3 to −65.9</td></tr>
+              <tr><th scope="row">One visible player</th><td>−6.5%</td><td>8 of 9</td><td>−11.5 to −6.5</td></tr>
+              <tr><th scope="row">Pip Patrol</th><td>−6.1%</td><td>8 of 9</td><td>−9.1 to −4.1</td></tr>
+              <tr><th scope="row">100 in sync</th><td>−1.0%</td><td>7 of 9</td><td>−1.1 to −0.9</td></tr>
+              <tr><th scope="row">1,000 copies · fixed steps</th><td>+0.4%</td><td>3 of 9</td><td>−0.2 to +1.0</td></tr>
+              <tr><th scope="row">1,000 copies · free running</th><td>+3.2%</td><td>2 of 15</td><td>−2.0 to +6.4</td></tr>
+            </tbody>
+          </table>
+          <div class="bench-context">
+            <h3>Why the pairs matter</h3>
+            <p>We ran the five paired tests twice more that evening. The absolute values moved between repetitions: one visible player on 0.4.0 measured 251, 113 and 156 ms/s. The player code was the same each time, so that shift comes from the state of the computer and not from Hive.</p>
+            <p>Each round runs the 0.4.0 build and the update back to back. This table gives the change within each round as a median, the number of rounds in which the update used less, and the lowest and highest repetition medians. The editor rows use main-thread time per update. The free-running crowd has five repetitions of three rounds and the other tests have three.</p>
+            <p><strong>In every round.</strong> Independent clocks, players off screen and the editor improved each time.</p>
+            <p><strong>Small.</strong> One visible player and Pip Patrol used about 6% less CPU time in eight of nine rounds. With fixed steps the 1,000-player crowd is level.</p>
+            <p><strong>Run order.</strong> 1,000 free-running players measured 3.2% higher in 13 of 15 rounds. In that test the update follows another 1,000-player run in two rounds of three, and 0.4.0 never does. Two repetitions with the order reversed gave +0.7%, with the update higher in three rounds of six. We treat this crowd as unchanged.</p>
+          </div>
+        </div>
+        <div class="bench-comparison">
+          <table>
+            <caption>Against Rive in Chrome · median of six runs</caption>
+            <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">Pip Patrol · nine characters</th></tr>
+              <tr><th scope="row">Hive 0.4.0</th><td>465.9</td><td>60.07</td></tr>
+              <tr><th scope="row">Hive update</th><td>398.5</td><td>60.07</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>619.6</td><td>60.07</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>479.2</td><td>60.07</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">10 characters in sync</th></tr>
+              <tr><th scope="row">Hive 0.4.0</th><td>355.5</td><td>60.00</td></tr>
+              <tr><th scope="row">Hive update</th><td>336.3</td><td>60.00</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>485.9</td><td>60.00</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>492.5</td><td>60.00</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">50 characters in sync</th></tr>
+              <tr><th scope="row">Hive 0.4.0</th><td>506.6</td><td>60.00</td></tr>
+              <tr><th scope="row">Hive update</th><td>620.6</td><td>60.00</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,676.1</td><td>59.63</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,053.1</td><td>60.00</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">100 characters in sync</th></tr>
+              <tr><th scope="row">Hive 0.4.0</th><td>727.9</td><td>60.00</td></tr>
+              <tr><th scope="row">Hive update</th><td>703.7</td><td>60.00</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,809.3</td><td>31.25</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,905.9</td><td>49.57</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th scope="rowgroup" colspan="3">100 characters in ten staggered groups</th></tr>
+              <tr><th scope="row">Hive 0.4.0</th><td>834.9</td><td>60.00</td></tr>
+              <tr><th scope="row">Hive update</th><td>753.6</td><td>60.00</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,812.1</td><td>33.11</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,628.6</td><td>52.91</td></tr>
+            </tbody>
+          </table>
+          <div class="bench-context">
+            <h3>How the update compares</h3>
+            <p>Both Rive players are version 2.61.0 and play the Pip.riv file that Hive exported. Artwork made in Rive’s editor can behave differently. Every Pip Patrol round scored 2,400 points.</p>
+            <p><strong>Games.</strong> In Pip Patrol the update had the lowest median CPU time of the four players at 398.5 ms/s, against 479.2 for Rive WebGL2 and 619.6 for Canvas Lite. The six rounds ranged over 340.8–517.0 for the update and 442.4–556.6 for WebGL2, so this shows no fixed margin. The earlier study on an M4 had both Rive players ahead of Hive in this game. The order depends on the computer.</p>
+            <p><strong>Crowds.</strong> At 100 characters both Hive builds kept 60 updates per second. Rive Canvas Lite reached 31.2 and WebGL2 49.6 while using more than twice the CPU time.</p>
+            <p><strong>Noise.</strong> A macOS background task was running during this series and the ranges are wide. The 50-character row puts the update above 0.4.0 (411.8–656.9 and 439.9–690.0 ms/s), although both builds draw a synchronized crowd the same way. Use the paired tables above to compare the two Hive builds.</p>
+          </div>
+        </div>
+        <div class="bench-notes">
+          <div>
+            <h3>What about fixed work and a game?</h3>
+            <p>With 30 manual steps over three seconds for 1,000 players, browser CPU was 1,122.9 ms/s before and 1,126.5 after. The grid used 83.4 ms/s.</p>
+            <p>In six uncapped rounds of Pip Patrol, three per player, the median Chrome CPU time was 495.3 ms/s for 0.4.0 and 475.2 for the update. The rounds ranged over 476.9–513.1 and 440.5–495.8 ms/s. Those ranges overlap, so three rounds alone cannot confirm a 4.1% difference. Two later repetitions agree with it: across nine paired rounds the update used less in eight, with a median of 6.1% less. Every round scored 2,400 points and all 72 jumps registered.</p>
+          </div>
+          <div>
+            <h3>What stayed the same?</h3>
+            <p>Synchronized players already share one drawing, and a single player uses the browser’s SVG renderer, which these changes leave alone. In the first repetition one visible player, 100 synchronized players and 1,000 players all stayed within the variation between runs. The repeated runs above separate them: 100 synchronized players are level, one visible player used a median of 6.5% less, and the 3.2% rise for 1,000 free-running players mostly follows the order of the runs.</p>
+            <p>At full speed the editor’s update rate at 240 layers was 58.4 before and 59.2 after, and 500 layers stayed near 27. The test scene gives every shape a fill, a stroke and 80% opacity, which the browser composites outside the main thread. Windows and WebView2 were not measured.</p>
+          </div>
+        </div>
+      </section>
       <section id="players" class="bench-section">
-        <p class="eyebrow">01 / Release tests</p>
+        <p class="eyebrow">02 / Release tests</p>
         <h2>1,000 copies of Pip</h2>
         <p class="bench-intro">The earlier and updated players each give every character its own clock and controls. We started them together on the same clip. The <strong>shared grid</strong> draws one pose and repeats it across a canvas. Use it when the whole crowd moves together and individual characters need no input.</p>
         <p class="bench-key"><strong>CPU</strong> measures processor time in milliseconds per second. Lower is better. <strong>Clock</strong> counts observed playback updates per second. These tests measure neither displayed FPS nor power use.</p>
@@ -233,53 +420,66 @@
         </div>
       </section>
       <section id="comparison" class="bench-section">
-        <p class="eyebrow">02 / Earlier comparison</p>
+        <p class="eyebrow">03 / Three browsers</p>
         <h2>Hive and Rive</h2>
-        <p class="bench-intro">We ran the same character through the Hive 0.4.0 release candidate (<code>e41d63a</code>) and Rive Canvas Lite and WebGL2 2.61.0. This separate study predates the changes above. Hive exported both formats. Results can differ with artwork produced in Rive’s editor.</p>
+        <p class="bench-intro">We ran the same character through the unreleased Hive update and Rive Canvas Lite and WebGL2 2.61.0 in three browsers. This separate study used the same Apple M1 as the update tests above and replaces the December comparison of the 0.4.0 release candidate. Hive exported both formats. Results can differ with artwork produced in Rive’s editor.</p>
         <div class="bench-comparison">
           <table>
             <caption>1,000 individual players · median of three trials</caption>
             <thead><tr><th scope="col">Player</th><th scope="col">CPU ms/s</th><th scope="col">Clock Hz</th></tr></thead>
             <tbody>
               <tr><th scope="rowgroup" colspan="3">Chrome 159</th></tr>
-              <tr><th scope="row">Hive RC</th><td>2,119.2</td><td>20.44</td></tr>
-              <tr><th scope="row">Rive Canvas Lite</th><td>1,637.9</td><td>3.93</td></tr>
-              <tr><th scope="row">Rive WebGL2</th><td>1,646.2</td><td>8.52</td></tr>
+              <tr><th scope="row">Hive update</th><td>2,373.4</td><td>12.79</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,400.8</td><td>1.17</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,709.8</td><td>2.26</td></tr>
             </tbody>
             <tbody>
               <tr><th scope="rowgroup" colspan="3">Firefox 159</th></tr>
-              <tr><th scope="row">Hive RC</th><td>1,129.5</td><td>74.91</td></tr>
-              <tr><th scope="row">Rive Canvas Lite</th><td>1,046.3</td><td>2.91</td></tr>
-              <tr><th scope="row">Rive WebGL2</th><td>815.3</td><td>0.97</td></tr>
+              <tr><th scope="row">Hive update</th><td>1,212.0</td><td>53.00</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,016.9</td><td>0.82</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>incomplete</td><td>incomplete</td></tr>
             </tbody>
             <tbody>
               <tr><th scope="rowgroup" colspan="3">WebKit 27.2</th></tr>
-              <tr><th scope="row">Hive RC</th><td>1,186.9</td><td>16.04</td></tr>
-              <tr><th scope="row">Rive Canvas Lite</th><td>2,233.8</td><td>3.42</td></tr>
-              <tr><th scope="row">Rive WebGL2</th><td>1,303.6</td><td>1.43</td></tr>
+              <tr><th scope="row">Hive update</th><td>1,320.2</td><td>8.37</td></tr>
+              <tr><th scope="row">Rive Canvas Lite</th><td>1,684.5</td><td>0.84</td></tr>
+              <tr><th scope="row">Rive WebGL2</th><td>1,589.0</td><td>0.59</td></tr>
             </tbody>
           </table>
           <div class="bench-context">
             <h3>Where the results change</h3>
-            <p>Hive’s playback clock advanced more often in all three browsers at this density. In Chrome and Firefox, Hive also used more total CPU time than either Rive player. In WebKit, it used less.</p>
-            <p><strong>Games.</strong> In six uncapped Chrome runs per player, Rive Canvas Lite used the least CPU time in Pip Patrol at 559.1 ms/s. Rive WebGL2 used 704.8 and Hive used 775.3.</p>
-            <p><strong>Downloads.</strong> The first transfer for seven artworks and the player totaled 98.8 kB for Hive, 544.3 kB for Rive Canvas Lite and 1,382.5 kB for WebGL2 after gzip. With each runtime cached, the new artwork alone took 93.2 kB for Hive and 96.5 kB for either Rive player.</p>
-            <p><strong>Simple motion.</strong> For a three-dot loader, CSS needed just 269 bytes after gzip. Hive needed 6,182. The extended report also covers the Web Animations API, GSAP, Motion and Lottie.</p>
+            <p>Hive’s playback clock advanced more often than both Rive players in Chrome and WebKit. It used less total CPU time than either Rive player in WebKit and more than either in Chrome. Rive WebGL2 completed one of three trials in Firefox, so that browser is left out of these statements. A player that updates more often does more work in a second, so read the two columns together.</p>
+            <p><strong>Games.</strong> In six uncapped Chrome runs per player, Hive used the least CPU time in Pip Patrol at 350.4 ms/s. Rive WebGL2 used 429.4 and Rive Canvas Lite used 471.0.</p>
+            <p><strong>Downloads.</strong> The first transfer for seven artworks and the player totaled 99.9 kB for Hive, 551.3 kB for Rive Canvas Lite and 1,398.9 kB for WebGL2 after gzip. With each runtime cached, the new artwork alone took 92.7 kB for Hive and 97.4 kB for either Rive player.</p>
+            <p><strong>Simple motion.</strong> For a three-dot loader, CSS needed just 270 bytes after gzip. Hive needed 7,788. The extended report also covers the Web Animations API, GSAP, Motion and Lottie.</p>
             <a class="bench-report" href="/benchmarks/expanded">Explore the full comparison <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
       <section id="measurements" class="bench-section">
-        <p class="eyebrow">03 / Method and data</p>
+        <p class="eyebrow">04 / Method and data</p>
         <h2>Read the measurements</h2>
         <div class="bench-notes">
           <div>
             <h3>One Mac, three browsers</h3>
-            <p>We tested on an Apple M4 with 16 GiB RAM and macOS 26.5.1 in headless Chrome and Playwright builds of Firefox and WebKit. These runs do not establish performance in Safari or on physical phones.</p>
+            <p>The release tests ran on an Apple M4 with 16 GiB RAM and macOS 26.5.1 in headless Chrome and Playwright builds of Firefox and WebKit. The update tests and the three-browser comparison ran on an Apple M1 with 8 GiB RAM and macOS 26.4.1. Numbers from the two computers cannot be compared. These runs do not establish performance in Safari or on physical phones.</p>
             <p>Each crowd trial used a fresh browser and 1,000 copies of one character in 30 × 30 pixel cells. We rotated the order, warmed up for 500 ms and sampled three seconds. The tables report medians of three runs. Screenshots verified motion in every occupied cell outside the timed interval.</p>
-            <p>Compare results within one browser and study. The release tests used Chrome DevTools counters in Chrome and macOS process counters in Firefox and WebKit. The earlier three-browser table used macOS counters throughout. CPU time can exceed 1,000 ms/s across cores.</p>
+            <p>The unreleased update was measured separately on an Apple M1 with 8 GiB RAM and macOS 26.4.1, in headless Chrome only. Each workload alternated the 0.4.0 player and the update in fresh browsers. The crowd table pools three repetitions of three runs. The other paired tables report medians of three. Two further repetitions of the five paired tests ran that evening and are in their own file. The Chrome comparison with Rive in the update section ran later that day in two repetitions of three rounds, rotating the four players, while a macOS background task was active.</p>
+            <p>Compare results within one browser and study. The release tests used Chrome DevTools counters in Chrome and macOS process counters in Firefox and WebKit. The three-browser table uses macOS counters throughout. A trial that failed stays in the raw data, and a player with fewer than three valid trials is marked incomplete. CPU time can exceed 1,000 ms/s across cores.</p>
           </div>
           <div class="bench-downloads">
+            <h3>Unreleased update · JSON</h3>
+            <ul>
+              <li><a href="/benchmarks/data/update-crowd.json" download>Chrome crowd</a></li>
+              <li><a href="/benchmarks/data/update-crowd-matched.json" download>Chrome with 30 fixed steps</a></li>
+              <li><a href="/benchmarks/data/update-patrol.json" download>Pip Patrol, uncapped</a></li>
+              <li><a href="/benchmarks/data/update-player-workloads.json" download>Other pages</a></li>
+              <li><a href="/benchmarks/data/update-studio-playback.json" download>Browser editor playback</a></li>
+              <li><a href="/benchmarks/data/update-repeat.json" download>Two later repetitions</a></li>
+              <li><a href="/benchmarks/data/update-rive-patrol.json" download>Hive and Rive in Pip Patrol</a></li>
+              <li><a href="/benchmarks/data/update-rive-grid.json" download>Hive and Rive grids in sync</a></li>
+              <li><a href="/benchmarks/data/update-rive-stagger.json" download>Hive and Rive staggered grid</a></li>
+            </ul>
             <h3>Release trials · JSON</h3>
             <ul>
               <li><a href="/benchmarks/data/crowd-updates.json" download>Chrome crowd</a></li>
@@ -288,7 +488,7 @@
               <li><a href="/benchmarks/data/crowd-updates-matched.json" download>Chrome with 30 fixed steps</a></li>
               <li><a href="/benchmarks/data/patrol-adaptive.json" download>Pip Patrol with adaptive playback</a></li>
             </ul>
-            <h3>Earlier comparison</h3>
+            <h3>Three-browser comparison</h3>
             <ul>
               <li><a href="/benchmarks/data/browser-trials.csv" download>Browser trials · CSV</a></li>
               <li><a href="/benchmarks/data/measurements.csv" download>All chart values · CSV</a></li>
@@ -300,7 +500,7 @@
     </main>
     <footer class="frame">
       <a class="brand" href="/"><img src="/hive.svg" alt="" width="32" height="32" />Hive</a>
-      <nav aria-label="Resources"><a href="/benchmarks">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
+      <nav aria-label="Resources"><a href="/studio">Editor</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/benchmarks">Benchmarks</a><a href="https://github.com/zemanisteragues/hive">GitHub ↗</a></nav>
       <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
     </footer>
   </body>

@@ -40,7 +40,7 @@ For an editor change, run `node --test Scripts/check-studio-model.mjs Scripts/ch
 
 ## Check the benchmarks
 
-The [benchmark overview](https://hive.vimanyusharma.com/benchmarks) has static tables and an optional live demo. The [interactive comparison](https://hive.vimanyusharma.com/benchmarks/expanded) uses an earlier build and loads its own results file. Keep these experiments separate. The site tests recompute crowd medians from the downloads and compare them to the visible cells. See [the measurement commands](WebSpeed.md#compare-playback-and-cpu-locally) before recording a new release.
+The [benchmark overview](https://hive.vimanyusharma.com/benchmarks) has static tables and an optional live demo. The [interactive comparison](https://hive.vimanyusharma.com/benchmarks/expanded) loads its own results file. Its sentences are computed from that file. To record a new series, follow the README in the [script archive](../web/benchmarks/data/replication.zip), then update the date, versions and hardware in the [page source](../Scripts/site/benchmarks/expanded.html). Keep these experiments separate. The site tests recompute crowd medians from the downloads and compare them to the visible cells. See [the measurement commands](WebSpeed.md#compare-playback-and-cpu-locally) before recording a new release.
 
 ## Add a page
 

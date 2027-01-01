@@ -1,0 +1,378 @@
+{
+  "environment": {
+    "chip": "Apple M1",
+    "ramGiB": 8,
+    "macOS": "26.4.1",
+    "versions": {
+      "node": "v22.22.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "chrome": "159.0.8154.113"
+  },
+  "settings": {
+    "warmupMs": 1200,
+    "sampleMs": 4000,
+    "rounds": 3
+  },
+  "runs": [
+    {
+      "workload": "independent",
+      "engine": "baseline",
+      "round": 1,
+      "players": 100,
+      "seconds": 4.0512375,
+      "cpuMsPerSec": 2369.529804164777,
+      "mainThreadMsPerSec": 746.7044329047607,
+      "updatesPerPlayerHz": 59.981672266807365
+    },
+    {
+      "workload": "independent",
+      "engine": "hive",
+      "round": 1,
+      "players": 100,
+      "seconds": 4.023310415999999,
+      "cpuMsPerSec": 1525.8414999714012,
+      "mainThreadMsPerSec": 389.8530905699821,
+      "updatesPerPlayerHz": 60.14947269234024
+    },
+    {
+      "workload": "synchronized",
+      "engine": "hive",
+      "round": 1,
+      "players": 100,
+      "seconds": 4.022513375000001,
+      "cpuMsPerSec": 703.4325895808861,
+      "mainThreadMsPerSec": 83.4406175218746,
+      "updatesPerPlayerHz": 60.16139101091241
+    },
+    {
+      "workload": "synchronized",
+      "engine": "baseline",
+      "round": 1,
+      "players": 100,
+      "seconds": 4.021622166999998,
+      "cpuMsPerSec": 707.3118462846393,
+      "mainThreadMsPerSec": 83.9725826983687,
+      "updatesPerPlayerHz": 60.174723022407726
+    },
+    {
+      "workload": "single",
+      "engine": "baseline",
+      "round": 1,
+      "players": 1,
+      "seconds": 4.0572611249999975,
+      "cpuMsPerSec": 328.94284071992064,
+      "mainThreadMsPerSec": 88.51414511803212,
+      "updatesPerPlayerHz": 59.89262029566809
+    },
+    {
+      "workload": "single",
+      "engine": "hive",
+      "round": 1,
+      "players": 1,
+      "seconds": 4.0418065410000015,
+      "cpuMsPerSec": 307.51001746176837,
+      "mainThreadMsPerSec": 92.54178699692493,
+      "updatesPerPlayerHz": 60.12163064585429
+    },
+    {
+      "workload": "hidden",
+      "engine": "hive",
+      "round": 1,
+      "players": 5,
+      "seconds": 4.045347417000005,
+      "cpuMsPerSec": 60.55746880243777,
+      "mainThreadMsPerSec": 10.302205398938655,
+      "updatesPerPlayerHz": 60.06900642917011
+    },
+    {
+      "workload": "hidden",
+      "engine": "baseline",
+      "round": 1,
+      "players": 5,
+      "seconds": 4.0431675410000025,
+      "cpuMsPerSec": 224.76807868694738,
+      "mainThreadMsPerSec": 164.11118096676458,
+      "updatesPerPlayerHz": 60.1013926669728
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "baseline",
+      "round": 1,
+      "players": 1,
+      "seconds": 4.041617332999994,
+      "cpuMsPerSec": 162.4409106323478,
+      "mainThreadMsPerSec": 38.44129396700611,
+      "updatesPerPlayerHz": 59.87701953474385
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "hive",
+      "round": 1,
+      "players": 1,
+      "seconds": 4.030618959,
+      "cpuMsPerSec": 48.45012688781926,
+      "mainThreadMsPerSec": 8.432947977903858,
+      "updatesPerPlayerHz": 60.040406315173094
+    },
+    {
+      "workload": "independent",
+      "engine": "hive",
+      "round": 2,
+      "players": 100,
+      "seconds": 4.029647958000002,
+      "cpuMsPerSec": 1671.5452739804812,
+      "mainThreadMsPerSec": 433.07951915138466,
+      "updatesPerPlayerHz": 60.054873905190874
+    },
+    {
+      "workload": "independent",
+      "engine": "baseline",
+      "round": 2,
+      "players": 100,
+      "seconds": 4.045972249999991,
+      "cpuMsPerSec": 2274.8065066437416,
+      "mainThreadMsPerSec": 713.8370758721853,
+      "updatesPerPlayerHz": 59.81257039021969
+    },
+    {
+      "workload": "synchronized",
+      "engine": "baseline",
+      "round": 2,
+      "players": 100,
+      "seconds": 4.021427332999999,
+      "cpuMsPerSec": 714.2493851448642,
+      "mainThreadMsPerSec": 84.65800120427045,
+      "updatesPerPlayerHz": 59.928970498197
+    },
+    {
+      "workload": "synchronized",
+      "engine": "hive",
+      "round": 2,
+      "players": 100,
+      "seconds": 4.021531792000009,
+      "cpuMsPerSec": 706.5171051618019,
+      "mainThreadMsPerSec": 83.00096014757534,
+      "updatesPerPlayerHz": 59.927413847484374
+    },
+    {
+      "workload": "single",
+      "engine": "hive",
+      "round": 2,
+      "players": 1,
+      "seconds": 4.041799291999996,
+      "cpuMsPerSec": 253.83026862086973,
+      "mainThreadMsPerSec": 61.437983942325914,
+      "updatesPerPlayerHz": 59.87432391286595
+    },
+    {
+      "workload": "single",
+      "engine": "baseline",
+      "round": 2,
+      "players": 1,
+      "seconds": 4.020025500000004,
+      "cpuMsPerSec": 191.24381176189033,
+      "mainThreadMsPerSec": 44.205938494668715,
+      "updatesPerPlayerHz": 60.19862311818663
+    },
+    {
+      "workload": "hidden",
+      "engine": "baseline",
+      "round": 2,
+      "players": 5,
+      "seconds": 4.025359291999994,
+      "cpuMsPerSec": 166.70487062698723,
+      "mainThreadMsPerSec": 123.9022317812024,
+      "updatesPerPlayerHz": 60.36728211639111
+    },
+    {
+      "workload": "hidden",
+      "engine": "hive",
+      "round": 2,
+      "players": 5,
+      "seconds": 4.038977291999996,
+      "cpuMsPerSec": 58.426424052299474,
+      "mainThreadMsPerSec": 11.376394735125452,
+      "updatesPerPlayerHz": 60.16374503548466
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "hive",
+      "round": 2,
+      "players": 1,
+      "seconds": 4.04505412500001,
+      "cpuMsPerSec": 58.88796358194573,
+      "mainThreadMsPerSec": 12.715033819232241,
+      "updatesPerPlayerHz": 59.82614633123096
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "baseline",
+      "round": 2,
+      "players": 1,
+      "seconds": 4.027308749999997,
+      "cpuMsPerSec": 201.35779259536548,
+      "mainThreadMsPerSec": 47.43539963257104,
+      "updatesPerPlayerHz": 60.08975596916928
+    },
+    {
+      "workload": "independent",
+      "engine": "baseline",
+      "round": 3,
+      "players": 100,
+      "seconds": 4.036046791,
+      "cpuMsPerSec": 2229.1205890035976,
+      "mainThreadMsPerSec": 708.093376512096,
+      "updatesPerPlayerHz": 59.9596616519999
+    },
+    {
+      "workload": "independent",
+      "engine": "hive",
+      "round": 3,
+      "players": 100,
+      "seconds": 4.025312042000005,
+      "cpuMsPerSec": 1593.2031934631302,
+      "mainThreadMsPerSec": 382.42774322537804,
+      "updatesPerPlayerHz": 60.119562775501144
+    },
+    {
+      "workload": "synchronized",
+      "engine": "hive",
+      "round": 3,
+      "players": 100,
+      "seconds": 4.03211658300001,
+      "cpuMsPerSec": 720.1031865600678,
+      "mainThreadMsPerSec": 87.10536830229321,
+      "updatesPerPlayerHz": 59.7700971782639
+    },
+    {
+      "workload": "synchronized",
+      "engine": "baseline",
+      "round": 3,
+      "players": 100,
+      "seconds": 4.038593332999997,
+      "cpuMsPerSec": 1083.0889964231023,
+      "mainThreadMsPerSec": 126.05552429361184,
+      "updatesPerPlayerHz": 62.150352685683536
+    },
+    {
+      "workload": "single",
+      "engine": "baseline",
+      "round": 3,
+      "players": 1,
+      "seconds": 4.07385845900001,
+      "cpuMsPerSec": 250.55804227684322,
+      "mainThreadMsPerSec": 60.629254179004704,
+      "updatesPerPlayerHz": 59.648611370668
+    },
+    {
+      "workload": "single",
+      "engine": "hive",
+      "round": 3,
+      "players": 1,
+      "seconds": 4.045650916999992,
+      "cpuMsPerSec": 225.14077924336195,
+      "mainThreadMsPerSec": 58.228454415114456,
+      "updatesPerPlayerHz": 60.0645001225647
+    },
+    {
+      "workload": "hidden",
+      "engine": "hive",
+      "round": 3,
+      "players": 5,
+      "seconds": 4.040835416999995,
+      "cpuMsPerSec": 71.96185194196447,
+      "mainThreadMsPerSec": 16.781183345087495,
+      "updatesPerPlayerHz": 60.13607952892289
+    },
+    {
+      "workload": "hidden",
+      "engine": "baseline",
+      "round": 3,
+      "players": 5,
+      "seconds": 4.041335292000003,
+      "cpuMsPerSec": 277.29770460233294,
+      "mainThreadMsPerSec": 206.98925962810196,
+      "updatesPerPlayerHz": 59.63375532761903
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "baseline",
+      "round": 3,
+      "players": 1,
+      "seconds": 4.050600290999981,
+      "cpuMsPerSec": 167.39321366922877,
+      "mainThreadMsPerSec": 38.80437187279132,
+      "updatesPerPlayerHz": 59.74423112981531
+    },
+    {
+      "workload": "hiddenGrid",
+      "engine": "hive",
+      "round": 3,
+      "players": 1,
+      "seconds": 4.062140207999997,
+      "cpuMsPerSec": 59.6811009926618,
+      "mainThreadMsPerSec": 12.089193746509903,
+      "updatesPerPlayerHz": 59.82068258536096
+    }
+  ],
+  "summary": {
+    "independent": {
+      "label": "100 visible players spaced 40 ms apart",
+      "baseline": {
+        "cpuMsPerSec": 2274.8065066437416,
+        "mainThreadMsPerSec": 713.8370758721853
+      },
+      "hive": {
+        "cpuMsPerSec": 1593.2031934631302,
+        "mainThreadMsPerSec": 389.8530905699821
+      }
+    },
+    "synchronized": {
+      "label": "100 visible players started together",
+      "baseline": {
+        "cpuMsPerSec": 714.2493851448642,
+        "mainThreadMsPerSec": 84.65800120427045
+      },
+      "hive": {
+        "cpuMsPerSec": 706.5171051618019,
+        "mainThreadMsPerSec": 83.4406175218746
+      }
+    },
+    "single": {
+      "label": "One visible 640 px player on SVG",
+      "baseline": {
+        "cpuMsPerSec": 250.55804227684322,
+        "mainThreadMsPerSec": 60.629254179004704
+      },
+      "hive": {
+        "cpuMsPerSec": 253.83026862086973,
+        "mainThreadMsPerSec": 61.437983942325914
+      }
+    },
+    "hidden": {
+      "label": "Five SVG players 3,000 px below the viewport",
+      "baseline": {
+        "cpuMsPerSec": 224.76807868694738,
+        "mainThreadMsPerSec": 164.11118096676458
+      },
+      "hive": {
+        "cpuMsPerSec": 60.55746880243777,
+        "mainThreadMsPerSec": 11.376394735125452
+      }
+    },
+    "hiddenGrid": {
+      "label": "A 1,000-tile shared grid 3,000 px below the viewport",
+      "baseline": {
+        "cpuMsPerSec": 167.39321366922877,
+        "mainThreadMsPerSec": 38.80437187279132
+      },
+      "hive": {
+        "cpuMsPerSec": 58.88796358194573,
+        "mainThreadMsPerSec": 12.089193746509903
+      }
+    }
+  }
+}

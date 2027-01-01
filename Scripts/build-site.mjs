@@ -15,9 +15,13 @@ const paths = Object.keys(pages)
 const sections = { docs: 'Guides', blog: 'Blog', benchmarks: 'Benchmarks' }
 const datasets = {
   '/benchmarks': ['crowd-updates.json', 'crowd-updates-firefox.json', 'crowd-updates-webkit.json',
-    'crowd-updates-matched.json', 'patrol-adaptive.json'],
+    'crowd-updates-matched.json', 'patrol-adaptive.json', 'update-crowd.json', 'update-crowd-matched.json',
+    'update-patrol.json', 'update-player-workloads.json', 'update-studio-playback.json', 'update-repeat.json',
+    'update-rive-patrol.json', 'update-rive-grid.json', 'update-rive-stagger.json'],
   '/benchmarks/expanded': ['results.json', 'measurements.csv', 'browser-trials.csv'],
 }
+// The overview gained a later study. The interactive comparison is unchanged.
+const revised = { '/benchmarks': '2027-01-01' }
 const index = {}
 const home = readFileSync(new URL('index.html', site), 'utf8')
 const download = home.match(/data-zip href="\/(downloads\/Hive-(\d+\.\d+\.\d+)(?:-preview)?-macOS-arm64\.zip)"/)
@@ -25,7 +29,8 @@ assert.ok(download && existsSync(new URL(download[1], site)), 'Missing current M
 const windows = home.match(/href="\/(downloads\/Hive-Windows-x64-preview\.zip)" download/)
 const studioVersion = readFileSync(new URL('../Windows/VERSION', import.meta.url), 'utf8').trim()
 assert.match(studioVersion, /^\d+\.\d+\.\d+$/)
-assert.ok(home.includes('Test preview ' + studioVersion + ' · Windows 11 x64'), 'Update the Windows version shown on the homepage')
+assert.ok(home.includes('Version ' + studioVersion + ' · Windows 11 x64') && home.includes('>Windows ' + studioVersion + '</a>'),
+  'Update the Windows version shown on the homepage')
 assert.ok(windows, 'Missing Windows preview link')
 if (checking) {
   for (const file of [download[1], windows[1]]) {
@@ -115,7 +120,7 @@ function schema(path, headline, image) {
       page.mainEntity = { '@id': url + '#dataset' }
       graph.push({
         '@type': 'Dataset', ...page.mainEntity, name: headline, url, description, image,
-        datePublished: '2026-12-30', creator: { '@type': 'Organization', name: 'Hive', url: origin + '/' },
+        datePublished: '2026-12-30', ...(revised[path] && { dateModified: revised[path] }), creator: { '@type': 'Organization', name: 'Hive', url: origin + '/' },
         variableMeasured: ['Browser CPU time (ms/s)', 'Playback clock updates per second'],
         distribution: datasets[path].map(file => {
           const resource = 'benchmarks/data/' + file

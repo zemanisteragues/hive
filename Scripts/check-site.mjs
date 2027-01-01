@@ -126,7 +126,7 @@ test("the mobile benchmark demo uses one paused surface and supports keyboard pl
     assert.equal(await toggle.innerText(), "Pause");
     await toggle.press("Space");
     assert.equal(await toggle.innerText(), "Play");
-    assert.equal(await page.locator(".bench-charts table").count(), 3);
+    assert.equal(await page.locator("#players .bench-charts table").count(), 3);
 });
 
 test("published crowd tables agree with the downloadable three-run medians", async t => {
@@ -139,16 +139,20 @@ test("published crowd tables agree with the downloadable three-run medians", asy
         return {
             release: await Promise.all(["crowd-updates", "crowd-updates-firefox", "crowd-updates-webkit"].map(read)),
             earlier: archive.browsers.runs.filter(r => r.n === 1000),
-            tables: rows(".bench-charts tbody tr"),
-            comparison: rows(".bench-comparison tbody tr")
+            tables: rows("#players .bench-charts tbody tr"),
+            comparison: rows("#comparison .bench-comparison tbody tr")
         };
     });
+    // A failed trial stays in the data. Fewer than three valid trials show as incomplete.
     function medians(runs, engines) {
         return engines.map(engine => {
             const group = runs.filter(r => r.engine === engine);
             assert.equal(group.length, 3);
-            const median = key => group.map(r => r[key]).sort((a, b) => a - b)[1];
-            return [Number(median("cpuMsPerSec").toFixed(1)), Number(median("medianHz").toFixed(2))];
+            const median = (key, digits) => {
+                const valid = group.filter(r => !r.failure).map(r => r[key]).filter(Number.isFinite);
+                return valid.length === 3 ? Number(valid.sort((a, b) => a - b)[1].toFixed(digits)) : NaN;
+            };
+            return [median("cpuMsPerSec", 1), median("medianHz", 2)];
         });
     }
     assert.deepEqual(data.tables, data.release.flatMap(d => {
@@ -159,6 +163,104 @@ test("published crowd tables agree with the downloadable three-run medians", asy
     }));
     assert.deepEqual(data.comparison, ["chrome", "firefox", "webkit"].flatMap(browser =>
         medians(data.earlier.filter(r => r.browser === browser), ["hive", "canvas-lite", "webgl2"])));
+});
+
+test("unreleased update tables agree with the downloadable paired medians", async t => {
+    const page = await visit(t, "/benchmarks");
+    const data = await page.evaluate(async () => {
+        const read = async name => (await fetch("/benchmarks/data/update-" + name + ".json")).json();
+        const cells = query => [...document.querySelectorAll(query)].filter(row => row.cells.length === 3)
+            .map(row => [...row.cells].slice(1).map(c => Number(c.textContent.replaceAll(",", ""))));
+        return {
+            rows: cells("#update .bench-charts tbody tr"), rive: cells("#update .bench-comparison tbody tr"),
+            crowd: await read("crowd"), pages: await read("player-workloads"), studio: await read("studio-playback"),
+            patrol: await read("rive-patrol"), grid: await read("rive-grid"), stagger: await read("rive-stagger")
+        };
+    });
+    // The crowd file pools three repetitions. Every other table has three runs.
+    function pick(runs, match, key, digits, count = 3) {
+        const group = runs.filter(r => Object.entries(match).every(([name, value]) => r[name] === value));
+        assert.equal(group.length, count);
+        const sorted = group.map(r => r[key]).sort((a, b) => a - b);
+        return Number(((sorted[Math.floor(count / 2)] + sorted[Math.floor((count - 1) / 2)]) / 2).toFixed(digits));
+    }
+    assert.equal(data.crowd.current.asset, data.crowd.previous.asset);
+    assert.equal(data.crowd.settings.count, 1000);
+    assert.ok(data.crowd.runs.every(r => r.minChangedPixels > 10));
+    assert.deepEqual(data.rows, [
+        ...["baseline", "hive", "batch"].map(engine =>
+            [pick(data.crowd.runs, { engine }, "cpuMsPerSec", 1, 9), pick(data.crowd.runs, { engine }, "medianHz", 2, 9)]),
+        ...["independent", "synchronized", "single", "hidden", "hiddenGrid"].map(workload =>
+            ["baseline", "hive"].map(engine => pick(data.pages.runs, { workload, engine }, "cpuMsPerSec", 1))),
+        ...["baseline", "studio"].map(editor => [
+            pick(data.studio.runs, { editor, layers: 240, throttle: 1 }, "mainThreadMs", 1),
+            pick(data.studio.runs, { editor, layers: 240, throttle: 4 }, "updateHz", 1)
+        ])
+    ]);
+    // Four players, six runs each: Pip Patrol, three synchronized grids and a staggered grid.
+    assert.ok(data.patrol.runs.every(r => r.score === 2400));
+    const engines = ["baseline", "hive", "canvas-lite", "webgl2"];
+    const series = [
+        [data.patrol.runs, {}, "slowestClock"],
+        ...[10, 50, 100].map(n => [data.grid.runs, { n }, "medianHz"]),
+        [data.stagger.runs, { n: 100 }, "medianHz"]
+    ];
+    assert.deepEqual(data.rive, series.flatMap(([runs, match, clock]) => engines.map(engine =>
+        [pick(runs, { ...match, engine }, "cpuMsPerSec", 1, 6), pick(runs, { ...match, engine }, clock, 2, 6)])));
+});
+
+test("repeat-run table agrees with the paired changes in every repetition", async t => {
+    const page = await visit(t, "/benchmarks");
+    const data = await page.evaluate(async () => {
+        const read = async name => (await fetch("/benchmarks/data/update-" + name + ".json")).json();
+        return {
+            rows: [...document.querySelectorAll("#update .bench-repeat tbody tr")].map(row => [...row.cells].map(c => c.textContent)),
+            repeat: await read("repeat"), crowd: await read("crowd"), matched: await read("crowd-matched"),
+            pages: await read("player-workloads"), studio: await read("studio-playback"), patrol: await read("patrol")
+        };
+    });
+    const later = name => data.repeat.sessions.map(session => session.results[name].runs);
+    const pages = [data.pages.runs, ...later("player-workloads")], studio = [data.studio.runs, ...later("studio-playback")];
+    const load = workload => [pages, r => r.workload === workload, "engine", "hive", "cpuMsPerSec"];
+    const editor = layers => [studio, r => r.layers === layers && r.throttle === 1, "editor", "studio", "mainThreadMs"];
+    const all = () => true;
+    const tests = [
+        ["100 independent clocks", ...load("independent")], ["Five players off screen", ...load("hidden")],
+        ["1,000-tile grid off screen", ...load("hiddenGrid")], ["Browser editor · 240 layers", ...editor(240)],
+        ["Browser editor · 500 layers", ...editor(500)], ["One visible player", ...load("single")],
+        ["Pip Patrol", [data.patrol.runs, ...later("patrol")], all, "engine", "hive", "cpuMsPerSec"],
+        ["100 in sync", ...load("synchronized")],
+        ["1,000 copies · fixed steps", [data.matched.runs, ...later("crowd-updates-matched")], all, "engine", "hive", "cpuMsPerSec"],
+        ["1,000 copies · free running", [...[1, 2, 3].map(n => data.crowd.runs.filter(r => r.repetition === n)), ...later("crowd-updates")],
+            all, "engine", "hive", "cpuMsPerSec"]
+    ];
+    const median = list => {
+        const sorted = [...list].sort((a, b) => a - b), middle = sorted.length >> 1;
+        return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+    };
+    const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1);
+    assert.equal(data.repeat.sessions.length, 2);
+    // Two repetitions with the run order reversed back the note about the free-running crowd.
+    const swapped = data.repeat.reversed.flatMap(({ runs }) => [1, 2, 3].map(round => {
+        const pick = engine => runs.find(r => r.round === round && r.engine === engine).cpuMsPerSec;
+        return 100 * (pick("hive") / pick("baseline") - 1);
+    }));
+    const note = await page.locator("#update .bench-repeat .bench-context").innerText();
+    assert.ok(note.includes("gave " + signed(median(swapped)) + "%, with the update higher in three rounds of six"));
+    assert.equal(swapped.filter(n => n > 0).length, 3);
+    assert.deepEqual(data.rows, tests.map(([label, groups, match, field, update, metric]) => {
+        const changes = groups.map(runs => {
+            const rows = runs.filter(match);
+            return [...new Set(rows.map(r => r.round))].map(round => {
+                const pick = build => rows.find(r => r.round === round && r[field] === build)[metric];
+                return 100 * (pick(update) / pick("baseline") - 1);
+            });
+        });
+        const flat = changes.flat(), medians = changes.map(median);
+        assert.ok(changes.every(rounds => rounds.length === 3), label);
+        return [label, signed(median(flat)) + "%", flat.filter(n => n < 0).length + " of " + flat.length,
+            signed(Math.min(...medians)) + " to " + signed(Math.max(...medians))];
+    }));
 });
 
 test("interactive comparison exposes all seven workloads and their downloadable data", async t => {

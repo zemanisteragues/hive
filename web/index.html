@@ -171,7 +171,7 @@
     <header class="frame">
       <a class="brand" href="#top"><img src="hive.svg" alt="" width="39" height="39" />Hive</a>
       <nav aria-label="Primary">
-        <a href="#examples">Examples</a><a href="#sizes">File sizes</a><a href="/studio">Editor</a>
+        <a href="#features">Features</a><a href="#examples">Examples</a><a href="/studio">Editor</a>
         <a href="/benchmarks">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a>
       </nav>
       <a class="nav-get" href="#download"
@@ -184,8 +184,8 @@
           <p class="eyebrow"><i></i> Web · Windows · Mac</p>
           <h1>Animate<br /> <span>vector art.</span></h1>
           <p class="intro">
-            Draw a shape, set keyframes and export an animated SVG right in your browser.
-            Your projects stay on your device.
+            Draw, rig and keyframe characters in your browser. Export an animated SVG, a GIF or a video,
+            or a small interactive file for the web and SwiftUI. Your projects stay on your device.
           </p>
           <div class="actions">
             <a class="primary" href="/studio"
@@ -196,7 +196,7 @@
             ></a>
           </div>
           <p class="meta">
-            <a href="#windows">Windows preview</a> ·
+            <a href="#windows">Windows 1.0.1</a> ·
             <a data-zip href="/downloads/Hive-0.4.0-preview-macOS-arm64.zip" download>Mac 0.4.0 ZIP</a>
             <a href="#mac">(unnotarized)</a>
           </p>
@@ -242,6 +242,58 @@
           </div>
         </div>
       </div>
+      <div class="frame">
+        <div id="facts">
+          <p><b>11.5 kB</b>for the shared web player, gzipped</p>
+          <p><b>90–93% smaller</b>as a HivePack than as project JSON</p>
+          <p><b>3.26 MB</b>for the whole Mac editor download</p>
+          <p><b>0 uploads</b>because projects stay on your device</p>
+        </div><!-- end facts -->
+      </div>
+      <section id="features" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">What Hive does</p>
+            <h2>Draw it. Move it. Ship it.</h2>
+          </div>
+          <p>
+            Hive is a vector animation editor with its own small players. The browser editor covers drawing,
+            timing and export. <a href="#mac">Hive for Mac</a> adds state machines, scripts and app-ready files.
+          </p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17c4 0 4-10 9-10s5 10 9 10M3 17h.01M12 7h.01M21 17h.01" /></svg>
+            <h3>Keyframes and curves</h3>
+            <p>Key position, size, rotation, opacity and more. Shape each move with a preset, your own Bézier curve or a spring.</p>
+          </article>
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6a2 2 0 1 0 0 .01M18 18a2 2 0 1 0 0 .01M7.5 7.5l9 9M14 5l5 5M5 14l5 5" /></svg>
+            <h3>Rigs and meshes</h3>
+            <p>Group layers, add bones and bind a mesh, so one bone bends a whole limb or a tail.</p>
+          </article>
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h6v5H4zM14 14h6v5h-6zM10 7.5h4.5a2.5 2.5 0 0 1 2.5 2.5v4M14 16.5H9.500A2.500 2.500 0 0 1 7 14v-4" /></svg>
+            <h3>Interactive states</h3>
+            <p>Connect timelines with triggers and pointer events. A character can react to a tap, a hover or a value from your app.</p>
+          </article>
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg>
+            <h3>Many ways out</h3>
+            <p>Export an animated SVG, a PNG, a GIF or a video with sound. Hive for Mac also writes a JavaScript module and a compact HivePack.</p>
+          </article>
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4M10 8.500l4 2-4 2z" /></svg>
+            <h3>Plays in your app</h3>
+            <p>One small player for the web, and HiveKit for SwiftUI on Mac and iPhone. Both play the same project.</p>
+          </article>
+          <article class="feature">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2M5 10h14v10H5zM12 14v2" /></svg>
+            <h3>Yours, offline</h3>
+            <p>No account and no upload. A project is a file on your device, and the editor keeps recent versions you can recover.</p>
+          </article>
+        </div>
+      </section>
       <section id="examples" class="frame block">
         <div class="section-head">
           <div>
@@ -361,6 +413,35 @@
           ></a>
         </p>
       </section>
+      <section id="how" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2>Three steps to a moving scene.</h2>
+          </div>
+          <p>
+            There is nothing to install for the first two. Open the editor and follow
+            <a href="/docs/start">the first-project guide</a>.
+          </p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Draw</h3>
+            <p>Add shapes, pen paths and text, or drop in an SVG or a PNG. Group the parts that move together.</p>
+            <a href="/docs/start">Start a project</a>
+          </li>
+          <li>
+            <h3>Animate</h3>
+            <p>Set a key, move the playhead and change the layer. Hive records the new key and eases between the two.</p>
+            <a href="/docs/keyframes">Work with keyframes</a>
+          </li>
+          <li>
+            <h3>Ship</h3>
+            <p>Export a file for a web page, a video for a post or a project your app can play and control.</p>
+            <a href="/docs/export">Choose an export</a>
+          </li>
+        </ol>
+      </section>
       <section id="sizes" class="frame block">
         <div class="section-head">
           <div>
@@ -474,6 +555,90 @@
           </p>
         </details>
       </section>
+      <section id="embed" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">For developers</p>
+            <h2>A few lines to play it.</h2>
+          </div>
+          <div hidden class="switch" role="group" aria-label="Code example">
+            <button data-code="web" aria-pressed="true">Web</button
+            ><button data-code="swift" aria-pressed="false">SwiftUI</button
+            ><button data-code="script" aria-pressed="false">Script</button>
+          </div>
+        </div>
+        <div class="ship">
+          <div id="snippets">
+            <div class="code" data-snippet="web">
+              <p class="code-title">Web · <a href="/docs/web">Add an animation to a page</a></p>
+              <pre><code><span class="k">import</span> mountPip <span class="k">from</span> <span class="s">'./Pip.js'</span>
+
+<span class="k">const</span> pip = mountPip(document.querySelector(<span class="s">'#character'</span>))
+document.querySelector(<span class="s">'#jump'</span>).onclick = () =&gt; pip.fire(<span class="s">'Jump'</span>)</code></pre>
+              <p class="code-note">Export a JavaScript module from Hive for Mac. It carries the artwork, and the player is shared between scenes.</p>
+            </div>
+            <div class="code" data-snippet="swift">
+              <p class="code-title">SwiftUI · <a href="https://github.com/zemanisteragues/hive/blob/main/Docs/iOS.md">Embed HiveKit in Xcode</a></p>
+              <pre><code><span class="k">import</span> Hive
+<span class="k">import</span> SwiftUI
+
+<span class="k">struct</span> PipView: View {
+    @State <span class="k">private var</span> player: HivePlayer?
+
+    <span class="k">var</span> body: <span class="k">some</span> View {
+        VStack {
+            <span class="k">if let</span> player {
+                HiveView(player: player)
+                Button(<span class="s">"Jump"</span>) { player.fire(<span class="s">"Jump"</span>) }
+            }
+        }
+        .task { player = <span class="k">try?</span> HivePlayer(resource: <span class="s">"Pip"</span>) }
+    }
+}</code></pre>
+              <p class="code-note">Add the package, link HiveKit and bundle a <code>.hivepack</code>. The same view runs on Mac and iPhone.</p>
+            </div>
+            <div class="code" data-snippet="script">
+              <p class="code-title">Script · <a href="https://github.com/zemanisteragues/hive/blob/main/Docs/Agents.md">Build animations from a script</a></p>
+              <pre><code><span class="k">import</span> { scene } <span class="k">from</span> <span class="s">'./lib/scene.mjs'</span>
+
+<span class="k">const</span> s = scene({ name: <span class="s">'Bounce'</span>, width: 640, height: 360, fps: 30, frames: 60 })
+<span class="k">const</span> ball = s.ellipse(<span class="s">'ball'</span>, <span class="s">'Ball'</span>, { x: 320, y: 80, width: 60, height: 60, fill: <span class="s">'#F25C54'</span> })
+s.keys(ball, <span class="s">'y'</span>, [[0, 80, <span class="s">'easeIn'</span>], [30, 290, <span class="s">'easeOut'</span>], [60, 80]])
+s.save(<span class="s">'Bounce.hive'</span>)
+
+<span class="c">$ ./hive lint Bounce.hive      # what is wrong, and where</span>
+<span class="c">$ ./hive render Bounce.hive    # a contact sheet of 12 frames</span></code></pre>
+              <p class="code-note">From a checkout, a script or an AI agent can build a project, check it and look at its frames without opening an editor.</p>
+            </div>
+          </div>
+          <div class="proof">
+            <p class="eyebrow">Measured</p>
+            <h3>CPU time in a small game</h3>
+            <div id="proof">
+              <p class="meter">
+                <span>Hive</span>
+                <span class="bar"><b style="width:74.40%"></b></span>
+                <span class="size">350 ms/s</span>
+              </p>
+              <p class="meter">
+                <span>Rive WebGL2</span>
+                <span class="bar"><b style="width:91.17%"></b></span>
+                <span class="size">429 ms/s</span>
+              </p>
+              <p class="meter">
+                <span>Rive Canvas Lite</span>
+                <span class="bar"><b style="width:100.00%"></b></span>
+                <span class="size">471 ms/s</span>
+              </p>
+              <p class="proof-note">
+                Process CPU milliseconds per second while playing Pip Patrol. Lower is better. Median of 6 runs
+                each in Chrome 159 on an Apple M1, 1 January 2027. Single runs overlap, so treat small gaps with care.
+                <a href="/benchmarks/expanded">See every run and the method</a>.
+              </p>
+        </div><!-- end proof -->
+          </div>
+        </div>
+      </section>
       <section id="editor" class="frame block" tabindex="-1" aria-labelledby="mac-editor-heading">
         <div class="section-head">
           <div>
@@ -499,10 +664,44 @@
           Draw paths, group layers and set keyframes. Adjust timing and easing directly on the timeline.
         </p>
       </section>
+      <section id="faq" class="frame block">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Questions</p>
+            <h2>Before you start.</h2>
+          </div>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>Do my projects leave my device?</summary>
+            <p>No. Hive Studio opens and saves files on your device and keeps a draft in your browser's own storage. There is no account and nothing is uploaded.</p>
+          </details>
+          <details>
+            <summary>How is Hive Studio different from Hive for Mac?</summary>
+            <p>Studio runs in a browser and on Windows. It covers drawing, keyframes, rigs, interactions between timelines and export to SVG, PNG, GIF and video. Hive for Mac adds full state machines, layer scripts, constraints, automatic layout and export to a JavaScript module or a HivePack.</p>
+          </details>
+          <details>
+            <summary>What can I import?</summary>
+            <p>Studio takes PNG, JPEG and WebP images and static SVG files, up to 4,096 pixels on a side. It also opens <code>.hive</code> and <code>.hivepack</code> projects. <a href="/docs/files">Read about project files</a>.</p>
+          </details>
+          <details>
+            <summary>How large can a project be?</summary>
+            <p>Studio opens up to 500 layers on an artboard, 20,000 keys on a timeline and 8 MiB of project data. Hive for Mac and the players read larger projects.</p>
+          </details>
+          <details>
+            <summary>Can a character react to my app?</summary>
+            <p>Yes. A project can define triggers and number inputs. Your page or app fires a trigger or sets a value, and the character changes state. <a href="/docs/interactions">See how interactions work</a>.</p>
+          </details>
+          <details>
+            <summary>How fast is the web player?</summary>
+            <p>It depends on the scene and the browser, so the measurements are published with their raw data and scripts. <a href="/benchmarks">Read the benchmarks</a>.</p>
+          </details>
+        </div>
+      </section>
       <section class="frame block" id="download">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Desktop previews</p>
+            <p class="eyebrow">Desktop apps</p>
             <h2>Take Hive offline.</h2>
           </div>
           <p>
@@ -513,10 +712,10 @@
         <div class="download">
           <section class="release" id="windows">
             <h3><svg aria-hidden="true"><use href="#windows-logo" /></svg>Hive Studio for Windows</h3>
-            <p>Test preview 1.0.1 · Windows 11 x64 · .NET Framework 4.8+ ·
+            <p>Version 1.0.1 · Windows 11 x64 · .NET Framework 4.8+ ·
               <a href="https://developer.microsoft.com/microsoft-edge/webview2/">WebView2 Evergreen</a></p>
             <p>Extract the entire ZIP, then open <code>HiveStudio.exe</code> to work offline.
-              This preview is unsigned. Windows may warn you or block it. Keep system protections enabled.
+              This build is unsigned, so Windows may warn you or block it. Keep system protections enabled.
               <a href="https://github.com/zemanisteragues/hive/blob/main/Windows/README.md">Setup and recovery</a></p>
             <a class="primary" href="/downloads/Hive-Windows-x64-preview.zip" download
               ><svg aria-hidden="true"><use href="#get" /></svg>Download for Windows</a>
@@ -540,11 +739,23 @@
           and <a href="/benchmarks">browser benchmarks</a>.
         </p>
       </section>
+      <div class="frame">
+        <div class="cta">
+          <div>
+            <h2>Start with one shape.</h2>
+            <p>The editor opens in your browser with an example you can take apart.</p>
+          </div>
+          <div class="actions">
+            <a class="primary" href="/studio">Open editor <svg aria-hidden="true"><use href="#open-editor" /></svg></a>
+            <a class="link" href="/docs">Read the docs</a>
+          </div>
+        </div>
+      </div>
     </main>
     <footer class="frame">
       <a class="brand" href="#top"><img src="hive.svg" alt="" width="32" height="32" />Hive</a
       >
-      <nav aria-label="Resources"><a href="/benchmarks">Benchmarks</a><a href="/docs">Docs</a><a href="/blog">Blog</a></nav>
+      <nav aria-label="Resources"><a href="/studio">Editor</a><a href="/docs">Docs</a><a href="/blog">Blog</a><a href="/benchmarks">Benchmarks</a><a href="https://github.com/zemanisteragues/hive">GitHub ↗</a></nav>
       <a href="https://vimanyusharma.com">Vimanyu Sharma ↗</a>
     </footer>
   </body>

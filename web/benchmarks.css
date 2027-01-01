@@ -212,6 +212,10 @@
 .bench-charts meter::-moz-meter-bar {
   background: var(--bar);
 }
+/* Two number columns sit side by side in the update tables. */
+#update .bench-charts :is(td, th) + :is(td, th) {
+  padding-left: 14px;
+}
 .bench-charts table + p {
   margin-top: 17px;
   color: var(--text);
@@ -317,5 +321,37 @@
   }
   .benchmarks h1 span {
     display: block;
+  }
+}
+
+/* Paired changes across repeated runs. */
+.bench-repeat {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 7%;
+  align-items: start;
+  margin-top: 40px;
+}
+.bench-repeat caption {
+  font: 650 16px/1.5 Manrope, sans-serif;
+  letter-spacing: 0;
+  padding-bottom: 9px;
+}
+.bench-repeat :is(th, td) {
+  padding: 8px 3px;
+}
+.bench-repeat td {
+  white-space: nowrap;
+}
+@media (max-width: 860px) {
+  .bench-repeat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    margin-top: 32px;
+  }
+}
+@media (max-width: 480px) {
+  .bench-repeat :is(th, td):nth-child(4) {
+    display: none;
   }
 }

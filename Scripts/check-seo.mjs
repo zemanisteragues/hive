@@ -102,7 +102,7 @@ test('both Mac download buttons serve the advertised ZIP and its matching checks
   assert.equal(await page.locator('#zipSize').innerText(), (length / 1e6).toFixed(2) + ' MB')
 })
 
-test('Windows test download has its own checksum and visible prerequisites and signing status', async () => {
+test('Windows download has its own checksum and visible prerequisites and signing status', async () => {
   await page.goto(origin + '/')
   const section = page.locator('#windows')
   const copy = await section.innerText()
@@ -112,7 +112,7 @@ test('Windows test download has its own checksum and visible prerequisites and s
   const zip = new URL(await section.locator('a[href$=".zip"][download]').evaluate(link => link.href))
   assert.equal(zip.href, origin + '/downloads/Hive-Windows-x64-preview.zip')
   const version = (await readFile(new URL('../Windows/VERSION',web),'utf8')).trim()
-  assert.ok(copy.includes('Test preview ' + version), 'Outdated Windows preview version')
+  assert.ok(copy.includes('Version ' + version), 'Outdated Windows version')
   await checkArchive(zip, '#windows')
 })
 
@@ -204,7 +204,7 @@ function checkSchema(path, { schema, canonical, heading, links, copy }) {
       const dataset = typed('Dataset')
       assert.equal(dataset?.name, heading.replace(/\s+/g, ' '))
       assert.equal(dataset.url, canonical)
-      assert.equal(dataset.distribution.length, path === '/benchmarks' ? 5 : 3)
+      assert.equal(dataset.distribution.length, path === '/benchmarks' ? 14 : 3)
       for (const { contentUrl, encodingFormat } of dataset.distribution) {
         const url = new URL(contentUrl)
         assert.equal(url.origin, publicOrigin)

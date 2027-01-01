@@ -1,0 +1,419 @@
+{
+  "environment": {
+    "chip": "Apple M1",
+    "ramGiB": 8,
+    "macOS": "26.4.1",
+    "versions": {
+      "node": "v22.22.0",
+      "playwright": "1.65.2",
+      "canvas-lite": "2.61.0",
+      "webgl2": "2.61.0"
+    },
+    "chrome": "159.0.8154.113"
+  },
+  "settings": {
+    "layers": [
+      240,
+      500
+    ],
+    "throttles": [
+      1,
+      4
+    ],
+    "settleMs": 1000,
+    "sampleMs": 4000,
+    "rounds": 3,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    }
+  },
+  "runs": [
+    {
+      "editor": "baseline",
+      "round": 1,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 235,
+      "updateHz": 58.66347138006407,
+      "p95Ms": 20.7,
+      "scriptMs": 0.9054255319148936,
+      "styleMs": 5.986114893617022,
+      "layoutMs": 0.20292765957446812,
+      "mainThreadMs": 9.885497872340427
+    },
+    {
+      "editor": "baseline",
+      "round": 1,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 111,
+      "updateHz": 27.719508540770374,
+      "p95Ms": 42.3,
+      "scriptMs": 1.853855855855856,
+      "styleMs": 12.553171171171172,
+      "layoutMs": 0.2541891891891892,
+      "mainThreadMs": 18.879927927927927
+    },
+    {
+      "editor": "baseline",
+      "round": 1,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 105,
+      "updateHz": 25.827081539786004,
+      "p95Ms": 47.7,
+      "scriptMs": 3.5591904761904765,
+      "styleMs": 23.099980952380953,
+      "layoutMs": 0.7854476190476193,
+      "mainThreadMs": 38.25353333333332
+    },
+    {
+      "editor": "baseline",
+      "round": 1,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 56,
+      "updateHz": 13.516122803668933,
+      "p95Ms": 81.2,
+      "scriptMs": 7.425250000000003,
+      "styleMs": 46.371303571428584,
+      "layoutMs": 1.0785178571428577,
+      "mainThreadMs": 72.43625000000002
+    },
+    {
+      "editor": "studio",
+      "round": 1,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 228,
+      "updateHz": 56.931681981452584,
+      "p95Ms": 21.2,
+      "scriptMs": 0.9192280701754387,
+      "styleMs": 0.20065789473684212,
+      "layoutMs": 0.19103508771929822,
+      "mainThreadMs": 4.076021929824561
+    },
+    {
+      "editor": "studio",
+      "round": 1,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 110,
+      "updateHz": 27.45675561024118,
+      "p95Ms": 40.5,
+      "scriptMs": 1.9227181818181822,
+      "styleMs": 0.39039999999999997,
+      "layoutMs": 0.25117272727272727,
+      "mainThreadMs": 6.5280454545454525
+    },
+    {
+      "editor": "studio",
+      "round": 1,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 241,
+      "updateHz": 60.00248972986431,
+      "p95Ms": 18.3,
+      "scriptMs": 3.058780082987552,
+      "styleMs": 0.7132448132780083,
+      "layoutMs": 0.6889834024896264,
+      "mainThreadMs": 14.453917012448136
+    },
+    {
+      "editor": "studio",
+      "round": 1,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 122,
+      "updateHz": 30.39513677802523,
+      "p95Ms": 38.5,
+      "scriptMs": 6.641459016393444,
+      "styleMs": 1.4794590163934431,
+      "layoutMs": 0.9388606557377049,
+      "mainThreadMs": 24.68566393442622
+    },
+    {
+      "editor": "studio",
+      "round": 2,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 237,
+      "updateHz": 59.18489661407728,
+      "p95Ms": 18.8,
+      "scriptMs": 0.8958691983122363,
+      "styleMs": 0.193042194092827,
+      "layoutMs": 0.1845400843881857,
+      "mainThreadMs": 3.987675105485232
+    },
+    {
+      "editor": "studio",
+      "round": 2,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 113,
+      "updateHz": 28.21966386126504,
+      "p95Ms": 41.3,
+      "scriptMs": 1.8722477876106192,
+      "styleMs": 0.36953982300884947,
+      "layoutMs": 0.24571681415929203,
+      "mainThreadMs": 6.7664513274336295
+    },
+    {
+      "editor": "studio",
+      "round": 2,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 235,
+      "updateHz": 57.09565344186235,
+      "p95Ms": 20.9,
+      "scriptMs": 3.8052851063829785,
+      "styleMs": 0.7629744680851063,
+      "layoutMs": 0.800927659574468,
+      "mainThreadMs": 16.307161702127658
+    },
+    {
+      "editor": "studio",
+      "round": 2,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 121,
+      "updateHz": 29.76556542257025,
+      "p95Ms": 39.2,
+      "scriptMs": 7.788628099173554,
+      "styleMs": 1.495462809917356,
+      "layoutMs": 1.0301157024793397,
+      "mainThreadMs": 25.847834710743797
+    },
+    {
+      "editor": "baseline",
+      "round": 2,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 233,
+      "updateHz": 57.70040365569538,
+      "p95Ms": 19.8,
+      "scriptMs": 1.0730987124463518,
+      "styleMs": 6.29930042918455,
+      "layoutMs": 0.22925751072961378,
+      "mainThreadMs": 10.88489270386266
+    },
+    {
+      "editor": "baseline",
+      "round": 2,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 108,
+      "updateHz": 26.887074287910647,
+      "p95Ms": 45.5,
+      "scriptMs": 2.0512314814814814,
+      "styleMs": 14.048972222222222,
+      "layoutMs": 0.3200925925925926,
+      "mainThreadMs": 21.77985185185185
+    },
+    {
+      "editor": "baseline",
+      "round": 2,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 99,
+      "updateHz": 24.308795364354307,
+      "p95Ms": 52.8,
+      "scriptMs": 3.7776868686868688,
+      "styleMs": 23.293404040404045,
+      "layoutMs": 0.7831414141414144,
+      "mainThreadMs": 40.65281818181819
+    },
+    {
+      "editor": "baseline",
+      "round": 2,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 56,
+      "updateHz": 13.48520239847828,
+      "p95Ms": 88.9,
+      "scriptMs": 7.356392857142853,
+      "styleMs": 46.17114285714287,
+      "layoutMs": 1.0233035714285712,
+      "mainThreadMs": 72.29623214285711
+    },
+    {
+      "editor": "baseline",
+      "round": 3,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 234,
+      "updateHz": 58.42988413972886,
+      "p95Ms": 20.2,
+      "scriptMs": 0.8991196581196581,
+      "styleMs": 6.023854700854701,
+      "layoutMs": 0.20647435897435895,
+      "mainThreadMs": 10.009538461538462
+    },
+    {
+      "editor": "baseline",
+      "round": 3,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 113,
+      "updateHz": 28.117146482618242,
+      "p95Ms": 42.5,
+      "scriptMs": 1.9449823008849565,
+      "styleMs": 12.693230088495573,
+      "layoutMs": 0.2638141592920353,
+      "mainThreadMs": 19.437725663716815
+    },
+    {
+      "editor": "baseline",
+      "round": 3,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 104,
+      "updateHz": 25.70122327937724,
+      "p95Ms": 43.2,
+      "scriptMs": 3.371163461538461,
+      "styleMs": 22.66602884615385,
+      "layoutMs": 0.7704615384615384,
+      "mainThreadMs": 38.44941346153847
+    },
+    {
+      "editor": "baseline",
+      "round": 3,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 59,
+      "updateHz": 14.25844027151214,
+      "p95Ms": 83.9,
+      "scriptMs": 6.472118644067798,
+      "styleMs": 45.3406779661017,
+      "layoutMs": 0.9244576271186442,
+      "mainThreadMs": 68.70494915254241
+    },
+    {
+      "editor": "studio",
+      "round": 3,
+      "layers": 240,
+      "throttle": 1,
+      "updates": 240,
+      "updateHz": 59.94455129023518,
+      "p95Ms": 17.5,
+      "scriptMs": 0.8823083333333333,
+      "styleMs": 0.19080416666666666,
+      "layoutMs": 0.180225,
+      "mainThreadMs": 3.910345833333334
+    },
+    {
+      "editor": "studio",
+      "round": 3,
+      "layers": 500,
+      "throttle": 1,
+      "updates": 107,
+      "updateHz": 26.721274629693443,
+      "p95Ms": 41.8,
+      "scriptMs": 1.8647570093457948,
+      "styleMs": 0.3751214953271027,
+      "layoutMs": 0.24007476635514022,
+      "mainThreadMs": 6.63255140186916
+    },
+    {
+      "editor": "studio",
+      "round": 3,
+      "layers": 240,
+      "throttle": 4,
+      "updates": 231,
+      "updateHz": 57.55288138144009,
+      "p95Ms": 21.4,
+      "scriptMs": 3.7741298701298702,
+      "styleMs": 0.779147186147186,
+      "layoutMs": 0.7387402597402596,
+      "mainThreadMs": 15.914696969696971
+    },
+    {
+      "editor": "studio",
+      "round": 3,
+      "layers": 500,
+      "throttle": 4,
+      "updates": 121,
+      "updateHz": 30.090520242356803,
+      "p95Ms": 40.2,
+      "scriptMs": 6.5759173553719,
+      "styleMs": 1.2730330578512394,
+      "layoutMs": 0.8780991735537187,
+      "mainThreadMs": 22.535107438016517
+    }
+  ],
+  "summary": [
+    {
+      "editor": "baseline",
+      "layers": 240,
+      "throttle": 1,
+      "updateHz": 58.42988413972886,
+      "p95Ms": 20.2,
+      "styleMs": 6.023854700854701,
+      "mainThreadMs": 10.009538461538462
+    },
+    {
+      "editor": "studio",
+      "layers": 240,
+      "throttle": 1,
+      "updateHz": 59.18489661407728,
+      "p95Ms": 18.8,
+      "styleMs": 0.193042194092827,
+      "mainThreadMs": 3.987675105485232
+    },
+    {
+      "editor": "baseline",
+      "layers": 500,
+      "throttle": 1,
+      "updateHz": 27.719508540770374,
+      "p95Ms": 42.5,
+      "styleMs": 12.693230088495573,
+      "mainThreadMs": 19.437725663716815
+    },
+    {
+      "editor": "studio",
+      "layers": 500,
+      "throttle": 1,
+      "updateHz": 27.45675561024118,
+      "p95Ms": 41.3,
+      "styleMs": 0.3751214953271027,
+      "mainThreadMs": 6.63255140186916
+    },
+    {
+      "editor": "baseline",
+      "layers": 240,
+      "throttle": 4,
+      "updateHz": 25.70122327937724,
+      "p95Ms": 47.7,
+      "styleMs": 23.099980952380953,
+      "mainThreadMs": 38.44941346153847
+    },
+    {
+      "editor": "studio",
+      "layers": 240,
+      "throttle": 4,
+      "updateHz": 57.55288138144009,
+      "p95Ms": 20.9,
+      "styleMs": 0.7629744680851063,
+      "mainThreadMs": 15.914696969696971
+    },
+    {
+      "editor": "baseline",
+      "layers": 500,
+      "throttle": 4,
+      "updateHz": 13.516122803668933,
+      "p95Ms": 83.9,
+      "styleMs": 46.17114285714287,
+      "mainThreadMs": 72.29623214285711
+    },
+    {
+      "editor": "studio",
+      "layers": 500,
+      "throttle": 4,
+      "updateHz": 30.090520242356803,
+      "p95Ms": 39.2,
+      "styleMs": 1.4794590163934431,
+      "mainThreadMs": 24.68566393442622
+    }
+  ]
+}

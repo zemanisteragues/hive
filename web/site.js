@@ -214,3 +214,12 @@ switcher('[data-shot]', (b) => {
     : 'Connect clips with states and transitions. Set a trigger to jump on a click or change expression on hover.'
 })
 document.querySelector('#editor .switch').hidden = false
+
+// Without JavaScript the three code examples appear one after the other.
+const snippets = new Map([...$('snippets').children].map((panel) => [panel.dataset.snippet, panel]))
+function selectCode(button) {
+  $('snippets').replaceChildren(snippets.get(button.dataset.code))
+}
+selectCode(document.querySelector('[data-code][aria-pressed="true"]'))
+switcher('[data-code]', selectCode)
+document.querySelector('#embed .switch').hidden = false

@@ -3,6 +3,7 @@
 // enhance this markup without fetching JSON or rebuilding download links.
 import assert from 'node:assert/strict'
 import { readFileSync, statSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 
 const file = (path) => new URL('../web/' + path, import.meta.url)
 const read = (path) => readFileSync(file(path), 'utf8')
@@ -84,11 +85,55 @@ ${rows.join('\n')}
           </div>`
 }
 
+// Four headline numbers, each read from the file it describes.
+function facts() {
+  const player = gzipSync(readFileSync(file('players/runtime.js')), { level: 9 }).length
+  const saved = samples.map(({ hiveBytes, packBytes }) => 100 * (1 - packBytes / hiveBytes))
+  const zip = statSync(file('downloads/Hive-0.4.0-preview-macOS-arm64.zip')).size
+  return [
+    [(player / 1000).toFixed(1) + ' kB', 'for the shared web player, gzipped'],
+    [Math.round(Math.min(...saved)) + '–' + Math.round(Math.max(...saved)) + '% smaller', 'as a HivePack than as project JSON'],
+    [size(zip), 'for the whole Mac editor download'],
+    ['0 uploads', 'because projects stay on your device'],
+  ].map(([value, label]) => `          <p><b>${value}</b>${label}</p>`)
+}
+
+// Median CPU time of each player in the Pip Patrol game, from the published study.
+function proof() {
+  const { game, date } = JSON.parse(read('benchmarks/data/results.json'))
+  const engines = [['hive', 'Hive'], ['webgl2', 'Rive WebGL2'], ['canvas-lite', 'Rive Canvas Lite']]
+  const median = list => {
+    const sorted = [...list].sort((a, b) => a - b), middle = sorted.length >> 1
+    return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2
+  }
+  const rows = engines.map(([engine, label]) => {
+    const runs = game.runs.filter(run => run.engine === engine).map(run => run.cpuMsPerSec)
+    assert.ok(runs.length >= 3, 'Expected at least three game runs for ' + engine)
+    return { label, runs: runs.length, value: median(runs) }
+  })
+  assert.ok(rows.every(row => row.runs === rows[0].runs), 'Each player needs the same number of game runs')
+  const max = Math.max(...rows.map(row => row.value))
+  const { chip } = game.environment, chrome = game.environment.chrome.split('.')[0]
+  const day = new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return [
+    ...rows.map(({ label, value }) => `              <p class="meter">
+                <span>${label}</span>
+                <span class="bar"><b style="width:${(100 * value / max).toFixed(2)}%"></b></span>
+                <span class="size">${value.toFixed(0)} ms/s</span>
+              </p>`),
+    `              <p class="proof-note">
+                Process CPU milliseconds per second while playing Pip Patrol. Lower is better. Median of ${rows[0].runs} runs
+                each in Chrome ${chrome} on an ${chip}, ${day}. Single runs overlap, so treat small gaps with care.
+                <a href="/benchmarks/expanded">See every run and the method</a>.
+              </p>`,
+  ]
+}
+
 assert.deepEqual(samples.map(({ id }) => id).sort(), [...scenes.keys()].sort())
 assert.deepEqual(Object.keys(sizes).sort(), [...comparisons.keys()].sort())
 const original = read('index.html')
 let html = original
-for (const [id, blocks] of [['gallery', samples.map(card)], ['bars', [...comparisons].map(comparison)]]) {
+for (const [id, blocks] of [['facts', facts()], ['gallery', samples.map(card)], ['bars', [...comparisons].map(comparison)], ['proof', proof()]]) {
   const start = `<div id="${id}">`
   const end = `</div><!-- end ${id} -->`
   const from = html.indexOf(start)

@@ -17,7 +17,7 @@ function initialize(db) {
   function renderBrowsers() {
     const count = Number(id('count').value)
     const subset = db.browsers.runs.filter((row) => row.n === count)
-    const engineNames = { chrome: 'Chrome 159', firefox: 'Firefox 159', webkit: 'Playwright WebKit 27.2' }
+    const engineNames = browserNames
     const [label, unit, precision] = specs[metric]
     const other = metric === 'cpuMsPerSec' ? 'medianHz' : 'cpuMsPerSec'
     const measures = [metric, other]
@@ -177,11 +177,7 @@ function initialize(db) {
     const a = db.interaction.runs,
       passed = a.reduce((n, r) => n + r.passed, 0)
     const good = a.filter((r) => r.success).length
-    const rows = [
-      ['chrome', 'Chrome 159'],
-      ['firefox', 'Firefox 159'],
-      ['webkit', 'Playwright WebKit 27.2'],
-    ].map(([b, name]) => {
+    const rows = Object.entries(browserNames).map(([b, name]) => {
       const results = players.map((e) => {
         const r = a.find((t) => t.engine === e && t.browser === b)
         return '<td>' + r.passed + '/18' + (r.success ? '' : ' · review') + '</td>'
@@ -198,6 +194,14 @@ function initialize(db) {
       ' of 9 combinations passed all input, control and page error checks. The raw JSON includes every expected and observed state.'
   }
 
+  // Every label and sentence below reads the loaded measurements, so a new
+  // series cannot leave an earlier number on the page.
+  const major = (version) => String(version).split('.')[0]
+  const browserNames = {
+    chrome: 'Chrome ' + major(db.browsers.versions.chrome),
+    firefox: 'Firefox ' + major(db.browsers.versions.firefox),
+    webkit: 'Playwright WebKit ' + db.browsers.versions.webkit,
+  }
   const players = ['hive', 'canvas-lite', 'webgl2']
   const engines = ['css', 'waapi', 'motion', 'hive', 'gsap', 'lottie', 'canvas-lite']
   const names = {
@@ -209,7 +213,7 @@ function initialize(db) {
     motion: 'Motion mini',
     gsap: 'GSAP',
     lottie: 'Lottie Light SVG',
-    candidate: 'Experimental Hive',
+    candidate: 'Hive 0.4.0',
   }
   const colors = {
     hive: '#c3a8ff',
@@ -285,7 +289,7 @@ function initialize(db) {
     scale: {
       title: 'Chrome character grids',
       name: 'Chrome grids',
-      sub: '90 earlier Chrome trials · 6 per layout and player',
+      sub: db.grids.runs.length + ' Chrome trials · 6 per layout and player',
       metrics: [
         'medianHz',
         'firstMs',
@@ -303,14 +307,14 @@ function initialize(db) {
     loader: {
       title: 'Three bouncing dots',
       name: 'Loaders',
-      sub: '7 implementations · 1,512 dot positions checked',
+      sub: '7 implementations · ' + (db.dots.poses.length + db.motion.poses.length).toLocaleString('en-US') + ' dot positions checked',
       metrics: ['cpuMsPerSec', 'rssDelta', 'p95', 'count', 'first', 'cached'],
       engines,
     },
     art: {
       title: 'Seven exported artworks',
       name: 'File sizes',
-      sub: '922 layers · 6,825 keyframes',
+      sub: db.catalog.scenarios.All.layers.toLocaleString('en-US') + ' layers · ' + db.catalog.scenarios.All.keyframes.toLocaleString('en-US') + ' keyframes',
       metrics: ['firstKB', 'cachedKB'],
       groups: examples,
       engines: players,
@@ -318,7 +322,7 @@ function initialize(db) {
     game: {
       title: 'Pip Patrol',
       name: 'Game',
-      sub: '9 characters · 18 games · 216 actions',
+      sub: '9 characters · ' + db.game.runs.length + ' games · ' + db.game.runs.length * 12 + ' actions',
       metrics: ['cpuMsPerSec', 'rssDelta', 'p95', 'count', 'slowestHz'],
       engines: players,
     },
@@ -331,9 +335,9 @@ function initialize(db) {
       engines: players,
     },
     lab: {
-      title: 'Can we reduce canvas work?',
-      name: 'Experiment',
-      sub: 'Isolated Hive build · 36 drawing tests · 8 games',
+      title: 'What changed since 0.4.0?',
+      name: 'Since 0.4.0',
+      sub: 'Hive 0.4.0 and the update · ' + db.draw.runs.length + ' drawing tests · ' + db.paired.runs.length + ' games',
       metrics: ['meanMs', 'medianMs', 'p95Ms', 'gameCPU', 'gameRAM'],
       groups: poses,
       engines: ['hive', 'candidate'],
@@ -369,7 +373,6 @@ function initialize(db) {
   function note(section, m) {
     const grid = (e, k, metric) => med(samples('scale', k, e, metric))
     const value = (e, k = m) => med(samples(section, null, e, k))
-    const diff = (a, b) => fmt(100 * (1 - a / b), 1) + '%'
     if (section === 'scale') {
       const thousand = (e, k) => grid(e, 'thousand', k)
       const h = thousand('hive', m),
@@ -389,14 +392,14 @@ function initialize(db) {
         ]
       if (m === 'cpuMsPerSec')
         return [
-          `At 100 staggered characters Hive used ${diff(staggered, gl)} less CPU than WebGL2.`,
-          `Both recorded a median of 60 clock changes per second. Hive used less CPU in ${paired} of 6 paired rounds. At 1,000 characters the order changed. Hive used ${times[0]} ms/s, WebGL2 ${times[2]} and Canvas Lite ${times[1]}, at different clock rates.`,
+          `At 100 staggered characters Hive used ${fmt(staggered, 0)} ms/s of CPU and WebGL2 used ${fmt(gl, 0)}.`,
+          `Their median clocks changed ${fmt(grid('hive', 'phases', 'medianHz'))} and ${fmt(grid('webgl2', 'phases', 'medianHz'))} times per second. Hive used less CPU in ${paired} of 6 paired rounds. At 1,000 characters Hive used ${times[0]} ms/s, WebGL2 ${times[2]} and Canvas Lite ${times[1]}, at different clock rates.`,
           'Total CPU includes Chrome’s rendering processes. Multiple cores can consume over 1,000 ms of CPU in one second.',
         ]
       if (m === 'rssDelta')
         return [
           `At 1,000 characters Hive added ${times[0]} MiB of renderer memory.`,
-          `That was ${diff(h, w)} less than WebGL2 and ${diff(h, c)} less than Canvas Lite in this test.`,
+          `WebGL2 added ${times[2]} MiB and Canvas Lite added ${times[1]} MiB in this test.`,
           'We sampled resident memory at the end of playback. GPU allocations are excluded.',
         ]
       if (m === 'firstMs')
@@ -430,11 +433,12 @@ function initialize(db) {
       ]
     }
     if (section === 'loader') {
+      const bytes = (e) => fmt((db.dots.costs[e] || db.motion.costs[e])[m], 0)
       if (m === 'first' || m === 'cached')
         return [
           m === 'first'
-            ? 'CSS needed 269 bytes. Hive needed 6,182 bytes with its player.'
-            : 'With the player cached, Rive needed 202 bytes for the new asset.',
+            ? `CSS needed ${bytes('css')} bytes. Hive needed ${bytes('hive')} bytes with its player.`
+            : `With the player cached, Rive needed ${bytes('canvas-lite')} bytes for the new asset and Hive needed ${bytes('hive')}.`,
           'CSS and the Web Animations API use browser features directly. Hive and Rive use exported assets, while GSAP and Motion run hand-coded animation instructions.',
           'Gzip level 9 per resource. The cached case counts a new animation only. Select Browser CPU to compare playback.',
         ]
@@ -442,13 +446,13 @@ function initialize(db) {
       const low = value(rank[0])
       if (m === 'cpuMsPerSec')
         return [
-          `Hive used ${diff(value('hive'), value('lottie'))} less CPU than Lottie Light SVG for these 25 loaders.`,
-          `Motion mini had the lowest median. Its range overlapped those of Hive, CSS and the Web Animations API. Hive’s median was ${diff(value('hive'), value('canvas-lite'))} below Rive Canvas Lite’s.`,
-          'Seven trials per implementation with each player occupying every run position once. All 1,225 loader tiles passed the motion check.',
+          `${names[rank[0]]} had the lowest median CPU time for these 25 loaders at ${fmt(low, 0)} ms/s.`,
+          `Hive used ${fmt(value('hive'), 0)} ms/s, Lottie Light SVG ${fmt(value('lottie'), 0)} and Rive Canvas Lite ${fmt(value('canvas-lite'), 0)}. Check the ranges in the table before ranking implementations with similar medians.`,
+          `Seven trials per implementation with each player occupying every run position once. All ${fmt(db.playback.runs.length * 25, 0)} loader tiles passed the motion check.`,
         ]
       if (m === 'count' && engines.every((e) => samples('loader', null, e, m).every((n) => n === 0)))
         return [
-          'No page callback gaps exceeded 25 ms in any of the 49 runs.',
+          `No page callback gaps exceeded 25 ms in any of the ${db.playback.runs.length} runs.`,
           'Every group of 25 loaders also passed a separate motion check. The comparison does not distinguish the implementations on this metric.',
           'Each measurement lasted about 2.5 seconds after warm-up.',
         ]
@@ -461,13 +465,16 @@ function initialize(db) {
       ]
     }
     if (section === 'art') {
+      const library = (e, k) => fmt(db.catalog.scenarios.All[e][k] / 1000, 2)
+      const files = Object.values(db.catalog.assets)
+      const smaller = files.filter((a) => a['canvas-lite'].cached < a.hive.cached).length
       return [
         m === 'firstKB'
-          ? 'The seven artworks and Hive player took 98.76 kB on first download.'
-          : 'Rive had smaller cached-player assets for five of seven individual artworks.',
+          ? `The ${files.length} artworks and Hive player took ${library('hive', 'first')} kB on first download.`
+          : `Rive had smaller cached-player assets for ${smaller} of ${files.length} individual artworks.`,
         m === 'firstKB'
-          ? 'The same library with Rive Canvas Lite took 544.30 kB. WebGL2 took 1,382.47 kB. Each runtime is counted once.'
-          : 'Hive’s smaller Chase export changed the combined result. The full library needed 93.20 kB for Hive and 96.48 kB for either Rive player.',
+          ? `The same library with Rive Canvas Lite took ${library('canvas-lite', 'first')} kB. WebGL2 took ${library('webgl2', 'first')} kB. Each runtime is counted once.`
+          : `The full library needed ${library('hive', 'cached')} kB for Hive and ${library('canvas-lite', 'cached')} kB for either Rive player.`,
         'Chase is a single scene. Piplo contains six other artworks. The table breaks out every file. This test compares bytes and structural checks only.',
       ]
     }
@@ -477,32 +484,41 @@ function initialize(db) {
         m === 'cpuMsPerSec' || m === 'rssDelta'
           ? `${names[ordered[0]]} recorded the lowest median ${m === 'rssDelta' ? 'increase in renderer memory' : 'browser CPU use'}.`
           : 'Every game reached the same final state.',
-        'All 216 scripted actions succeeded. The test checked movement in all nine tiles, state transitions and the final score of 2,400 in every game.',
+        `All ${db.game.runs.length * 12} scripted actions succeeded. The test checked movement in all nine tiles, state transitions and the final score of 2,400 in every game.`,
         'Six runs per player with all six player orders. Only Hive and Rive had equivalent state machines for this game.',
       ]
     }
-    if (section === 'cleanup')
+    if (section === 'cleanup') {
+      const hive = db.lifecycle.runs.find((r) => r.engine === 'hive').samples
+      const at = (mounts, k, d) => fmt(hive.find((sample) => sample.mounts === mounts)[k], d)
       return [
-        'All 900 temporary characters jumped and were removed.',
-        'One control character stayed active. Hive’s DOM count rose from 240 to 470 by 50 mounts and then held steady. Renderer memory continued to grow from 27.0 to 34.6 MiB between mounts 50 and 300.',
+        `All ${db.lifecycle.runs.length * 300} temporary characters jumped and were removed.`,
+        `One control character stayed active. Hive’s DOM count was ${at(0, 'nodes', 0)} at the start, ${at(50, 'nodes', 0)} after 50 mounts and ${at(300, 'nodes', 0)} after 300. Its renderer memory read ${at(50, 'rendererMiB', 1)} MiB at 50 mounts and ${at(300, 'rendererMiB', 1)} MiB at 300.` +
+          (hive.some((sample) => sample.rendererMiB < 0)
+            ? ' A negative reading means resident memory fell below the blank page, which happens when the system reclaims pages during the session.'
+            : ''),
         'One short session per player. Forced garbage collection affects memory readings. A longer soak would be needed to look for slow leaks.',
       ]
+    }
     if (m.startsWith('game')) {
       const a = samples('lab', null, 'hive', m),
         b = samples('lab', null, 'candidate', m)
-      const lower = b.filter((x, i) => x < a[i]).length
+      const lower = a.filter((x, i) => x < b[i]).length
       const overlap = Math.max(Math.min(...a), Math.min(...b)) <= Math.min(Math.max(...a), Math.max(...b))
       return [
-        `The experimental player used less ${m === 'gameCPU' ? 'browser CPU' : 'renderer memory'} in ${lower} of four paired runs.`,
-        `Both builds scored 2,400 in all eight games. ${overlap ? 'The ranges overlap, so the difference in medians is inconclusive.' : 'The ranges did not overlap in this small sample.'}`,
-        'The two Hive builds alternated which ran first. Neither set of results is included in the competitor chart.',
+        `The update used less ${m === 'gameCPU' ? 'browser CPU' : 'renderer memory'} than Hive 0.4.0 in ${lower} of ${a.length} paired runs.`,
+        `Both builds scored 2,400 in all ${a.length + b.length} games. ${overlap ? 'The ranges overlap, so the difference in medians is inconclusive.' : 'The ranges did not overlap in this small sample.'}`,
+        'The two Hive builds alternated which ran first. These runs are separate from the competitor chart.',
       ]
     }
-    const delta = poses.map(([k]) => med(samples('lab', k, 'candidate', m)) - med(samples('lab', k, 'hive', m)))
+    const delta = poses.map(([k]) => med(samples('lab', k, 'hive', m)) - med(samples('lab', k, 'candidate', m)))
+    const match = db.parity.summary
     return [
-      'Both builds matched across 36 screenshot pairs.',
-      `The experiment reduced the number of canvas save and restore pairs for a full idle draw from 171 to 81. Its median was lower in ${delta.filter((n) => n < 0).length} of three pose layouts for this metric.`,
-      'This isolated test times batches of 100 synchronous advance calls. Browser compositing happens later. The experimental code is separate from Hive and all competitor comparisons.',
+      match.differingPixels
+        ? `${fmt(match.differingPixels, 0)} of ${fmt(match.totalPixels, 0)} compared pixels differed between the builds, by at most ${match.maximumChannelDelta} of 255 levels.`
+        : `Both builds matched across ${match.pairs} screenshot pairs.`,
+      `Hive 0.4.0 saved and restored the canvas state for every group it drew. The update tracks each transform itself and makes neither call. Its median was lower in ${delta.filter((n) => n < 0).length} of three pose layouts for this metric.`,
+      'This isolated test times batches of 100 synchronous advance calls. Browser compositing happens later.',
     ]
   }
   function render() {
