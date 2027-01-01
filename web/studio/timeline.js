@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id)
 const percent = (n,d) => (100*n/d) + '%'
 
 export function timeline(app) {
-  const rows = $('rows'), tracks = $('tracks'), scale = $('scale'), ticks = $('ticks')
+  const rows = $('rows'), tracks = $('tracks'), scale = $('scale'), ticks = $('ticks'), playhead = $('playhead')
   let cursor = null, animation = null
   function ruler() {
     const { duration } = app.state.clip
@@ -26,7 +26,9 @@ export function timeline(app) {
   new ResizeObserver(ruler).observe(scale)
   function tick() {
     const { frame, clip } = app.state
-    tracks.style.setProperty('--pos',percent(frame,clip.duration))
+    // Position the playhead itself. A custom property on #tracks would be
+    // inherited by every timeline row and restyle all of them on each frame.
+    playhead.style.left = percent(frame,clip.duration)
     $('scrub').value = frame
     $('scrub').setAttribute('aria-valuetext','Frame ' + frame + ' of ' + clip.duration)
     if (document.activeElement !== $('frame')) $('frame').value = frame

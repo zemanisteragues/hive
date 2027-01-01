@@ -1,6 +1,6 @@
 # Hive Studio
 
-[Open Studio in your browser](https://hive.vimanyusharma.com/studio) or [download the Windows test preview](https://hive.vimanyusharma.com/#windows). Both run the same editor. The Windows ZIP includes its own copy of the web files for offline use. See [Windows setup](../Windows/README.md) for prerequisites and signing status.
+[Open Studio in your browser](https://hive.vimanyusharma.com/studio) or [download Hive Studio for Windows](https://hive.vimanyusharma.com/#windows). Both run the same editor. The Windows ZIP includes its own copy of the web files for offline use. See [Windows setup](../Windows/README.md) for prerequisites and signing status.
 
 ## First animation
 
@@ -16,7 +16,7 @@
 
 | Action | Method |
 | --- | --- |
-| New, open or return to the example | Open the Hive menu at the top left. You can also drop a project file onto the editor. |
+| New, open or return to the example | Open the Hive menu at the top left. You can also drop a project file onto the editor. The menu lists up to eight **recent projects**. Choose one to continue where you left it. |
 | Select, move or pan | **V** selects, arrow keys nudge, Shift + arrow moves ten units. **H** pans. Use the zoom controls or wheel. **0** fits the canvas. |
 | Draw | **R** adds a rectangle, **O** an ellipse, **T** text and **P** selects the freehand pen. Use the toolbar for polygons and stars. |
 | Resize or rotate | Drag a corner to scale around the center. Hold Shift for uniform scaling. Use the degree field for rotation. |
@@ -60,7 +60,7 @@ Choose **Hive → Import image or SVG** or drop a PNG, JPEG, WebP or static SVG 
 
 ## Projects and local storage
 
-The editor reads projects on the device. It keeps a quick-start draft in the current profile when local storage is available. With IndexedDB available, **Hive → Recover versions** also keeps the last edit per document per 30-second interval, up to 12 snapshots or 32 MiB across documents. Opening a recovery copy does not overwrite a project file. Delete removes a snapshot after confirmation. Clearing browser data also removes those versions. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
+The editor reads projects on the device. It keeps a quick-start draft in the current profile when local storage is available, so the project you had open returns when you reopen the editor. With IndexedDB available it also keeps the latest state of the last eight projects, up to 48 MiB, and lists them under **Recent projects** in the Hive menu. The example joins the list once you edit it. **Clear recent projects** removes those copies and leaves your files alone. With IndexedDB available, **Hive → Recover versions** also keeps the last edit per document per 30-second interval, up to 12 snapshots or 32 MiB across documents. Opening a recovery copy does not overwrite a project file. Delete removes a snapshot after confirmation. Clearing browser data also removes those versions. The website, the Windows app and a local development server have independent drafts. A different port, a different browser or a private window also has separate storage. Save editable copies before closing a private window, clearing site data or moving between devices.
 
 - **Local draft** means the current browser has a copy. Use **Save** and check the destination folder to keep a separate file. In a browser, a download cannot confirm that the file reached disk. Hive still warns before replacing edited work. On Windows choose a destination in the first Save dialog. Ctrl+S then reuses that destination until the project changes. Ctrl+Shift+S chooses another destination.
 - **Save a copy** means the draft could not be updated. Local storage may be disabled or full, or another tab may have changed the draft. Save under a distinct name before refreshing. Changes in different tabs do not merge.

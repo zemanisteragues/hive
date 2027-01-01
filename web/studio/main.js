@@ -2,6 +2,7 @@ import { Rig } from './rig.js'
 import { rigControls } from './rig-controls.js'
 import { createProject, decodeProject, parseProject, limits, retime, id } from './model.js'
 import { checkpoint, historyList, readCheckpoint, forgetCheckpoint } from './recovery.js'
+import { remember, recentList, readRecent, clearRecent } from './recent.js'
 import { exportPNG, exportSVG } from './render.js'
 import { example } from './example.js'
 import { Session } from './session.js'
@@ -56,6 +57,15 @@ matchMedia('(prefers-color-scheme: light)').onchange = () => {
 }
 let previousDraft = null
 let state
+// The entry for the open project in the recent list. It is found or created
+// on the first write. The built-in example joins the list once it is edited.
+let recentKey = null, recentWrites = Promise.resolve(), pristineExample = false
+const examples = new WeakSet()
+function sample() {
+  const project = example()
+  examples.add(project)
+  return project
+}
 try {
   if (primary) previousDraft = localStorage.getItem(draft)
   if (previousDraft) {
@@ -65,7 +75,10 @@ try {
 } catch {
   notice('The local draft could not be loaded. You can still open and save project files.')
 }
-state ??= new Session(example())
+if (!state) {
+  state = new Session(sample())
+  pristineExample = true
+}
 
 const app = {
   get state() { return state },
@@ -79,8 +92,17 @@ function status(message, error = false) {
   label.classList.toggle('error',error)
   document.body.dataset.dirty = String(state.dirty)
 }
+function keepRecent() {
+  if (pristineExample && !state.dirty) return
+  pristineExample = false
+  const entry = { board:state.project.boards[0].id, name:state.project.name, json:state.json }
+  // Writes run in order, so the first one settles the key for the rest.
+  recentWrites = recentWrites.then(async () => { recentKey = await remember({ key:recentKey, ...entry }) })
+    .catch(() => { /* The draft and version history still protect the work. */ })
+}
 function keepDraft() {
   const current = state.json
+  keepRecent()
   checkpoint(metadata.documentId,state.project.name,current).then(() => {
     if (!primary && current === state.json && state.dirty) status('Recovery copy')
   }).catch(() => {
@@ -317,6 +339,51 @@ for (const id of menus) {
 document.addEventListener('click',e => {
   if (!menus.includes(e.target.closest('button')?.id)) closeMenus()
 })
+function ago(time) {
+  const minutes = Math.floor((Date.now() - time) / 60000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return minutes + ' min'
+  if (minutes < 1440) return Math.floor(minutes / 60) + ' h'
+  if (minutes < 43200) return Math.floor(minutes / 1440) + ' d'
+  return new Date(time).toLocaleDateString()
+}
+// Fill the list each time the menu opens. Another tab may have changed it.
+async function showRecent() {
+  const list = $('recent-list')
+  delete list.dataset.loaded
+  try {
+    await recentWrites
+    const recent = await recentList()
+    list.replaceChildren(...recent.map(({ key, name, time }) => {
+      const button = document.createElement('button'), label = document.createElement('span'), when = document.createElement('small')
+      label.textContent = name
+      const current = key === recentKey
+      when.textContent = current ? 'open' : ago(time)
+      button.append(label,when)
+      button.title = name
+      if (current) button.ariaCurrent = 'true'
+      button.onclick = async () => {
+        if (current) return
+        try {
+          const project = await checkedImages(parseProject(await readRecent(key)))
+          replaceWith(project,false,undefined,key)
+        } catch { notice('This recent project could not be read. Open its .hive file instead.') }
+      }
+      return button
+    }))
+    $('recent').hidden = !recent.length
+  } catch { $('recent').hidden = true }
+  list.dataset.loaded = 'true'
+}
+$('file').addEventListener('click',() => { if (!$('file-menu').hidden) showRecent() })
+$('clear-recent').onclick = async () => {
+  try {
+    await recentWrites
+    await clearRecent()
+    // The open project returns to the list with its next edit.
+    recentKey = null
+  } catch { notice('The recent list could not be cleared.') }
+}
 organizer(app, showDialog, refresh, () => canvas.busy)
 interactionEditor(app, showDialog, () => canvas.busy)
 for (const b of all('[data-close]')) b.onclick = () => b.closest('dialog').close()
@@ -330,7 +397,7 @@ function showDialog(dialog, trigger) {
   dialog.showModal()
 }
 for (const b of all('[data-help]')) b.onclick = () => { time.stop(); showDialog($('guide'),b) }
-function replaceWith(project, recovered = false, onResult) {
+function replaceWith(project, recovered = false, onResult, key = null) {
   if (pendingSave || document.querySelector('dialog[open]')) {
     onResult?.('cancel')
     return notice('Finish saving or close the dialog before switching.')
@@ -342,6 +409,8 @@ function replaceWith(project, recovered = false, onResult) {
     resetAudio()
     state = new Session(project)
     metadata.documentId = token()
+    recentKey = key
+    pristineExample = examples.has(project)
     if (recovered) state.baseline = null
     keepDraft()
     refresh(true)
@@ -425,7 +494,7 @@ function settings(isNew) {
 }
 for (const b of all('[data-settings]')) b.onclick = () => settings(false)
 $('new').onclick = () => settings(true)
-$('sample').onclick = () => replaceWith(example())
+$('sample').onclick = () => replaceWith(sample())
 $('open').onclick = () => $('upload').click()
 $('import-image').onclick = () => $('image-input').click()
 $('image-input').onchange = e => { importImage(e.target.files[0]); e.target.value = '' }
@@ -599,4 +668,5 @@ document.addEventListener('keydown',e => {
 })
 refresh(true)
 status(previousDraft ? 'Local draft' : 'Example')
+keepRecent()
 document.body.dataset.ready = 'true'

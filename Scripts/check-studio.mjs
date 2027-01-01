@@ -462,6 +462,51 @@ test('editing after a download still requires confirmation before replacing the 
   await page.locator('#confirm[open]').waitFor()
 })
 
+test('the Hive menu lists recent projects, reopens one and keeps it after a reload', async t => {
+  const page = await open(t)
+  const recent = async () => {
+    await page.locator('#file').click()
+    await page.locator('#file-menu').waitFor()
+    // The list is read from storage after the menu opens.
+    await page.waitForFunction(() => document.querySelector('#recent-list').dataset.loaded === 'true')
+    const rows = await page.locator('#recent-list button').evaluateAll(buttons => buttons.map(button =>
+      [button.querySelector('span').textContent, button.querySelector('small').textContent]))
+    const shown = await page.locator('#recent').isVisible()
+    await page.keyboard.press('Escape')
+    return shown ? rows : null
+  }
+  // A fresh editor shows the example, which is not a recent project until edited.
+  assert.equal(await recent(), null)
+  const first = createProject('Harbour', 320, 200, 30, 60)
+  first.boards[0].layers.push(createLayer('rect', { name: 'Boat', x: 100, y: 100 }))
+  await upload(page, Buffer.from(JSON.stringify(first)), 'Harbour')
+  await upload(page, Buffer.from(JSON.stringify(createProject('Lighthouse', 320, 200, 30, 60))), 'Lighthouse')
+  assert.deepEqual(await recent(), [['Lighthouse', 'open'], ['Harbour', 'now']])
+
+  await page.locator('#file').click()
+  await page.locator('#recent-list button').filter({ hasText: 'Harbour' }).click()
+  await page.waitForFunction(() => document.querySelector('#project-name').value === 'Harbour')
+  assert.equal(await page.locator('#scene rect[data-layer]').count(), 1)
+  // An edit is kept in the entry, so the project reopens as it was left.
+  await page.locator('#add-rect').click()
+  assert.equal(await page.locator('#scene rect[data-layer]').count(), 2)
+  await page.reload()
+  await page.locator('body[data-ready=true]').waitFor()
+  assert.equal(await page.locator('#project-name').inputValue(), 'Harbour')
+  assert.equal(await page.locator('#scene rect[data-layer]').count(), 2)
+  assert.deepEqual(await recent(), [['Harbour', 'open'], ['Lighthouse', 'now']])
+
+  // Opening the same file again reuses its entry. The restored draft has edits, so Studio asks first.
+  await page.locator('#upload').setInputFiles({ name: 'Harbour.hive', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(first)) })
+  await page.locator('#replace').click()
+  await page.waitForFunction(() => document.querySelectorAll('#scene rect[data-layer]').length === 1)
+  assert.deepEqual(await recent(), [['Harbour', 'open'], ['Lighthouse', 'now']])
+
+  await page.locator('#file').click()
+  await page.locator('#clear-recent').click()
+  assert.equal(await recent(), null)
+})
+
 test('version history restores an earlier document with unavailable quick-draft storage', async t => {
   const page = await open(t,{noStorage:true})
   await blank(page,'Saved from history')

@@ -301,7 +301,7 @@ function checkLayer(layer, ids) {
   if (layer.type === 'path' && !validPath(layer.d)) throw Error('Invalid SVG path data.')
   if (layer.gradient != null) checkGradient(layer.gradient)
   for (const prop of properties) {
-    if (!coordinate(layer[prop])) throw Error('Invalid layer geometry.')
+    if (!coordinate(layer[prop])) throw Error('Invalid layer geometry: ' + prop + ' must be a finite number.')
   }
   if (layer.width < 0 || layer.height < 0 || layer.strokeWidth < 0 || layer.radius < 0 ||
       !inRange(layer.opacity, 0, 1) || !Number.isInteger(layer.sides) || !inRange(layer.sides, 3, 256) ||
@@ -310,7 +310,17 @@ function checkLayer(layer, ids) {
   }
 }
 
-function checkClip(clip, layerIds, clipIds) {
+// Name the layer, timeline or track that failed, so a generated project can
+// be fixed without searching the file for it.
+function located(kind, name, check) {
+  try { check() }
+  catch (error) {
+    if (typeof name === 'string' && name && validText(name)) error.message = kind + ' “' + name + '”: ' + error.message
+    throw error
+  }
+}
+
+function checkClip(clip, layerIds, clipIds, names = new Map()) {
   checkFields(clip, ['id', 'name', 'loop', 'fps', 'duration', 'tracks'], 'timeline')
   checkId(clip.id, clipIds)
   checkTiming(clip.fps, clip.duration)
@@ -319,7 +329,7 @@ function checkClip(clip, layerIds, clipIds) {
     throw Error('Invalid timeline settings or unsupported tracks.')
   }
   const trackIds = new Set(), keyIds = new Set(), targets = new Set()
-  for (const track of clip.tracks) {
+  for (const track of clip.tracks) located('Track', object(track) && (names.get(track.layerId) ?? track.layerId) + ' ' + track.prop, () => {
     checkFields(track, ['id', 'layerId', 'prop', 'keys'], 'track')
     checkId(track.id, trackIds)
     if (!properties.has(track.prop)) throw Error('Open this project in Hive for Mac to edit the animated property.')
@@ -333,12 +343,12 @@ function checkClip(clip, layerIds, clipIds) {
       checkFields(key, ['id', 'frame', 'value', 'easing'], 'keyframe')
       checkId(key.id, keyIds)
       if (!validFrame(clip, key.frame) || frames.has(key.frame) || !coordinate(key.value)) {
-        throw Error('Out-of-range or duplicate keyframe.')
+        throw Error('Out-of-range or duplicate keyframe at frame ' + key.frame + '.')
       }
       frames.add(key.frame)
       checkEasing(key.easing)
     }
-  }
+  })
 }
 
 export function validateProject(project) {
@@ -365,10 +375,11 @@ function checkBoard(board, boardIds) {
     throw Error('Studio supports up to 500 layers.')
   }
   const ids = new Set()
-  for (const layer of board.layers) checkLayer(layer, ids)
+  for (const layer of board.layers) located('Layer', layer?.name, () => checkLayer(layer, ids))
   validateRig(board.layers)
   const clipIds = new Set()
-  for (const clip of board.clips) checkClip(clip, ids, clipIds)
+  const names = new Map(board.layers.map(layer => [layer.id, layer.name]))
+  for (const clip of board.clips) located('Timeline', clip?.name, () => checkClip(clip, ids, clipIds, names))
   validateMachine(board.machine, clipIds, ids, {checkFields, checkId, validText, coordinate})
 }
 

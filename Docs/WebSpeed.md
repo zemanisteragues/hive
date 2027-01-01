@@ -97,6 +97,15 @@ The [crowd benchmark](../Scripts/benchmark-crowd-updates.mjs) checks that the as
 
 The first command measures unrestricted playback. The second requests 30 manual steps over three seconds for each variant. Compare achieved rates alongside browser CPU time in ms per wall-clock second. Values above 1,000 are possible across multiple cores. Playback clock changes do not verify displayed frames, and CPU time alone cannot establish battery savings.
 
+Two further paired tests cover pages outside the crowd and the browser editor. The [workload test](../Scripts/benchmark-player-workloads.mjs) compares 100 independently timed players, 100 synchronized players, one visible player, and players and a grid mounted 3,000 pixels below the viewport. The [editor test](../Scripts/benchmark-studio-playback.mjs) plays the Windows probe scene at 240 and 500 layers in two copies of Studio, at full speed and with Chrome's 4× CPU throttle. It reports update rate and main-thread time per update in headless Chrome on the host. It says nothing about WebView2 or Windows.
+
+```sh
+node Scripts/benchmark-player-workloads.mjs
+mkdir -p .build/comparison/previous
+git archive 1dee9ae Studio | tar -x -C .build/comparison/previous
+HIVE_STUDIO_BASELINE=.build/comparison/previous/Studio node Scripts/benchmark-studio-playback.mjs
+```
+
 For Firefox and WebKit, keep the baseline variable above and install the matching Playwright browser builds. Run each test alone on macOS.
 
 ```sh
