@@ -358,6 +358,77 @@ test("grids and interactive players share one callback until the final teardown"
     assert.deepEqual(result, [[1, "svg", 0.1, 0.1, 0.1], [1, 0.225, 0.1, 0.1], 0, 1, 0, 0]);
 });
 
+// Real intersection observations, paired with a stepped animation clock.
+test("automatic playback keeps time off screen, skips drawing and redraws on return", async t => {
+    const page = await gridPage(t, "Examples/Pip");
+    await page.evaluate(installFrameClock);
+    const settle = () => page.evaluate(() => new Promise(done => setTimeout(done, 120)));
+    await page.evaluate(() => {
+        document.body.style.cssText = "margin:0;height:4000px";
+        const place = (host, top) => {
+            host.style.cssText = "position:absolute;left:0;width:96px;height:96px;top:" + top + "px";
+            return host;
+        };
+        const add = top => place(document.body.appendChild(document.createElement("div")), top);
+        window.pixels = stage => {
+            const canvas = stage.querySelector("canvas") ?? stage.lastElementChild.shadowRoot.querySelector("canvas");
+            return canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data.join();
+        };
+        window.clock = stage => stage.lastElementChild.shadowRoot.querySelector("svg").getCurrentTime();
+        window.far = { svg: add(3000), canvas: add(3200), grid: add(3400), stepped: add(3600), held: add(3800) };
+        window.near = add(0);
+        window.players = {
+            svg: mount(far.svg, { renderer: "svg" }),
+            canvas: mount(far.canvas, { renderer: "canvas" }),
+            grid: mount.grid(far.grid, { count: 4 }),
+            stepped: mount(far.stepped, { renderer: "svg", autoplay: false }),
+            held: mount(far.held, { renderer: "svg" }),
+            near: mount(near, { renderer: "svg" })
+        };
+    });
+    await settle();
+    const hidden = await page.evaluate(() => {
+        const before = { canvas: pixels(far.canvas.firstElementChild), grid: pixels(far.grid) };
+        // The scheduler counts at most 250 ms between two callbacks.
+        frame(0);
+        frame(200);
+        frame(450);
+        players.stepped.advance(0.45);
+        return {
+            times: [players.svg.time, players.canvas.time, players.grid.time, players.near.time],
+            updates: players.svg.updates,
+            drawn: [clock(far.svg.firstElementChild), clock(near.firstElementChild), clock(far.stepped.firstElementChild)],
+            still: pixels(far.canvas.firstElementChild) === before.canvas && pixels(far.grid) === before.grid,
+            before
+        };
+    });
+    assert.deepEqual(hidden.times, [0.45, 0.45, 0.45, 0.45]);
+    assert.equal(hidden.updates, 2);
+    // The hidden SVG stays on its first pose. The visible player and an explicit step both draw.
+    assert.deepEqual(hidden.drawn.map(time => Math.round(time * 1000)), [0, 450, 450]);
+    assert.ok(hidden.still, "Hidden canvases repainted during automatic playback");
+    // Pausing off screen leaves the pose at the pause time, never the last drawn one.
+    assert.deepEqual(await page.evaluate(() => {
+        const before = clock(far.held.firstElementChild);
+        players.held.pause();
+        return [before, clock(far.held.firstElementChild)].map(time => Math.round(time * 1000));
+    }), [0, 450]);
+    await page.evaluate(() => window.scrollTo(0, 2950));
+    await settle();
+    const shown = await page.evaluate(before => ({
+        svg: clock(far.svg.firstElementChild),
+        moved: pixels(far.canvas.firstElementChild) !== before.canvas && pixels(far.grid) !== before.grid,
+        pending: pendingFrames()
+    }), hidden.before);
+    assert.equal(Math.round(shown.svg * 1000), 450);
+    assert.ok(shown.moved, "Returning to view did not redraw the current pose");
+    assert.equal(shown.pending, 1);
+    assert.equal(await page.evaluate(() => {
+        for (const player of Object.values(players)) player.destroy();
+        return pendingFrames();
+    }), 0);
+});
+
 for (const [kind, directory] of [["standalone", "Examples/Pip"], ["shared", "web/players"]]) {
     describe(kind + " grid", () => {
         test("all five cells match an independent canvas after a hidden resize and the sixth stays clear", async t => {

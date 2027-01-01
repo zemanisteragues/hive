@@ -33,6 +33,25 @@ const hiveFrames = (() => {
     return { start, stop };
 })();
 
+// One observer reports visibility for every player and grid in this module.
+// The margin starts drawing shortly before a scrolled stage reaches the screen.
+const hiveVisibility = (() => {
+    const watchers = new WeakMap();
+    let observer;
+    return (target, change) => {
+        if (typeof IntersectionObserver !== "function") return () => {};
+        observer ??= new IntersectionObserver(entries => {
+            for (const entry of entries) watchers.get(entry.target)?.(entry.isIntersecting);
+        }, { rootMargin: "100px" });
+        watchers.set(target, change);
+        observer.observe(target);
+        return () => {
+            watchers.delete(target);
+            observer.unobserve(target);
+        };
+    };
+})();
+
 // Offline Hive player. SVG animation clocks are sampled explicitly so the
 // transition graph, pause, seek and the displayed pose share one time source.
 function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = false) {
@@ -64,6 +83,9 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     let destroyed = false;
     let idleHz = 0, activeHz = 0, inputChanged = false, updates = 0;
     let hovered = [];
+    // Automatic playback keeps its clock and graph running off screen, and
+    // draws the pose again when the stage comes back into view.
+    let visible = true, stale = false;
 
     function update(id, value) {
         const input = graph.inputs.find(i => i.id === id);
@@ -213,7 +235,16 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         }
     }
 
-    function advance(dt) {
+    function draw() {
+        stale = false;
+        if (prior) prior.paint(prior.elapsed);
+        current.paint(current.elapsed);
+        if (bound.length) bind(current);
+        if (!prior) pending = false;
+    }
+
+    // An explicit advance() always draws, so a host can step a hidden player.
+    function advance(dt, show = true) {
         if (destroyed || !Number.isFinite(dt) || dt < 0) return;
         inputChanged = false;
         updates++;
@@ -227,16 +258,14 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const mix = Math.min(1, current.elapsed / fade);
             current.host.style.opacity = mix;
             prior.host.style.opacity = 1 - mix;
-            prior.paint(prior.elapsed);
             if (mix === 1) {
                 current.host.style.mixBlendMode = "normal";
                 unmount(prior);
                 prior = undefined;
             }
         }
-        current.paint(current.elapsed);
-        if (bound.length) bind(current);
-        if (!prior) pending = false;
+        if (show) draw();
+        else stale = true;
     }
 
     function dispatch(event, ids, boundary = false) {
@@ -347,11 +376,28 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const rate = frameRate();
             if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
                 === Math.floor((last + 0.5) * rate / 1000)) return;
-            advance((now - last) / 1000);
+            advance((now - last) / 1000, visible);
         }
         last = now;
     }
-    if (!paused) hiveFrames.start(tick);
+    // Only automatic playback is observed. Assume the stage is visible until
+    // the first observation arrives, and leave a paused player on its true pose.
+    let unwatch;
+    function start() {
+        unwatch ??= hiveVisibility(stage, shown => {
+            visible = shown;
+            if (visible && stale && !destroyed) draw();
+        });
+        hiveFrames.start(tick);
+    }
+    function stop() {
+        hiveFrames.stop(tick);
+        unwatch?.();
+        unwatch = undefined;
+        visible = true;
+        if (stale && !destroyed) draw();
+    }
+    if (!paused) start();
     return Object.freeze({
         get state() { return state?.name ?? current.clip.name; },
         get time() { return current.elapsed; },
@@ -370,12 +416,12 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         get inputs() { return graph.inputs.map(i => i.name); },
         set(name, value) { return update(graph.inputs.find(i => i.name === name)?.id, Number(value)); },
         fire(name) { return update(graph.inputs.find(i => i.name === name && i.type === "Trigger")?.id, 1); },
-        pause() { paused = true; hiveFrames.stop(tick); },
+        pause() { paused = true; stop(); },
         play() {
             if (destroyed || !paused) return;
             paused = false;
             last = undefined;
-            hiveFrames.start(tick);
+            start();
         },
         clip(name) {
             if (destroyed) return false;
@@ -387,7 +433,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             if (destroyed) return;
             destroyed = true;
             paused = true;
-            hiveFrames.stop(tick);
+            stop();
             events.abort();
             clearPresses();
             if (prior) unmount(prior);
@@ -398,6 +444,6 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             current = { clip: current.clip, elapsed: current.elapsed };
             stage.replaceChildren();
         },
-        reset, advance
+        reset, advance(seconds) { advance(seconds); }
     });
 }

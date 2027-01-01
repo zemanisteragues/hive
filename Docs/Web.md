@@ -63,6 +63,8 @@ Each mounted copy has independent timing, inputs and pointer targets. Copies fro
 
 Current web exports accept `player.setFrameRates(30, 120)`. This targets 30 updates per second in the entry state and up to 120 for other states and transitions. Use `player.setFrameRates(30, 60)` for a lower interaction limit. Both settings preserve clip duration during normal playback. [Piplo’s measurements](RefreshRates.md) distinguish browser callback frequency from actual player advances. Input changes wake the player on the next display callback. Each character keeps its own elapsed time. After a stall the scheduler limits a single display callback gap to 250 ms, so playback can lag wall time. Use a host clock for synchronization with external media. Direct `advance(seconds)` calls bypass the caps. Omit the call or pass zero to follow the display rate.
 
+Automatic playback skips drawing while a player or grid is outside the viewport, including a margin of 100 CSS pixels, or inside a hidden container. Its clock, inputs and transitions continue, and the current pose is drawn when the stage returns. A direct `advance(seconds)` call always draws. Browsers without `IntersectionObserver` draw every update.
+
 Read `player.updates` for the cumulative count of animation advances, `player.frameRate` for the current cap and `player.renderer` for the active backend. The update count does not measure presented frames. Older self-contained exports must be regenerated to use these controls.
 
 ### Draw a synchronized grid

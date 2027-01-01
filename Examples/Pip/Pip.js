@@ -34,6 +34,25 @@ const hiveFrames = (() => {
     return { start, stop };
 })();
 
+// One observer reports visibility for every player and grid in this module.
+// The margin starts drawing shortly before a scrolled stage reaches the screen.
+const hiveVisibility = (() => {
+    const watchers = new WeakMap();
+    let observer;
+    return (target, change) => {
+        if (typeof IntersectionObserver !== "function") return () => {};
+        observer ??= new IntersectionObserver(entries => {
+            for (const entry of entries) watchers.get(entry.target)?.(entry.isIntersecting);
+        }, { rootMargin: "100px" });
+        watchers.set(target, change);
+        observer.observe(target);
+        return () => {
+            watchers.delete(target);
+            observer.unobserve(target);
+        };
+    };
+})();
+
 // Offline Hive player. SVG animation clocks are sampled explicitly so the
 // transition graph, pause, seek and the displayed pose share one time source.
 function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = false) {
@@ -65,6 +84,9 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
     let destroyed = false;
     let idleHz = 0, activeHz = 0, inputChanged = false, updates = 0;
     let hovered = [];
+    // Automatic playback keeps its clock and graph running off screen, and
+    // draws the pose again when the stage comes back into view.
+    let visible = true, stale = false;
 
     function update(id, value) {
         const input = graph.inputs.find(i => i.id === id);
@@ -214,7 +236,16 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         }
     }
 
-    function advance(dt) {
+    function draw() {
+        stale = false;
+        if (prior) prior.paint(prior.elapsed);
+        current.paint(current.elapsed);
+        if (bound.length) bind(current);
+        if (!prior) pending = false;
+    }
+
+    // An explicit advance() always draws, so a host can step a hidden player.
+    function advance(dt, show = true) {
         if (destroyed || !Number.isFinite(dt) || dt < 0) return;
         inputChanged = false;
         updates++;
@@ -228,16 +259,14 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const mix = Math.min(1, current.elapsed / fade);
             current.host.style.opacity = mix;
             prior.host.style.opacity = 1 - mix;
-            prior.paint(prior.elapsed);
             if (mix === 1) {
                 current.host.style.mixBlendMode = "normal";
                 unmount(prior);
                 prior = undefined;
             }
         }
-        current.paint(current.elapsed);
-        if (bound.length) bind(current);
-        if (!prior) pending = false;
+        if (show) draw();
+        else stale = true;
     }
 
     function dispatch(event, ids, boundary = false) {
@@ -348,11 +377,28 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             const rate = frameRate();
             if (rate && !inputChanged && Math.floor((now + 0.5) * rate / 1000)
                 === Math.floor((last + 0.5) * rate / 1000)) return;
-            advance((now - last) / 1000);
+            advance((now - last) / 1000, visible);
         }
         last = now;
     }
-    if (!paused) hiveFrames.start(tick);
+    // Only automatic playback is observed. Assume the stage is visible until
+    // the first observation arrives, and leave a paused player on its true pose.
+    let unwatch;
+    function start() {
+        unwatch ??= hiveVisibility(stage, shown => {
+            visible = shown;
+            if (visible && stale && !destroyed) draw();
+        });
+        hiveFrames.start(tick);
+    }
+    function stop() {
+        hiveFrames.stop(tick);
+        unwatch?.();
+        unwatch = undefined;
+        visible = true;
+        if (stale && !destroyed) draw();
+    }
+    if (!paused) start();
     return Object.freeze({
         get state() { return state?.name ?? current.clip.name; },
         get time() { return current.elapsed; },
@@ -371,12 +417,12 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
         get inputs() { return graph.inputs.map(i => i.name); },
         set(name, value) { return update(graph.inputs.find(i => i.name === name)?.id, Number(value)); },
         fire(name) { return update(graph.inputs.find(i => i.name === name && i.type === "Trigger")?.id, 1); },
-        pause() { paused = true; hiveFrames.stop(tick); },
+        pause() { paused = true; stop(); },
         play() {
             if (destroyed || !paused) return;
             paused = false;
             last = undefined;
-            hiveFrames.start(tick);
+            start();
         },
         clip(name) {
             if (destroyed) return false;
@@ -388,7 +434,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             if (destroyed) return;
             destroyed = true;
             paused = true;
-            hiveFrames.stop(tick);
+            stop();
             events.abort();
             clearPresses();
             if (prior) unmount(prior);
@@ -399,7 +445,7 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
             current = { clip: current.clip, elapsed: current.elapsed };
             stage.replaceChildren();
         },
-        reset, advance
+        reset, advance(seconds) { advance(seconds); }
     });
 }
 
@@ -408,6 +454,15 @@ function createHivePlayer(stage, data, autoplay = true, crowd, preferCanvas = fa
 // its own clock and has independent pointer hit tests.
 function createHiveCrowd() {
     const entries = new WeakMap();
+
+    // Canvas state calls dominate a frame with many small groups. Keep the
+    // current matrix in a flat stack, six numbers per depth, and hand a leaf
+    // its finished matrix in one call. A node reads its parent at `p` and
+    // writes its own matrix at `p + 6`.
+    function inherit(m, p) {
+        m[p+6] = m[p]; m[p+7] = m[p+1]; m[p+8] = m[p+2];
+        m[p+9] = m[p+3]; m[p+10] = m[p+4]; m[p+11] = m[p+5];
+    }
 
     // The exporter emits a single animated transform per group. Read the
     // keyframes once, including the mirrored keys used for ping-pong playback.
@@ -418,7 +473,7 @@ function createHiveCrowd() {
         const values = get("values").split(";").map(s => s.split(" ").map(Number));
         const curves = get("keySplines").split(";").map(s => s === "0 0 1 1" ? null : s.split(" ").map(Number));
         const radians = Math.PI / 180;
-        return (ctx, phase) => {
+        return (phase, m, p) => {
             let lo = 0, hi = times.length - 1;
             while (hi - lo > 1) {
                 const i = (lo + hi) >> 1;
@@ -429,10 +484,28 @@ function createHiveCrowd() {
             const a = values[lo], b = values[hi];
             const x = a[0] + (b[0] - a[0]) * f;
             if (!type) return x;
-            if (type === "rotate") return ctx.rotate(x * radians);
-            if (type === "skewX") return ctx.transform(1, 0, Math.tan(x * radians), 1, 0, 0);
+            // Canvas ignores a nonfinite transform. Keep the parent matrix.
+            inherit(m, p);
+            const pa = m[p], pb = m[p+1], pc = m[p+2], pd = m[p+3];
+            if (type === "rotate" || type === "skewX") {
+                if (!Number.isFinite(x)) return;
+                if (type === "rotate") {
+                    const cos = Math.cos(x * radians), sin = Math.sin(x * radians);
+                    m[p+6] = pa*cos + pc*sin; m[p+7] = pb*cos + pd*sin;
+                    m[p+8] = pc*cos - pa*sin; m[p+9] = pd*cos - pb*sin;
+                } else {
+                    const skew = Math.tan(x * radians);
+                    m[p+8] = pa*skew + pc; m[p+9] = pb*skew + pd;
+                }
+                return;
+            }
             const y = a[1] + (b[1] - a[1]) * f;
-            if (type === "translate") ctx.translate(x, y); else ctx.scale(x, y);
+            if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+            if (type === "translate") {
+                m[p+10] += pa*x + pc*y; m[p+11] += pb*x + pd*y;
+            } else {
+                m[p+6] = pa*x; m[p+7] = pb*x; m[p+8] = pc*y; m[p+9] = pd*y;
+            }
         };
     }
 
@@ -463,12 +536,14 @@ function createHiveCrowd() {
             for (const stop of gradient.children) paint.addColorStop(num(stop, "offset"), stop.getAttribute("stop-color"));
             paints.set("url(#" + gradient.id + ")", paint);
         }
-        function build(node, parents) {
+        let levels = 1;
+        function build(node, parents, depth) {
             if (node.getAttribute("display") === "none") return null;
+            levels = Math.max(levels, depth + 2);
             const index = node.getAttribute("data-hive-index");
             const ids = index === null ? parents : [Number(index), ...parents];
             const group = node.localName === "g" || node === svg;
-            const children = group ? [...node.children].map(n => build(n, ids)).filter(Boolean) : null;
+            const children = group ? [...node.children].map(n => build(n, ids, depth + 1)).filter(Boolean) : null;
             let shape;
             if (node.localName === "path") shape = new Path2D(node.getAttribute("d"));
             else if (node.localName === "ellipse") {
@@ -484,25 +559,36 @@ function createHiveCrowd() {
             const paint = paints.get(fill) ?? fill;
             const stroke = node.getAttribute("stroke");
             const lineWidth = num(node, "stroke-width");
-            const lineCap = node.getAttribute("stroke-linecap");
-            const lineJoin = node.getAttribute("stroke-linejoin");
+            // Nothing restores the context between shapes, so name the defaults.
+            const lineCap = node.getAttribute("stroke-linecap") || "butt";
+            const lineJoin = node.getAttribute("stroke-linejoin") || "miter";
             const rule = node.getAttribute("fill-rule") || "nonzero";
             const alpha = num(node, "fill-opacity", 1), edge = num(node, "stroke-opacity", 1);
             const child = node.firstElementChild;
             const motion = child?.localName === "animateTransform" ? animation(child) : null;
             const opacity = child?.localName === "animate" ? animation(child) : null;
-            const m = !motion && node.hasAttribute("transform") ? node.transform.baseVal.getItem(0).matrix : null;
-            const fixed = m && { a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f };
-            return (ctx, hit, phase) => {
-                const visibility = opacity ? Math.max(0, Math.min(1, opacity(ctx, phase))) : 1;
+            const base = !motion && node.hasAttribute("transform") ? node.transform.baseVal.getItem(0).matrix : null;
+            const fixed = base && { a: base.a, b: base.b, c: base.c, d: base.d, e: base.e, f: base.f };
+            const fills = paint && paint !== "none", strokes = stroke && stroke !== "none" && lineWidth > 0;
+            return (ctx, hit, phase, m, p) => {
+                const visibility = opacity ? Math.max(0, Math.min(1, opacity(phase))) : 1;
                 if (!visibility) return;
-                ctx.save();
-                if (motion) motion(ctx, phase);
-                else if (fixed) ctx.transform(fixed.a, fixed.b, fixed.c, fixed.d, fixed.e, fixed.f);
+                let at = p;
+                if (motion) {
+                    motion(phase, m, p);
+                    at = p + 6;
+                } else if (fixed) {
+                    const pa = m[p], pb = m[p+1], pc = m[p+2], pd = m[p+3];
+                    m[p+6] = pa*fixed.a + pc*fixed.b; m[p+7] = pb*fixed.a + pd*fixed.b;
+                    m[p+8] = pa*fixed.c + pc*fixed.d; m[p+9] = pb*fixed.c + pd*fixed.d;
+                    m[p+10] = pa*fixed.e + pc*fixed.f + m[p+4]; m[p+11] = pb*fixed.e + pd*fixed.f + m[p+5];
+                    at = p + 6;
+                }
                 if (group) {
-                    for (const draw of children) draw(ctx, hit, phase);
-                } else {
-                    if (paint && paint !== "none") {
+                    for (const draw of children) draw(ctx, hit, phase, m, at);
+                } else if (fills || strokes) {
+                    ctx.setTransform(m[at], m[at+1], m[at+2], m[at+3], m[at+4], m[at+5]);
+                    if (fills) {
                         if (hit) {
                             if (ctx.isPointInPath(shape, hit.x, hit.y, rule)) hit.ids = ids;
                         } else {
@@ -511,7 +597,7 @@ function createHiveCrowd() {
                             ctx.fill(shape, rule);
                         }
                     }
-                    if (stroke && stroke !== "none" && lineWidth > 0) {
+                    if (strokes) {
                         ctx.lineWidth = lineWidth;
                         ctx.lineCap = lineCap;
                         ctx.lineJoin = lineJoin;
@@ -524,19 +610,24 @@ function createHiveCrowd() {
                         }
                     }
                 }
-                ctx.restore();
             };
         }
         const first = svg.querySelector("animateTransform, animate");
         const seconds = first ? parseFloat(first.getAttribute("dur")) : 1;
         const loop = first?.hasAttribute("repeatCount");
-        const root = build(svg, []);
-        return (ctx, hit, time) => {
+        const root = build(svg, [], 0);
+        const matrices = new Float64Array(6 * levels);
+        // The caller supplies the fitted artboard matrix in the first slot.
+        return (ctx, hit, time, a, d, e, f) => {
             const progress = time / seconds;
             // E.g. 0.3 / 0.1 lands just below 3. Snap only round-off at a loop seam.
             let phase = loop ? progress - Math.floor(progress) : Math.min(progress, 1);
             if (loop && 1 - phase <= 8 * Number.EPSILON * Math.max(progress, 1)) phase = 0;
-            root(ctx, hit, phase);
+            matrices[0] = a; matrices[1] = 0; matrices[2] = 0;
+            matrices[3] = d; matrices[4] = e; matrices[5] = f;
+            root(ctx, hit, phase, matrices, 0);
+            // A later copy from a peer canvas must stay opaque.
+            if (!hit) ctx.globalAlpha = 1;
         };
     }
 
@@ -564,8 +655,7 @@ function createHiveCrowd() {
         const width = svg.viewBox.baseVal.width, height = svg.viewBox.baseVal.height;
         function render(ctx, w, h, t, hit) {
             const scale = Math.min(w / width, h / height);
-            ctx.setTransform(scale, 0, 0, scale, (w - width * scale) / 2, (h - height * scale) / 2);
-            draw(ctx, hit, t);
+            draw(ctx, hit, t, scale, scale, (w - width * scale) / 2, (h - height * scale) / 2);
         }
         return { width, height, render };
     }
@@ -697,6 +787,8 @@ function createHiveCrowd() {
         canvas.setAttribute("role", "img");
         canvas.setAttribute("aria-label", label ?? timeline.name);
         let elapsed = 0, last, ratio, painted, paused = true, destroyed = false;
+        // Automatic playback keeps its time off screen and draws on return.
+        let visible = true, unwatch;
 
         function resize() {
             ratio = devicePixelRatio;
@@ -728,24 +820,33 @@ function createHiveCrowd() {
             if (remainder) ctx.fillRect(0, fullHeight, remainder * w, h);
             painted = elapsed;
         }
-        function advance(dt) {
+        function advance(dt, show = true) {
             if (destroyed || !Number.isFinite(dt) || dt < 0 || !Number.isFinite(elapsed + dt)) return;
             elapsed += dt;
-            paint();
+            if (show) paint();
         }
         function tick(now) {
-            if (last !== undefined) advance((now - last) / 1000);
+            if (last !== undefined) advance((now - last) / 1000, visible);
             last = now;
         }
         function play() {
             if (!paused || destroyed) return;
             paused = false;
             last = undefined;
+            unwatch ??= hiveVisibility(canvas, shown => {
+                visible = shown;
+                if (visible) paint();
+            });
             hiveFrames.start(tick);
         }
+        // Only automatic playback is observed. A paused grid shows its true pose.
         function pause() {
             paused = true;
             hiveFrames.stop(tick);
+            unwatch?.();
+            unwatch = undefined;
+            visible = true;
+            paint();
         }
         const observer = new ResizeObserver(() => {
             if (destroyed) return;
@@ -770,7 +871,8 @@ function createHiveCrowd() {
             throw error;
         }
         return Object.freeze({
-            renderer: "canvas", play, pause, advance, destroy,
+            renderer: "canvas", play, pause, destroy,
+            advance(seconds) { advance(seconds); },
             get paused() { return paused; },
             get time() { return elapsed; }
         });
