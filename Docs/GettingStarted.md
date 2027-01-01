@@ -73,6 +73,9 @@ A rectangle with two keyframes has a timeline. It only responds to an app trigge
 | `./hive check` | `swift run --package-path Examples/Starter HiveStarter --check` |
 | `./hive demo` | `swift run --package-path Examples/Starter HiveStarter` |
 | `./hive inspect Examples/Pip/Pip.hive` | `swift run --package-path Examples/Starter HiveStarter --inspect Examples/Pip/Pip.hive` |
+| `./hive lint My.hive` | `swift run Hive lint My.hive`. Reports each problem with its layer or track. See [scripted animations](Agents.md). |
+| `./hive render My.hive` | `swift run Hive render My.hive`. Writes a contact sheet or single frames as PNG. |
+| `./hive spec` | Print [the project format on one page](Spec.md). |
 | `./hive edit` | `swift run Hive` |
 | `./hive web` | `python3 -m http.server 8000 --bind 127.0.0.1 --directory Examples` |
 

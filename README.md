@@ -1,6 +1,6 @@
 # Hive
 
-Hive is a vector animation editor. [Start drawing in your browser](https://hive.vimanyusharma.com/studio) or use the [Windows test preview](https://hive.vimanyusharma.com/#windows). Both run Hive Studio and work with local files. The full Mac editor includes interactive state machines, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player.
+Hive is a vector animation editor. [Start drawing in your browser](https://hive.vimanyusharma.com/studio) or use [Hive Studio for Windows](https://hive.vimanyusharma.com/#windows). Both run Hive Studio and work with local files. The full Mac editor includes interactive state machines, a Core Graphics renderer, a C++20 keyframe sampler and a Swift package player.
 
 ## Start here
 
@@ -20,6 +20,7 @@ Choose one path from a checkout. You can try the [interactive Pip example](Examp
 | Animate something | `./hive edit`, then **Help → Getting Started** | Preview Pip or [keyframe your first shape](Docs/GettingStarted.md#animate-a-shape). |
 | Try the SwiftUI player | `./hive demo` | A [native window](Examples/Starter/README.md) with Jump, Pause and Speed controls. |
 | Check my setup | `./hive doctor`, then `./hive check` | A client package loads Pip, triggers a jump and compares two poses. |
+| Generate an animation from a script | `./hive spec`, then [write a scene](Docs/Agents.md) | Build a `.hive` file with `lib/scene.mjs`, check it with `./hive lint` and see its frames with `./hive render`. |
 | Explore a local project | `./hive inspect Examples/Pip/Pip.hivepack` | Exact artboard, animation and input names, plus Swift calls you can use. |
 | Build for iPhone | [Add HiveKit to Xcode](Docs/iOS.md#embed-the-player) | Link the **HiveKit** product and write `import Hive`. |
 | Build for the web | `./hive web`, then open [the starter](http://127.0.0.1:8000/Web/) | Three interactive scenes. Press Control-C in Terminal to stop the server. |

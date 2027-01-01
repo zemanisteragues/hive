@@ -17,7 +17,7 @@ private func uniqueIds<T: Identifiable>(_ items: [T], _ kind: String) throws -> 
 }
 
 private func coordinate(_ x: Double) -> Bool { x.isFinite && abs(x) <= 1_000_000_000 }
-private func colorValue(_ value: String) -> Bool {
+func colorValue(_ value: String) -> Bool {
     if value == "none" { return true }
     let digits = value.first == "#" ? value.dropFirst() : value[...]
     return (digits.count == 6 || digits.count == 8) && digits.allSatisfy(\.isHexDigit)

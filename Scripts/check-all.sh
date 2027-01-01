@@ -49,7 +49,8 @@ check_hive_browsers() {
     node Scripts/build-home.mjs --check
     node Scripts/build-site.mjs --check
     node --test Scripts/check-seo.mjs Scripts/check-web-starter.mjs Scripts/check-handbook.mjs \
-        Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs Scripts/check-studio-machine.mjs Scripts/check-studio-compat.mjs
+        Scripts/check-studio-model.mjs Scripts/check-studio-session.mjs Scripts/check-studio-machine.mjs Scripts/check-studio-compat.mjs \
+        Scripts/check-scene.mjs
     node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs
     node --test Scripts/check-studio-render.mjs Scripts/check-studio-media.mjs Scripts/check-studio.mjs
     if [[ "${HIVE_EXTRA_BROWSERS:-0}" == 1 ]]; then

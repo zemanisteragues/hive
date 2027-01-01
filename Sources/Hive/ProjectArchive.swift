@@ -51,12 +51,17 @@ enum ProjectArchive {
     }
 
     static func decode(_ data: Data) throws -> Project {
-        let packed = isArchive(data)
-        guard data.count <= (packed ? maximumFileSize : maximumSize) else { throw Failure.tooLarge }
-        let json = packed ? try inflateProject(data) : data
-        let project = try JSONDecoder().decode(Project.self, from: json)
+        let project = try JSONDecoder().decode(Project.self, from: json(data))
         try project.validate()
         return project
+    }
+
+    /// The project JSON inside a .hive or .hivepack file. Lint decodes it
+    /// without validation so it can report every problem with its location.
+    static func json(_ data: Data) throws -> Data {
+        let packed = isArchive(data)
+        guard data.count <= (packed ? maximumFileSize : maximumSize) else { throw Failure.tooLarge }
+        return packed ? try inflateProject(data) : data
     }
 
     private static func inflateProject(_ data: Data) throws -> Data {

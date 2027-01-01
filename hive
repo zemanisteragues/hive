@@ -10,6 +10,9 @@ Hive • Run these commands from the checkout
   ./hive check                     Load Pip and verify state changes and rendered poses
   ./hive demo                      Open the standalone SwiftUI starter on macOS
   ./hive inspect FILE [ARTBOARD]   List names, inputs and sample calls for a local project
+  ./hive lint FILE [--strict]      Check a project and say what is wrong, and where
+  ./hive render FILE [OPTIONS]     Write frames or a contact sheet as PNG, without opening a window
+  ./hive spec                      Print the project format and the agent workflow on one page
   ./hive edit                      Open the Mac editor
   ./hive studio [PORT]             Serve the animation editor locally (default 8100)
   ./hive web [PORT]                Serve the web starter on this machine (default 8000)
@@ -79,6 +82,15 @@ case "$command_name" in
             fail "Choose a port from 1 to 65535, for example ./hive $command_name 8100."
         web_tools
         exec python3 "$root/Scripts/serve-starter.py" "$port" "$command_name"
+        ;;
+    spec)
+        (( $# == 0 )) || invalid_usage
+        exec cat "$root/Docs/Spec.md"
+        ;;
+    lint|render)
+        (( $# >= 1 )) || invalid_usage
+        native_tools >/dev/null
+        exec swift run --quiet --package-path "$root" Hive "$command_name" "$@"
         ;;
     demo|check|inspect|edit)
         case "$command_name" in

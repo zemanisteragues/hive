@@ -19,6 +19,35 @@ enum RasterExport {
         }
     }
 
+    static func png(_ image: CGImage, to url: URL) throws {
+        try write(to: url) { path in
+            guard
+                let destination = CGImageDestinationCreateWithURL(
+                    path as CFURL,
+                    UTType.png.identifier as CFString, 1, nil)
+            else { throw Failure.write }
+            CGImageDestinationAddImage(destination, image, nil)
+            guard CGImageDestinationFinalize(destination) else { throw Failure.write }
+        }
+    }
+
+    /// Render chosen frames of a timeline at `scale` times the artboard size.
+    /// Each image is handed over before the next pose is sampled.
+    static func frames(
+        _ board: Artboard, clip: Clip, at frames: [Double], scale: Double = 1,
+        each: (Double, CGImage) throws -> Void
+    ) throws {
+        let surface = try Surface(board, scale: scale)
+        var engine = AnimationEngine(layers: board.layers, clip: clip, inputs: board.machine.inputs)
+        var layers = board.layers
+        for frame in frames {
+            try autoreleasepool {
+                engine.apply(frame: frame, to: &layers)
+                try each(frame, surface.render(layers))
+            }
+        }
+    }
+
     static func gif(_ board: Artboard, clip: Clip, to url: URL) throws {
         guard (1...240).contains(clip.fps), (1...1_000_000).contains(clip.duration) else { throw Failure.timing }
         let surface = try Surface(board)
@@ -133,12 +162,12 @@ enum RasterExport {
         let context: CGContext
         let renderer = Renderer()
 
-        init(_ board: Artboard) throws {
+        init(_ board: Artboard, scale: Double = 1) throws {
             self.board = board
-            let width = board.width.rounded(.up)
-            let height = board.height.rounded(.up)
+            let width = (board.width * scale).rounded(.up)
+            let height = (board.height * scale).rounded(.up)
             // At 4 bytes per pixel, keep the drawing buffer below 256 MiB.
-            guard board.width > 0, board.height > 0, width <= 65_535, height <= 65_535,
+            guard board.width > 0, board.height > 0, width >= 1, height >= 1, width <= 65_535, height <= 65_535,
                 width * height <= 67_108_864
             else { throw Failure.size }
             guard let space = CGColorSpace(name: CGColorSpace.sRGB),

@@ -8,6 +8,7 @@
 - Try [rigging and effects](StudioRigs.md), [timeline interactions](StudioInteractions.md) and [media export](StudioMedia.md) in Studio.
 - See the [Studio 1.0.1 preview notes](Releases/Studio-1.0.1.md), [Windows device checks](../Windows/PhysicalQA.md) and [packaging and signing guide](../Windows/Distribution.md) before testing a Windows release.
 - [First project](GettingStarted.md) gets you from a fresh checkout to a moving shape, an app or a web page.
+- [Scripted animations](Agents.md) builds a project from a short script, checks it with `./hive lint` and renders frames with `./hive render`. [Hive on one page](Spec.md) is the format reference for scripts and AI agents.
 - [Native starter](../Examples/Starter/README.md) runs a standalone SwiftUI client with no third-party dependencies.
 - [Embedding in Xcode](iOS.md) covers bundles, input discovery, UIKit and AppKit hosting.
 - [Playback](Playback.md) covers speed, scrubbing and synchronization with a host clock.

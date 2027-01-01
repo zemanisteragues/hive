@@ -30,6 +30,7 @@ The BDD scenarios use Swift Testing descriptions, explicit setup, actions throug
 | Display pacing | `Scripts/check-display.sh` | Measure SwiftUI renders paced by an awake Mac display. For a simulated device run `HIVE_IOS_DISPLAY=1 Scripts/smoke-ios.sh` separately from builds. See [device results](DeviceTesting.md). |
 | Performance | `HIVE_PERF=1 swift test -c release --filter heavyPreview` | Run alone. The 411-layer offscreen scene must sustain 30 fps, keep the 95th percentile under 33.34 ms and grow by at most 32 MiB after warm-up. Measure actual presentation separately on target hardware. |
 | Browser behavior | `node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs` | After `npm ci --prefix Examples/Piplo`, Chrome exercises pointer release, visibility, timing, desktop and phone layouts, examples, guides and article controls. |
+| Scripted projects | `swift test --filter "lint\|render"` and `node --test Scripts/check-scene.mjs` | Lint names the layer, track and frame of each fault and warns about artwork that is never visible. Render writes single frames, folders and contact sheets at the requested frames. The scene module centres paths, orders keys and cuts between shots. |
 | Generated assets | `Scripts/refresh-web.sh --check` | Compare modules to their masters. Regenerate intentional changes with `--write` and inspect the diff. |
 
 ## Test the first run

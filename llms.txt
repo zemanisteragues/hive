@@ -1,0 +1,24 @@
+# Hive
+
+> Hive is a small 2D vector animation toolkit: a Mac editor, a browser editor (Hive Studio), and players for SwiftUI and the web. A project is one JSON file (`.hive`) that a script or an AI agent can write, check and render from the command line.
+
+To make an animation: write a short Node script with `lib/scene.mjs`, run `./hive lint FILE` until it reports no errors, then run `./hive render FILE` and look at the contact sheet. Run `./hive spec` to print the format on one page.
+
+## Build and check
+
+- [Hive on one page](Docs/Spec.md): the project format, layer fields, animatable properties, easings and limits
+- [Build animations from a script](Docs/Agents.md): the build, lint and render loop, the scene module and techniques
+- [Scene module](lib/scene.mjs): `scene`, `rect`, `ellipse`, `path`, `text`, `group`, `keys`, `shots`, `show`, `camera`, `save`
+- [Agent skill](skills/hive/SKILL.md): the same workflow as a skill file
+
+## Reference
+
+- [Data dictionary](Docs/DataDictionary.md): every stored field, with defaults and validation limits
+- [Hive Studio](Docs/Studio.md): the browser editor and what it can open
+- [Browser API](Docs/Web.md): playing an exported animation on a web page
+- [Layer scripts](Docs/Scripting.md): expressions evaluated by the Mac editor and players
+
+## Optional
+
+- [Architecture](Docs/Architecture.md): how the editor, engine, exporters and players fit together
+- [Testing](Docs/Testing.md): the regression suite

@@ -1,7 +1,10 @@
 import Hive
 import SwiftUI
 
-if CommandLine.arguments.dropFirst().elementsEqual(["--check-installation"]) {
+let arguments = Array(CommandLine.arguments.dropFirst())
+if let command = arguments.first, HiveCommandLine.commands.contains(command) {
+    exit(HiveCommandLine.run(arguments))
+} else if arguments.elementsEqual(["--check-installation"]) {
     do {
         try HiveInstallationCheck.run()
     } catch {

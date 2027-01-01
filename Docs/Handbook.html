@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="hive-sources" content="f556603f64d85ff349ac244b0f8bfc172388673f1cbef0bc51231370a05547b2">
+<meta name="hive-sources" content="94bfb6f37d496bb1ed42a9795281134a4f8bbfb9fbe75437697405f1de3ca760">
 <title>Hive · Developer handbook</title>
 <style>
 *{box-sizing:border-box}
@@ -250,6 +250,18 @@ main pre{white-space:pre-wrap;overflow-wrap:anywhere}
 <tr>
 <td><code>./hive inspect Examples/Pip/Pip.hive</code></td>
 <td><code>swift run --package-path Examples/Starter HiveStarter --inspect Examples/Pip/Pip.hive</code></td>
+</tr>
+<tr>
+<td><code>./hive lint My.hive</code></td>
+<td><code>swift run Hive lint My.hive</code>. Reports each problem with its layer or track. See <a href="Agents.md">scripted animations</a>.</td>
+</tr>
+<tr>
+<td><code>./hive render My.hive</code></td>
+<td><code>swift run Hive render My.hive</code>. Writes a contact sheet or single frames as PNG.</td>
+</tr>
+<tr>
+<td><code>./hive spec</code></td>
+<td>Print <a href="Spec.md">the project format on one page</a>.</td>
 </tr>
 <tr>
 <td><code>./hive edit</code></td>
@@ -754,6 +766,7 @@ struct StepperPreview: View {
 <h2 id="Web-control-playback-cost">Control playback cost</h2>
 <p>Each mounted copy has independent timing, inputs and pointer targets. Copies from one module share one display callback. A single automatic player starts on SVG. When a second player mounts the same compatible clip, both <a href="WebChanges.md">share Canvas paths and frames</a>. The first player keeps its clock, inputs and current pose, even when paused. It stays on Canvas when its peer leaves. Set <code>renderer: "canvas"</code> to try Canvas immediately or <code>renderer: "svg"</code> to keep a separate SVG tree. Unsupported effects fall back to SVG. Check <code>player.renderer</code> again after a peer mounts or a state changes.</p>
 <p>Current web exports accept <code>player.setFrameRates(30, 120)</code>. This targets 30 updates per second in the entry state and up to 120 for other states and transitions. Use <code>player.setFrameRates(30, 60)</code> for a lower interaction limit. Both settings preserve clip duration during normal playback. <a href="#RefreshRates">Piplo’s measurements</a> distinguish browser callback frequency from actual player advances. Input changes wake the player on the next display callback. Each character keeps its own elapsed time. After a stall the scheduler limits a single display callback gap to 250 ms, so playback can lag wall time. Use a host clock for synchronization with external media. Direct <code>advance(seconds)</code> calls bypass the caps. Omit the call or pass zero to follow the display rate.</p>
+<p>Automatic playback skips drawing while a player or grid is outside the viewport, including a margin of 100 CSS pixels, or inside a hidden container. Its clock, inputs and transitions continue, and the current pose is drawn when the stage returns. A direct <code>advance(seconds)</code> call always draws. Browsers without <code>IntersectionObserver</code> draw every update.</p>
 <p>Read <code>player.updates</code> for the cumulative count of animation advances, <code>player.frameRate</code> for the current cap and <code>player.renderer</code> for the active backend. The update count does not measure presented frames. Older self-contained exports must be regenerated to use these controls.</p>
 <h3 id="Web-draw-a-synchronized-grid">Draw a synchronized grid</h3>
 <p>Use <code>mount.grid</code> for a repeating background or a crowd that moves in unison. Hive draws one tile per update and repeats it across a single visible canvas. The group has one clock and one accessible image label. Use separate <code>mount</code> calls for individual pointer targets, inputs, transitions or timing.</p>
@@ -1466,6 +1479,11 @@ scaleX = choose(wind &gt; 20, 1.2, 1)
 <td>Browser behavior</td>
 <td><code>node --test Scripts/check-web-runtime.mjs Scripts/check-site.mjs</code></td>
 <td>After <code>npm ci --prefix Examples/Piplo</code>, Chrome exercises pointer release, visibility, timing, desktop and phone layouts, examples, guides and article controls.</td>
+</tr>
+<tr>
+<td>Scripted projects</td>
+<td><code>swift test --filter "lint|render"</code> and <code>node --test Scripts/check-scene.mjs</code></td>
+<td>Lint names the layer, track and frame of each fault and warns about artwork that is never visible. Render writes single frames, folders and contact sheets at the requested frames. The scene module centres paths, orders keys and cuts between shots.</td>
 </tr>
 <tr>
 <td>Generated assets</td>
